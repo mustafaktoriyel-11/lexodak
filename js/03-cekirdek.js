@@ -656,7 +656,7 @@
   (function(){
     var PR_K='mf-program',GUNLER=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'],GK=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
     var pr=oku(PR_K,null);if(!pr||!pr.g)pr={g:[[],[],[],[],[],[],[]]};
-    function prYaz(){yaz(PR_K,pr);if(window.LEX_BILDIRIM_YENILE)window.LEX_BILDIRIM_YENILE();}
+    function prYaz(){yaz(PR_K,pr);if(window.LEX_BILDIRIM_YENILE)window.LEX_BILDIRIM_YENILE('program');}
     window.MF_PR_SABLON=function(g){pr.g=g;prYaz();secGun=bugunI();ciz2();};window.MF_PR_VAR=function(){return pr.g.some(function(x){return x.length;});};
     function bugunI(){return (new Date().getDay()+6)%7;}
     var secGun=bugunI(),gunZip=false;

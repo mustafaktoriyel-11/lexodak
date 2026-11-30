@@ -211,7 +211,7 @@ setTimeout(kapat,max);})();</script>
 <label class="pm-sinav" id="pm-sinav-k">Hangi sınav?
 <select id="pm-sinav"><option value="HMGS">HMGS · 120 soru · 155 dk</option></select></label>
 <div class="pm-saat" id="pm-saat">
-<button type="button" class="pm-muzik" id="pm-muzik" aria-label="Arka plan sesi" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="2.6" y="13.2" width="4.6" height="7.4" rx="2.1" fill="currentColor"/><rect x="16.8" y="13.2" width="4.6" height="7.4" rx="2.1" fill="currentColor"/></svg><i><s></s><s></s><s></s></i></button>
+<button type="button" class="pm-muzik" id="pm-muzik" aria-label="Arka plan sesi" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="2.6" y="13.2" width="4.6" height="7.4" rx="2.1" fill="currentColor"/><rect x="16.8" y="13.2" width="4.6" height="7.4" rx="2.1" fill="currentColor"/></svg><i><s></s><s></s><s></s></i></button><button type="button" class="pm-muzik pm-ayar-b" id="pm-ayar" aria-label="Ayarlar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.9-1.5-1.9-3.3-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14.1 2.6H9.9L9.5 5.1A7.6 7.6 0 0 0 6.9 6.6l-2.3-.9-1.9 3.3L4.6 10.5a7.6 7.6 0 0 0 0 3L2.7 15l1.9 3.3 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4.2l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3.9 1.9-3.3z"/></svg></button>
 <svg viewBox="0 0 120 120"><circle class="iz" cx="60" cy="60" r="52"/><circle class="dolu" id="pm-halka" cx="60" cy="60" r="52"/></svg>
 <div class="pm-yazi"><div class="pm-sure" id="pm-sure">25:00</div><div class="pm-etiket" id="pm-etiket">Odaklanma zamanı</div></div>
 </div>
@@ -415,20 +415,7 @@ setTimeout(kapat,max);})();</script>
 <div id="lex-sn-liste"></div>
 <button type="button" class="pr-ekle" id="lex-sn-ekle">+ Sınav ekle</button>
 </div>
-<div class="kart" id="bld-kart" hidden>
-<div class="pr-ust"><b class="pr-bas"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>Bildirimler</b></div>
-<div class="bld-liste">
-<label class="pm-anahtar bld-sat"><span class="bld-y"><b>Hatırlatmaları aç</b><small>Bildirimler bu telefonda planlanır.</small></span><input type="checkbox" id="bld-ana" role="switch"><span class="ray" aria-hidden="true"></span></label>
-<div id="bld-ic" hidden>
-<label class="pm-anahtar bld-sat"><span class="bld-y"><b>Günlük hatırlatma</b><small>O gün çalışmadıysan seçtiğin saatte.</small></span><input type="checkbox" id="bld-gun" role="switch"><span class="ray" aria-hidden="true"></span></label>
-<label class="bld-sat bld-alt" id="bld-saat-k" hidden><span class="bld-y"><b>Hatırlatma saati</b></span><input type="time" class="lex-in" id="bld-saat" value="20:00"></label>
-<label class="pm-anahtar bld-sat"><span class="bld-y"><b>Sınav hatırlatmaları</b><small>Sınavdan 3 gün ve 1 gün önce, 19:00.</small></span><input type="checkbox" id="bld-sin" role="switch"><span class="ray" aria-hidden="true"></span></label>
-<label class="pm-anahtar bld-sat"><span class="bld-y"><b>Program hatırlatması</b><small>Saatli dersten 10 dk önce.</small></span><input type="checkbox" id="bld-prg" role="switch"><span class="ray" aria-hidden="true"></span></label>
-<div class="bld-sat bld-den"><span class="bld-y"><b>Deneme bildirimi</b><small>5 saniye sonra örnek bir bildirim gelir.</small></span><button type="button" class="bld-den-b" id="bld-den">Gönder</button></div>
-</div></div>
-<p class="pm-kucuk" id="bld-mesaj" role="status" aria-live="polite" style="margin-top:8px"></p>
-<p class="pm-kucuk">Bildirimleri bir sunucu değil, telefonunun kendisi gösterir; hiçbir veri gönderilmez.</p>
-</div>
+<button type="button" class="pr-ekle" id="bld-ac-link">Bildirim ayarları ›</button>
 <div class="kart" id="lex-ort-k" hidden>
 <div class="pr-ust"><b class="pr-bas"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="12" width="3" height="6" rx=".6"/><rect x="10.5" y="7" width="3" height="11" rx=".6"/><rect x="15.5" y="10" width="3" height="8" rx=".6"/></svg>Ders ortalamalarım</b></div>
 <div id="lex-ort-liste"></div>
@@ -489,6 +476,34 @@ setTimeout(kapat,max);})();</script>
 </div>
 <p class="not-hata" id="lex-sn-hata"></p>
 <div class="pr-p-b"><button type="button" id="lex-sn-sil" hidden>Sil</button><button type="button" id="lex-sn-kaydet">Kaydet</button></div>
+</div></div>
+<div id="ayar-p" class="pm-sheet" role="dialog" aria-modal="true" aria-labelledby="ayar-b"><div class="sheet-k">
+<div class="sheet-tut"></div>
+<div class="sheet-ust"><b id="ayar-b">Ayarlar</b><span>Bildirimler ve görünüm</span></div>
+<div class="ayar-sat-l">
+<button type="button" class="bld-sat ayar-sat" id="ayar-okuma"><span class="bld-y"><b>Okuma</b><small>Yazı boyutu ve yazı tipi</small></span><span aria-hidden="true">›</span></button>
+<label class="pm-anahtar bld-sat ayar-sat"><span class="bld-y"><b>Gece modu</b><small>Koyu tema</small></span><input type="checkbox" id="ayar-gece" role="switch"><span class="ray" aria-hidden="true"></span></label>
+</div>
+<div class="kart" id="bld-kart" hidden>
+<div class="pr-ust"><b class="pr-bas"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>Bildirimler</b></div>
+<p class="pm-kucuk" id="bld-web" hidden style="margin-top:8px">Günlük bildirimler Android uygulamasında çalışır.</p>
+<div class="bld-liste" id="bld-liste">
+<label class="pm-anahtar bld-sat"><span class="bld-y"><b>Hatırlatmaları aç</b><small>Bildirimler bu telefonda planlanır.</small></span><input type="checkbox" id="bld-ana" role="switch"><span class="ray" aria-hidden="true"></span></label>
+<div id="bld-izin" class="bld-izin" hidden><span id="bld-izin-m"></span><button type="button" class="bld-den-b" id="bld-izin-b">İzin ver</button></div>
+<div id="bld-ic" hidden>
+<label class="pm-anahtar bld-sat"><span class="bld-y"><b>Öğleden sonra hatırlatması</b><small>Her gün; o güne göre kısa durum ve motivasyon.</small></span><input type="checkbox" id="bld-ara" role="switch"><span class="ray" aria-hidden="true"></span></label>
+<label class="bld-sat bld-alt" id="bld-ara-k" hidden><span class="bld-y"><b>Saat</b></span><input type="time" class="lex-in" id="bld-ara-s" value="17:00"></label>
+<label class="pm-anahtar bld-sat"><span class="bld-y"><b>Akşam özeti</b><small>Her gün; Pazar akşamı haftalık rapor.</small></span><input type="checkbox" id="bld-aks" role="switch"><span class="ray" aria-hidden="true"></span></label>
+<label class="bld-sat bld-alt" id="bld-aks-k" hidden><span class="bld-y"><b>Saat</b></span><input type="time" class="lex-in" id="bld-aks-s" value="21:00"></label>
+<label class="pm-anahtar bld-sat"><span class="bld-y"><b>Sınav hatırlatmaları</b><small>Sınavdan 3 gün ve 1 gün önce, 19:00.</small></span><input type="checkbox" id="bld-sin" role="switch"><span class="ray" aria-hidden="true"></span></label>
+<label class="pm-anahtar bld-sat"><span class="bld-y"><b>Program hatırlatması</b><small>Saatli dersten 10 dk önce.</small></span><input type="checkbox" id="bld-prg" role="switch"><span class="ray" aria-hidden="true"></span></label>
+<div class="bld-sat bld-den"><span class="bld-y"><b>Deneme bildirimi</b><small>5 saniye sonra, güncel verinle gerçek bir örnek gelir.</small></span><button type="button" class="bld-den-b" id="bld-den">Gönder</button></div>
+</div></div>
+<p class="pm-kucuk" id="bld-mesaj" role="status" aria-live="polite" style="margin-top:8px"></p>
+<details class="bld-yalniz bld-pil" id="bld-android" hidden><summary>Bildirim gelmiyor mu?</summary><p class="pm-kucuk">Bildirim gelmiyorsa: Ayarlar › Pil › Uyku moduna alınan uygulamalar listesinden Lex Odak'ı çıkar.</p></details>
+<p class="pm-kucuk bld-yalniz">Bildirimleri bir sunucu değil, telefonunun kendisi gösterir; hiçbir veri gönderilmez.</p>
+</div>
+<div class="pr-p-b"><button type="button" id="ayar-tamam">Tamam</button></div>
 </div></div>
 <div id="yazi-p" class="pm-sheet" role="dialog" aria-modal="true" aria-labelledby="yazi-b"><div class="sheet-k">
 <div class="sheet-tut"></div>
@@ -597,6 +612,7 @@ setTimeout(kapat,max);})();</script>
   [].forEach.call(document.querySelectorAll('.tk-sek button'),function(x){x.addEventListener('click',function(){if(window.MF_SAYFA)window.MF_SAYFA(x.dataset.t);});});
 })();
 </script>
+<script src="js/27-bildirim-metin.js"></script>
 <script src="js/10-bildirim.js"></script>
 <script src="js/11-yedek.js"></script>
 <div id="kt-mad" class="kt-ort" hidden>

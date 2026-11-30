@@ -478,10 +478,37 @@
     $('pm-curu').classList.add('acik');
     if(navigator.vibrate)navigator.vibrate([200,100,200]);
   }
-  // --- kilit ekranini ayirt etme (Idle Detection) ---
-  // Ekran kilitliyken gecen sure "uygulama disi" sayilmaz; sadece baska bir seyle ugrasilan sure sayilir.
-  var idl=null,kilitBas=0,kilitTop=0;
+  // --- ekran kapanmasini uygulamadan cikistan ayirt etme ---
+  // Android uygulamasi: yerel "EkranDurum" eklentisi (ekran kapandi / acildi / kilit acildi). Web: Idle Detection. Ikisi de yoksa ogrenciye sorulur.
+  // Ekran kapali (kilitli) gecen sure "uygulama disi" sayilmaz; sadece ekran acikken baska bir seyle ugrasilan sure sayilir.
+  var ekEk,idl=null,kilitBas=0,kilitTop=0;
+  function ekPlugin(){
+    if(ekEk!==undefined)return ekEk;ekEk=null;
+    try{var C=window.Capacitor;
+      if(C&&C.isNativePlatform&&C.isNativePlatform()){
+        var p=null;
+        try{if(C.registerPlugin)p=C.registerPlugin('EkranDurum');}catch(e1){}
+        if(!p&&C.Plugins)p=C.Plugins.EkranDurum;
+        if(p&&typeof p.durum==='function')ekEk=p;
+      }
+    }catch(e){ekEk=null;}
+    return ekEk;
+  }
+  // Saf hesap: cikis (c) ile simdi arasinda ekran kapali/kilitli gecen sureyi cikarip ekran acikken disarida gecen sureyi verir.
+  // olaylar: [{durum:'kapandi'|'acildi'|'kilitAcildi',t}], s: eklentinin durum() cevabi
+  function ekHesap(c,simdi,s){
+    var ol=(s&&s.olaylar||[]).filter(function(o){return o&&o.t>=c-3000&&o.t<=simdi+2000;}).sort(function(x,y){return x.t-y.t;});
+    var bas=0,top=0,sonAc=0,kapaliCikis=false;
+    ol.forEach(function(o){
+      if(o.durum==='kapandi'){if(!bas){bas=Math.max(o.t,c);if(o.t<=c+1500)kapaliCikis=true;}}
+      else if(o.durum==='kilitAcildi'){if(bas){top+=Math.max(0,o.t-bas);bas=0;}sonAc=o.t;}
+    });
+    // ekran hala kapali/kilitli gorunuyor (kilit acildi yayini henuz gelmediyse): uygulamaya donuldugune gore simdi acilmistir
+    if(bas){top+=Math.max(0,simdi-bas);sonAc=simdi;bas=0;}
+    return {disari:Math.max(0,simdi-c-top),kapali:top,kapaliCikis:kapaliCikis,sonAc:sonAc};
+  }
   function idleKur(){
+    if(ekPlugin())return;
     if(idl||!('IdleDetector' in window))return;
     try{idl=new IdleDetector();
       idl.addEventListener('change',function(){var k=idl.screenState==='locked',t=Date.now();
@@ -491,6 +518,7 @@
     }catch(e){idl=null;}
   }
   function idleIzin(istek){
+    if(ekPlugin()){idleNot();return;}
     if(!('IdleDetector' in window)){idleNot();return;}
     if(istek){try{navigator.permissions.query({name:'idle-detection'}).then(function(p){
         if(p.state==='granted'){idleKur();idleNot();return;}
@@ -500,21 +528,42 @@
     try{navigator.permissions.query({name:'idle-detection'}).then(function(p){if(p.state==='granted')idleKur();idleNot();}).catch(function(){});}catch(e){}
   }
   function idleNot(){var n=$('sik-izin');if(!n)return;
-    if(!('IdleDetector' in window)){n.hidden=false;n.textContent='Bu telefonda kilit ekranı otomatik anlaşılamıyor. Uygulamaya döndüğünde telefonu kilitleyip kilitlemediğin sorulacak.';return;}
+    if(ekPlugin()){n.hidden=true;return;}
+    if(!('IdleDetector' in window)){n.hidden=false;n.textContent='Bu cihazda ekranın kilitlenmesi otomatik anlaşılamıyor. Uygulamaya döndüğünde ekranı kapatıp kapatmadığın sorulacak.';return;}
     try{navigator.permissions.query({name:'idle-detection'}).then(function(p){n.hidden=p.state==='granted';
-      n.textContent=p.state==='denied'?'Kilit ekranını ayırt etme izni kapalı. Uygulamaya döndüğünde telefonu kilitleyip kilitlemediğin sorulacak.':'Telefonu kilitlemenin çıkış sayılmaması için gelen izin sorusuna “İzin ver” de.';}).catch(function(){});}catch(e){}
+      n.textContent=p.state==='denied'?'Ekran kilidini ayırt etme izni kapalı. Uygulamaya döndüğünde ekranı kapatıp kapatmadığın sorulacak.':'Ekranı kilitlemenin çıkış sayılmaması için gelen izin sorusuna “İzin ver” de.';}).catch(function(){});}catch(e){}
+  }
+  function sikSor(c,uzak,arama){
+    if($('sik-sor').classList.contains('acik'))return;
+    var dk=Math.floor(uzak/60000),sn=(dk>=1?dk+' dakika':Math.round(uzak/1000)+' saniye');
+    $('sik-sor-p').textContent='Sıkı moddayken '+sn+' uygulamanın dışındaydın. '+(arama?'Bir arama mı geldi?':'Ekranı kapattıysan / kilitlediysen turun devam eder.');
+    $('sik-sor-e').textContent=arama?'Arama geldi':'Ekranı kapatmıştım';
+    $('sik-sor-h').textContent=arama?'Hayır':'Başka bir şeye baktım';
+    sikSorC=c;$('sik-sor').classList.add('acik');
   }
   function cikisKontrol(){
     if(!d.cikis)return;var c=d.cikis,simdi=Date.now();d.cikis=0;kaydet();
+    if(!(sikiAktif()&&d.bitis>c+10000))return;
+    var ek=ekPlugin();
+    if(ek){
+      // yerel eklenti: ekran kapali/kilitli sure cikarilir; ekran acikken 10 sn'den uzun disarida kalindiysa "Arama mi geldi?" sorulur
+      var tamam=false,yedek=function(){if(tamam)return;tamam=true;var uzak=simdi-c;if(uzak>10000)sikSor(c,uzak,false);};
+      try{
+        var pr=ek.durum();
+        if(pr&&pr.then)pr.then(function(s){
+          if(tamam)return;tamam=true;
+          var h=ekHesap(c,Date.now(),s);
+          if(sikiAktif()&&h.disari>10000)sikSor(c,h.disari,true);
+        },function(){yedek();});else yedek();
+      }catch(e){yedek();}
+      return;
+    }
     var kilitli=kilitTop+(kilitBas?simdi-Math.max(kilitBas,c):0),disari=simdi-c-kilitli;
     kilitTop=0;
-    if(!(sikiAktif()&&d.bitis>c+10000))return;
     if(idl){if(disari>10000)curut(c);return;}
-    // kilit otomatik anlasilamiyor (iPhone, izin yok): ogrenciye sor
-    var uzak=simdi-c;if(uzak<=10000||$('sik-sor').classList.contains('acik'))return;
-    var dk=Math.floor(uzak/60000);
-    $('sik-sor-p').textContent='Sıkı moddayken '+(dk>=1?dk+' dakika':Math.round(uzak/1000)+' saniye')+' uygulamanın dışındaydın. Telefonu kilitleyip bıraktıysan turun devam eder.';
-    sikSorC=c;$('sik-sor').classList.add('acik');
+    // ekranin kapandigi otomatik anlasilamiyor (iPhone, izin yok): ogrenciye sor
+    var uzak=simdi-c;if(uzak<=10000)return;
+    sikSor(c,uzak,false);
   }
   var sikSorC=0;
   $('sik-sor-kilit').addEventListener('click',function(){$('sik-sor').classList.remove('acik');sikSorC=0;});

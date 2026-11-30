@@ -113,9 +113,12 @@ jobs:
           grep -n "clearTaskOnLaunch" $M
           tail -4 $M
 
-      - name: Sistem çubukları (MainActivity)
+      - name: Ekran durumu eklentisi + sistem çubukları (MainActivity)
         run: |
           F=$(find android/app/src/main/java -name MainActivity.java)
+          D=$(dirname "$F")
+          # Sıkı mod: ekranın kapanması ile uygulamadan çıkışı ayırt eden yerel eklenti (izin gerektirmez)
+          cp android-ayar/EkranDurumPlugin.java "$D/EkranDurumPlugin.java"
           cat > "$F" <<'JAVA'
           package com.lexodak.app;
 
@@ -131,6 +134,7 @@ jobs:
           public class MainActivity extends BridgeActivity {
               @Override
               public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(EkranDurumPlugin.class);
                   super.onCreate(savedInstanceState);
                   View web = getBridge().getWebView();
                   View kap = (View) web.getParent();
@@ -146,7 +150,7 @@ jobs:
               }
           }
           JAVA
-          head -5 "$F"
+          head -5 "$F"; ls "$D"
 
       - name: Sürüm numarası ve imza ayarı (build.gradle)
         run: |

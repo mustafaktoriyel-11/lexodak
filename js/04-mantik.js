@@ -108,7 +108,10 @@
   function yenileKartlar(){var U=window.LEX_UFUK,d=U.hesap(oku(),haftaNo());
     [].forEach.call(document.querySelectorAll('#mt-sonuc .uf-unvan'),function(e){e.outerHTML=U.unvanKart(d);});
     [].forEach.call(document.querySelectorAll('#mt-sonuc .uf-seri'),function(e){e.outerHTML=U.seriKart(d);});}
+  /* Geri tuşu (tarayıcı + Android): test/sonuç ekranından Ufuk ana ekranına döner; test aktif durumda saklı kalır (Devam et) */
+  function mtGeriKur(){if(!window.LEX_GERI||LEX_GERI.ust()==='mt')return;LEX_GERI.ekle('mt',function(){clearInterval(zT);var ta=$('mt-test'),so=$('mt-sonuc');if((ta&&!ta.hidden)||(so&&!so.hidden)){giris();window.scrollTo(0,0);}});}
   function giris(){
+    if(window.LEX_GERI&&LEX_GERI.ust()==='mt')LEX_GERI.dus('mt');
     var U=window.LEX_UFUK,v=oku(),h=haftaNo(),bu=v[h],d=U.hesap(v,h),ys=new Date();ys.setHours(24,0,0,0);var kalS=Math.ceil((ys-Date.now())/36e5),o='',devam=!!(aktif&&aktif.h===h);
     var soz=bu?'Tabula tamamlandı. Yarın yeni bir levha seni bekliyor.':devam?'Levha seni bekliyor. Kaldığın yerden devam edelim.':(d.seri===0&&d.set>0)?'Seri durdu, ama yolculuk bitmedi. Bugün yeniden başlayalım.':BASLA_SOZ[((h%5)+5)%5];
     var GC=gecOku(),S=window.LEX_UFUK_SAHNE,GN=[],i0=0;
@@ -212,7 +215,7 @@
     o+='<div class="mt-alt"><button type="button" class="geri" id="mt-geri"'+(i===0?' disabled':'')+'>‹ Önceki</button>'+(i<NS-1?'<button type="button" class="ileri" id="mt-ileri">Sonraki ›</button>':'<button type="button" class="bitir" id="mt-bitir">Testi bitir</button>')+'</div></div>';
     o+='<div class="uf-nok" role="group" aria-label="Sorular">'+S.map(function(_,j){return '<button type="button" data-n="'+j+'" aria-label="Soru '+(j+1)+(aktif.cev[j]!==null?', cevaplandı':'')+'" class="'+(aktif.cev[j]!==null?'dolu ':'')+(j===i?'su':'')+'">'+U.rom(j+1)+'</button>';}).join('')+'</div>';
     o+='<div class="uf-maskr">'+U.maskot(64)+'<div class="uf-balon">'+(i===0?BASLA_SOZ[((aktif.h%5)+5)%5]:SORU_SOZ[i%SORU_SOZ.length])+'</div></div>';
-    $('mt-test').innerHTML=o;$('mt-test').hidden=false;$('mt-giris').hidden=true;$('mt-sonuc').hidden=true;
+    $('mt-test').innerHTML=o;$('mt-test').hidden=false;$('mt-giris').hidden=true;$('mt-sonuc').hidden=true;mtGeriKur();
     [].forEach.call(document.querySelectorAll('#mt-test .mt-sec button'),function(b){b.addEventListener('click',function(){aktif.cev[i]=+b.dataset.j;kaydetAktif();
       [].forEach.call(b.parentNode.children,function(x){x.classList.toggle('on',x===b);});
       setTimeout(function(){if(aktif&&aktif.i===i&&i<NS-1){aktif.i++;kaydetAktif();soru();}else soru();},250);});});
@@ -265,7 +268,7 @@
         '<div class="mt-sec'+(fig?' fig':'')+'">'+q.o.map(function(x,k){return '<button type="button" disabled class="'+(k===q.c?'dogru':(k===c?'yanlis':''))+'"><i>'+'ABCDE'[k]+'</i>'+(fig?secFig(q.g,x):'<span>'+esc(x)+'</span>')+'</button>';}).join('')+'</div><div class="acik"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5h6M10 20.5h4"/><path d="M8.5 14.5a6 6 0 1 1 7 0c-.8.6-1.2 1.4-1.2 2.4v.6H9.7v-.6c0-1-.4-1.8-1.2-2.4z"/></svg>'+esc(q.a)+(q.k?'<small class="mt-kaynak" data-k="'+esc(q.k)+'"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5c-3.5-.5-6.5 0-8.5 1.5z"/><path d="M12 6.5v13"/></svg>'+esc(q.k)+'</small>':'')+'</div>';
       return '<details><summary><em>'+(ok?'<svg class="lx-d ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7 5.5-5.5"/></svg>':(c===null?'<svg class="lx-d bos" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>':'<svg class="lx-d no" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>'))+'</em>'+(j+1)+'. '+esc(q.d||TIPAD[q.t])+'</summary>'+ic+'</details>';}).join('')+'</div>';
     o+='<p class="pm-kucuk" style="text-align:center;margin:-4px 0 14px">Sorular eğitim amaçlıdır. Mevzuat değişebilir; esas olan yürürlükteki kanun metnidir.</p>';o+='<button type="button" class="uf-btn2" id="mt-don" style="margin-bottom:16px">‹ Sınav sayfasına dön</button>';
-    $('mt-sonuc').innerHTML=o;$('mt-sonuc').hidden=false;$('mt-giris').hidden=true;$('mt-test').hidden=true;window.scrollTo(0,0);
+    $('mt-sonuc').innerHTML=o;$('mt-sonuc').hidden=false;$('mt-giris').hidden=true;$('mt-test').hidden=true;mtGeriKur();window.scrollTo(0,0);
     $('mt-don').addEventListener('click',giris);
     if(window.LEX_MV_VAR)window.LEX_MV_VAR(function(set){[].forEach.call(document.querySelectorAll('#mt-sonuc .mt-kaynak[data-k],#mt-sonuc .uf-kanun[data-k]'),function(e){var m=/(\d{3,4}) sayılı[^\n]*? m\. ?(\d+)/.exec(e.dataset.k);if(!m||!set[m[1]])return;var kn=e.classList.contains('uf-kanun'),b=document.createElement('button');b.type='button';b.className=kn?'uf-kanun git':'mt-kaynak git';b.textContent=kn?'Kanunda bak · '+e.dataset.k+' ›':e.textContent+' · maddeyi aç ›';b.addEventListener('click',function(){window.LEX_MV_AC(m[1],m[2]);});e.replaceWith(b);});});
     $('mt-paylas').addEventListener('click',function(){paylas(r,sv,h,tip);});

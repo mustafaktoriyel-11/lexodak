@@ -13,9 +13,13 @@ h2{font-size:17px;margin:24px 0 6px;color:#391A1F}
 p,li{font-size:15px}
 small{color:#777}
 a{color:#982135}
+.ust{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;padding:10px 14px;background:#F3EFF0;border-bottom:1px solid rgba(94,31,42,.12)}
+.kapat{font:600 14px/1 Roboto,-apple-system,"Segoe UI",Arial,sans-serif;color:#F3EFF0;background:#5E1F2A;border:0;border-radius:999px;padding:11px 16px;min-height:40px;min-width:40px;cursor:pointer;touch-action:manipulation}
+.kapat:focus-visible{outline:3px solid #982135;outline-offset:2px}
 </style>
 </head>
 <body>
+<div class="ust"><button type="button" id="kapat-btn" class="kapat"><span aria-hidden="true">×</span> Kapat</button></div>
 <main>
 <h1>Lex Odak – Kullanım Koşulları</h1>
 <small>Son güncelleme: 19 Kasım 2026</small>
@@ -47,5 +51,79 @@ a{color:#982135}
 <h2>9. İletişim</h2>
 <p>Lex Odak, Mustafa Gökdemir tarafından bireysel olarak geliştirilmektedir. Sorular, geri bildirim ve talepler için: <a href="mailto:odak.lex@gmail.com">odak.lex@gmail.com</a></p>
 </main>
+<script>
+(function(){
+  var KENAR_X=30,UST_Y=120,SLOP=8,ESIK=80,HIZ=0.45,SURE=200;
+  var body=document.body;
+  var rm=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var st=null;
+  function ustKonum(){return window.pageYOffset||document.documentElement.scrollTop||0;}
+  function ayniKaynak(){
+    var r=document.referrer;if(!r)return false;
+    var a=document.createElement('a');a.href=r;
+    return a.protocol===location.protocol&&a.host===location.host;
+  }
+  function sifirla(){body.style.transition='';body.style.transform='';body.style.opacity='';}
+  function kapat(){
+    if(history.length>1&&ayniKaynak()){history.back();setTimeout(sifirla,800);return;}
+    try{window.close();}catch(e){}
+    setTimeout(function(){location.href='./';},150);
+  }
+  function gecis(t,o){
+    body.style.transition=rm?'':'transform '+SURE+'ms ease, opacity '+SURE+'ms ease';
+    body.style.transform=t;body.style.opacity=o;
+  }
+  function geriDon(){
+    gecis('','');
+    setTimeout(function(){if(!st)body.style.transition='';},SURE+30);
+  }
+  document.addEventListener('touchstart',function(e){
+    var t=e.touches&&e.touches[0];
+    if(!t||e.touches.length!==1){st=null;return;}
+    st={x0:t.clientX,y0:t.clientY,t0:Date.now(),cand:null,mode:null,d:0};
+    if(t.clientX<=KENAR_X)st.cand='x';
+    else if(t.clientY<=UST_Y&&ustKonum()<=0)st.cand='y';
+    else st=null;
+  },{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(!st||!e.touches||e.touches.length!==1)return;
+    var t=e.touches[0],dx=t.clientX-st.x0,dy=t.clientY-st.y0;
+    if(!st.mode){
+      if(Math.abs(dx)<SLOP&&Math.abs(dy)<SLOP)return;
+      if(st.cand==='x'&&dx>Math.abs(dy)*1.5)st.mode='x';
+      else if(st.cand==='y'&&dy>Math.abs(dx)*1.5&&ustKonum()<=0)st.mode='y';
+      else{st=null;return;}
+    }
+    var d=st.mode==='x'?dx:dy;
+    if(d<0)d=0;
+    st.d=d;
+    e.preventDefault();
+    if(!rm){
+      var k=Math.min(d*0.6,200);
+      body.style.transition='none';
+      body.style.transform=st.mode==='x'?'translateX('+k+'px)':'translateY('+k+'px)';
+      body.style.opacity=String(1-Math.min(d,240)/480);
+    }
+  },{passive:false});
+  function bitir(e){
+    var s=st;st=null;
+    if(!s||!s.mode)return;
+    if(e.type==='touchend'){
+      var v=s.d/Math.max(1,Date.now()-s.t0);
+      if(s.d>=ESIK||(v>HIZ&&s.d>=30)){
+        if(rm){kapat();return;}
+        gecis(s.mode==='x'?'translateX(100vw)':'translateY(100vh)','0');
+        setTimeout(kapat,SURE);
+        return;
+      }
+    }
+    geriDon();
+  }
+  document.addEventListener('touchend',bitir,{passive:true});
+  document.addEventListener('touchcancel',bitir,{passive:true});
+  var b=document.getElementById('kapat-btn');
+  if(b)b.addEventListener('click',function(){kapat();});
+})();
+</script>
 </body>
 </html>

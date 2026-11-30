@@ -188,7 +188,7 @@
       a=ayarOku();if(onKart)return;
       a.sor.n+=1;a.sor.son=Date.now();ayarYaz(a);
       var el=document.createElement('div');el.className='bld-on';el.setAttribute('role','dialog');el.setAttribute('aria-label','Günlük hatırlatma izni');
-      el.innerHTML='<b>Günlük hatırlatma ister misin?</b><p>'+saatStr(a.ara.saat)+" ve "+saatStr(a.aksam.saat)+"'de kısa bir durum özeti ve motivasyon gelir; Pazar akşamı haftalık rapor. Bildirimler telefonunda planlanır, hiçbir veri gönderilmez.</p><div><button type=\"button\" class=\"bld-on-h\">İzin ver</button><button type=\"button\" class=\"bld-on-k\">Şimdi değil</button></div>";
+      el.innerHTML='<b>Günlük hatırlatma ister misin?</b><p>'+saatStr(a.ara.saat)+" ve "+saatStr(a.aksam.saat)+"'de günün kısa bir özeti gelir; Pazar akşamı haftalık rapor. Bildirimler telefonunda planlanır, hiçbir veri gönderilmez.</p><div><button type=\"button\" class=\"bld-on-h\">İzin ver</button><button type=\"button\" class=\"bld-on-k\">Şimdi değil</button></div>";
       document.body.appendChild(el);onKart=el;
       function kapat(){if(el.parentNode)el.parentNode.removeChild(el);onKart=null;}
       el.querySelector('.bld-on-k').addEventListener('click',kapat);

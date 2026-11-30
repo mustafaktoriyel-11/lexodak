@@ -9,7 +9,7 @@
   var kart=$('kt-kart');
   if(!kart)return;
   var durumEl=$('kt-durum'), listeEl=$('kt-liste'), icerik=$('kt-icerik');
-  var st={meta:[],filtre:'',ara:'',db:null,hata:false,sekme:'dosya'};
+  var st={meta:[],filtre:'',ara:'',db:null,hata:false,sekme:'dosya',acik:''};
   var durumT=0;
 
   // ---------- yardımcılar ----------
@@ -107,68 +107,106 @@
   }
   function sbVar(m){return !!(m&&m.sablon&&m.sablon.veri);}
   function sekGor(m){return st.sekme!=='sablon'||sbVar(m);}
-  function sayilar(){
-    var s={};
-    st.meta.forEach(function(m){if(sekGor(m))s[m.ders]=(s[m.ders]||0)+1;});
-    return s;
+  function dk(m){return m.ders||DIGER;}
+  function dersAdi(d){return d===DIGER?'Diğer notlar':d;}
+  var IK_PDF='<svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h7.5L18 7.5v13H6.5z"/><path d="M14 3.5v4h4M9 12.5h6.5M9 15.5h6.5M9 18h4"/></svg>';
+  var IK_RESIM='<svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17.5 5-4.5 3.5 3 3-2.5 4.5 4"/></svg>';
+  var HATA_H='<div class="kt-bos"><div class="kt-bs"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8 21 19.5H3z"/><path d="M12 9.8v4.6M12 17v.1"/></svg></div><p>Bu tarayıcı dosya saklamayı desteklemiyor.</p></div>';
+  // ---------- raf: ders kitapları ----------
+  // kapak renkleri (koyu, ölçülü): [açık ton, koyu ton]
+  var RENKLER=[['#7C2D3B','#4C1621'],['#2F4C73','#1A2C48'],['#5F6D3A','#38431F'],['#7B5333','#4A2E19'],['#5E3C62','#38213C'],['#2D6369','#173D43'],['#8A4B33','#592B1B'],['#31604C','#1B3A2D'],['#4D586B','#2C3342']];
+  /* kitap rengi: her ders ilk görüldüğünde en az kullanılan renge atanır ve saklanır (yan yana aynı renk olmasın, renk sonra değişmesin) */
+  var RMAP=null;function renkOf(ad){ad=String(ad);
+    if(!RMAP){try{RMAP=JSON.parse(localStorage.getItem('lex-kitap-renk')||'{}')||{};}catch(e){RMAP={};}}
+    if(RMAP[ad]==null||!RENKLER[RMAP[ad]]){var say=RENKLER.map(function(){return 0;}),k,h=5381,i,en=1e9,sec=0;for(k in RMAP)if(RENKLER[RMAP[k]])say[RMAP[k]]++;
+      for(i=0;i<ad.length;i++)h=((h<<5)+h+ad.charCodeAt(i))|0;h=(h>>>0)%RENKLER.length;
+      for(i=0;i<RENKLER.length;i++){var j=(h+i)%RENKLER.length;if(say[j]<en){en=say[j];sec=j;}}
+      RMAP[ad]=sec;try{localStorage.setItem('lex-kitap-renk',JSON.stringify(RMAP));}catch(e){}}
+    return RENKLER[RMAP[ad]];}
+  function secilenDersler(){
+    var l=[];try{l=JSON.parse(localStorage.getItem('lex-dersler')||'[]');}catch(e){}
+    return Array.isArray(l)?l.filter(function(x){return typeof x==='string'&&x&&x!==DIGER;}):[];
   }
-  function ciz(){
-    var arac=$('kt-arac'), ekle=$('kt-ekle'), serit=$('kt-serit');
-    if(st.hata||!window.indexedDB){
-      ekle.hidden=true;arac.hidden=true;serit.hidden=true;$('kt-sek').hidden=true;$('kt-depo').textContent='';
-      listeEl.innerHTML='<div class="kt-bos"><div class="kt-bs"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8 21 19.5H3z"/><path d="M12 9.8v4.6M12 17v.1"/></svg></div><p>Bu tarayıcı dosya saklamayı desteklemiyor.</p></div>';
+  function kitapHtml(d,n){
+    var r=renkOf(d), ad=dersAdi(d), u=ad.length>15?' u':'';
+    return '<div class="kt-hucre"><button type="button" class="kt-bk'+(n?'':' bos')+'" data-ders="'+esc(d)+'" style="--c1:'+r[0]+';--c2:'+r[1]+'" aria-label="'+esc(ad)+', '+(n?n+' dosya':'dosya yok')+'"><span class="kb-kap"><i class="kb-cilt"></i><span class="kb-ic"><i class="kb-sus" aria-hidden="true"></i><b class="kb-ad'+u+'" lang="tr">'+esc(ad)+'</b><small>'+(n?n+' dosya':'boş')+'</small></span></span></button></div>';
+  }
+  // raftaki son satırı boş gözlerle tamamla (raf tahtası tam genişlikte görünsün)
+  function dolgu(){
+    var raf=$('kt-raf');if(!raf)return;
+    [].forEach.call(raf.querySelectorAll('.kt-hucre.bosluk'),function(e){e.parentNode.removeChild(e);});
+    var n=raf.querySelectorAll('.kt-hucre').length,k=$('kt-kitaplar');
+    if(!n||!k)return;
+    var c=getComputedStyle(raf).gridTemplateColumns.split(' ').length||1,e=(c-n%c)%c,i;
+    for(i=0;i<e;i++){var d=document.createElement('div');d.className='kt-hucre bosluk';d.setAttribute('aria-hidden','true');k.appendChild(d);}
+  }
+  window.LEX_RAF_DOLGU=dolgu;
+  function rafCiz(hata){
+    var el=$('kt-kitaplar'), bn=$('kt-bosnot');
+    if(hata){el.innerHTML=HATA_H;bn.hidden=true;return;}
+    var say={}, dolu=[], bos=[], gor={}, h='';
+    st.meta.forEach(function(m){var d=dk(m);say[d]=(say[d]||0)+1;});
+    secilenDersler().forEach(function(d){if(gor[d])return;gor[d]=1;(say[d]?dolu:bos).push(d);});
+    Object.keys(say).forEach(function(d){if(!gor[d]&&d!==DIGER){gor[d]=1;dolu.push(d);}});
+    dolu.forEach(function(d){h+=kitapHtml(d,say[d]);});
+    if(say[DIGER])h+=kitapHtml(DIGER,say[DIGER]);
+    bos.forEach(function(d){h+=kitapHtml(d,0);});
+    el.innerHTML=h;
+    bn.hidden=!!st.meta.length;
+    dolgu();
+  }
+  // ---------- ders görünümü (rafta bir kitap açıkken) ----------
+  var rafY=0, pgEl=$('pg-kutuphane');
+  function dersAc(d){
+    if(st.acik)return;
+    rafY=window.scrollY||0;
+    st.acik=d;st.filtre=d;st.sekme='dosya';st.ara='';$('kt-ara').value='';
+    var rn=renkOf(d),kk=$('kt-kart');kk.style.setProperty('--c1',rn[0]);kk.style.setProperty('--c2',rn[1]);
+    pgEl.classList.add('kt-ders');
+    if(window.LEX_GERI)window.LEX_GERI.ekle('kt-ders',function(){dersKapat(true);});
+    ciz();window.scrollTo(0,0);
+  }
+  function dersKapat(geriden){
+    if(!st.acik)return;
+    st.acik='';st.filtre='';st.ara='';
+    pgEl.classList.remove('kt-ders');
+    if(!geriden&&window.LEX_GERI)window.LEX_GERI.dus('kt-ders');
+    ciz();window.scrollTo(0,rafY);
+  }
+  function satirHtml(m){
+    var rz=m.etiket&&ETIKET[m.etiket]?' <span class="kt-rozet '+m.etiket+'">'+ETIKET[m.etiket]+'</span>':'';
+    return '<div class="kt-satir"><button type="button" class="kt-ac" data-id="'+m.id+'"><span class="kt-sim">'+(m.tur==='pdf'?IK_PDF:IK_RESIM)+'</span><span class="kt-metin"><span class="kt-ad">'+esc(m.ad)+'</span><span class="kt-alt">'+(st.sekme==='sablon'?'Şablon · '+tarihYaz(m.sablon.tarih||m.eklendi):boyutYaz(m.boyut)+' · '+tarihYaz(m.eklendi))+rz+(st.sekme!=='sablon'&&sbVar(m)?' <span class="kt-rozet sb">Şablon</span>':'')+'</span></span></button><button type="button" class="kt-dd" data-id="'+m.id+'" aria-label="Seçenekler">⋯</button></div>';
+  }
+  function listeCiz(hata){
+    var arac=$('kt-arac'), sek=$('kt-sek'), d=st.acik;
+    $('kt-dbas').textContent=dersAdi(d);
+    if(hata){arac.hidden=true;sek.hidden=true;$('kt-dsay').textContent='';listeEl.innerHTML=HATA_H;return;}
+    var tum=st.meta.filter(function(m){return dk(m)===d;}), sbN=tum.filter(sbVar).length;
+    $('kt-dsay').textContent=tum.length?tum.length+' dosya':'';
+    if(!tum.length){
+      arac.hidden=true;sek.hidden=true;
+      listeEl.innerHTML='<div class="kt-bos"><div class="kt-bs"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 17.5V7a1.5 1.5 0 0 1 1.5-1.5h4.2l2 2.2H17a1.5 1.5 0 0 1 1.5 1.5v1.3"/><path d="M3.5 17.5 6 11.2a1.5 1.5 0 0 1 1.4-1h12.4a1 1 0 0 1 .9 1.4l-2.4 6a1.5 1.5 0 0 1-1.4.9z"/></svg></div><p>Bu derse henüz dosya eklemedin. <b>+ Dosya ekle</b> ile PDF ya da tahta fotoğrafı koy.</p></div>';
       return;
     }
-    ekle.hidden=false;
-    serit.hidden=!yedekGerek();
-    var sy=sayilar();
-    if(st.filtre&&!sy[st.filtre])st.filtre='';
-    if(!st.meta.length){
-      arac.hidden=true;$('kt-sek').hidden=true;
-      listeEl.innerHTML='<div class="kt-bos"><div class="kt-bs"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 17.5V7a1.5 1.5 0 0 1 1.5-1.5h4.2l2 2.2H17a1.5 1.5 0 0 1 1.5 1.5v1.3"/><path d="M3.5 17.5 6 11.2a1.5 1.5 0 0 1 1.4-1h12.4a1 1 0 0 1 .9 1.4l-2.4 6a1.5 1.5 0 0 1-1.4.9z"/></svg></div><p>Ders notlarını, PDF\'lerini ve tahta fotoğraflarını buraya ekle. Hepsi yalnız bu telefonda saklanır.</p></div>';
-      depoYaz();
-      return;
-    }
-    var sbN=st.meta.filter(sbVar).length, sek=$('kt-sek');
     sek.hidden=false;$('kt-sek-n').textContent=sbN?String(sbN):'';
     [].forEach.call(sek.querySelectorAll('button'),function(b){var on=b.getAttribute('data-t')===st.sekme;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
     if(st.sekme==='sablon'&&!sbN){
       arac.hidden=true;
-      listeEl.innerHTML='<div class="kt-bos"><p>Henüz özet yok. Bir PDF notunu açıp üstteki <b>Özet</b> düğmesine ya da notun yanındaki <b>⋯</b> menüsünden <b>Özet çıkar</b>’a dokun; özet, tanımlar ve ilgili maddeler burada toplanır.</p></div>';
-      depoYaz();
+      listeEl.innerHTML='<div class="kt-bos"><p>Bu derste henüz özet yok. Bir PDF notunu açıp üstteki <b>Özet</b> düğmesine ya da notun yanındaki <b>⋯</b> menüsünden <b>Özet çıkar</b>’a dokun; özet, tanımlar ve ilgili maddeler burada toplanır.</p></div>';
       return;
     }
     arac.hidden=false;
-    // çipler
-    var sira=dersler(), cip='<button type="button" class="kt-cip'+(st.filtre?'':' on')+'" data-d="">Tümü<i>'+st.meta.filter(sekGor).length+'</i></button>';
-    var gorulen={};
-    sira.forEach(function(d){gorulen[d]=1;});
-    var sirali=sira.concat(Object.keys(sy).filter(function(d){return !gorulen[d];}));
-    sirali.forEach(function(d){
-      if(!sy[d])return;
-      cip+='<button type="button" class="kt-cip'+(st.filtre===d?' on':'')+'" data-d="'+esc(d)+'">'+esc(d)+'<i>'+sy[d]+'</i></button>';
-    });
-    $('kt-cipler').innerHTML=cip;
-    // gruplar
     var q=tr(st.ara).trim();
-    var gr={};
-    st.meta.forEach(function(m){
-      if(!sekGor(m))return;
-      if(st.filtre&&m.ders!==st.filtre)return;
-      if(q&&tr(m.ad).indexOf(q)<0)return;
-      (gr[m.ders]=gr[m.ders]||[]).push(m);
-    });
-    var h='';
-    sirali.forEach(function(d){
-      var l=gr[d];if(!l)return;
-      l.sort(function(a,b){return b.eklendi-a.eklendi;});
-      h+='<div class="kt-grup">'+esc(d)+'</div>';
-      l.forEach(function(m){
-        var rz=m.etiket&&ETIKET[m.etiket]?' <span class="kt-rozet '+m.etiket+'">'+ETIKET[m.etiket]+'</span>':'';
-        h+='<div class="kt-satir"><button type="button" class="kt-ac" data-id="'+m.id+'"><span class="kt-sim">'+(m.tur==='pdf'?'<svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h7.5L18 7.5v13H6.5z"/><path d="M14 3.5v4h4M9 12.5h6.5M9 15.5h6.5M9 18h4"/></svg>':'<svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17.5 5-4.5 3.5 3 3-2.5 4.5 4"/></svg>')+'</span><span class="kt-metin"><span class="kt-ad">'+esc(m.ad)+'</span><span class="kt-alt">'+(st.sekme==='sablon'?'Şablon · '+tarihYaz(m.sablon.tarih||m.eklendi):boyutYaz(m.boyut)+' · '+tarihYaz(m.eklendi))+rz+(st.sekme!=='sablon'&&sbVar(m)?' <span class="kt-rozet sb">Şablon</span>':'')+'</span></span></button><button type="button" class="kt-dd" data-id="'+m.id+'" aria-label="Seçenekler">⋯</button></div>';
-      });
-    });
-    listeEl.innerHTML=h||'<p class="pm-kucuk kt-yok">Eşleşen dosya yok.</p>';
+    var l=tum.filter(function(m){return sekGor(m)&&(!q||tr(m.ad).indexOf(q)>=0);});
+    l.sort(function(a,b){return b.eklendi-a.eklendi;});
+    listeEl.innerHTML=l.length?l.map(satirHtml).join(''):'<p class="pm-kucuk kt-yok">Eşleşen dosya yok.</p>';
+  }
+  function ciz(){
+    var desteksiz=st.hata||!window.indexedDB;
+    $('kt-ekle').hidden=$('kt-ekle2').hidden=desteksiz;
+    $('kt-serit').hidden=desteksiz||!!st.acik||!yedekGerek();
+    rafCiz(desteksiz);
+    if(st.acik)listeCiz(desteksiz);else listeEl.innerHTML='';
     depoYaz();
   }
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -212,7 +250,7 @@
     if(!geriden&&window.LEX_GERI)window.LEX_GERI.dus('kt-sheet');
   }
   function onerilenDers(){
-    var d=st.filtre||localStorage.getItem('lex-kut-son-ders')||'';
+    var d=st.acik||st.filtre||localStorage.getItem('lex-kut-son-ders')||'';
     return dersler().indexOf(d)>-1||d?d:dersler()[0];
   }
   function ekleSheet(dosyalar,reddedilen){
@@ -285,7 +323,13 @@
 
   // ---------- dosya seçimi ----------
   var inp=$('kt-dosya');
-  $('kt-ekle').addEventListener('click',function(){inp.value='';inp.click();});
+  function dosyaSec(){inp.value='';inp.click();}
+  $('kt-ekle').addEventListener('click',dosyaSec);
+  $('kt-ekle2').addEventListener('click',dosyaSec);
+  $('kt-dkapat').addEventListener('click',function(){dersKapat(false);});
+  $('kt-kitaplar').addEventListener('click',function(e){
+    var b=e.target.closest('.kt-bk');if(b)dersAc(b.getAttribute('data-ders'));
+  });
   inp.addEventListener('change',function(){
     var fl=Array.prototype.slice.call(inp.files||[]), gecerli=[], red=[];
     fl.forEach(function(f){
@@ -314,7 +358,7 @@
   });
   $('kt-serit').addEventListener('click',function(){
     var y=$('yd-kart');
-    if(y&&y.scrollIntoView)y.scrollIntoView({behavior:'smooth',block:'start'});
+    if(y){y.open=true;if(y.scrollIntoView)y.scrollIntoView({behavior:'smooth',block:'start'});}
   });
   listeEl.addEventListener('click',function(e){
     var d=e.target.closest('.kt-dd');
@@ -2584,6 +2628,12 @@ var SEKIL = (function () {
     $('sb-pdf-git').addEventListener('click',sbPdfKaydet);
   })();
 
+  (function(){
+    var raf=$('kt-raf'),w=0,t=0;if(!raf)return;
+    function yokla(){var n=raf.clientWidth;if(n&&n!==w){w=n;dolgu();}}
+    if(window.ResizeObserver)new ResizeObserver(function(){clearTimeout(t);t=setTimeout(yokla,60);}).observe(raf);
+    else window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(yokla,120);});
+  })();
   // ---------- dışa açılan ----------
   window.LEX_KUT=function(){
     if(G)return;

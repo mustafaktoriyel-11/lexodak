@@ -60,8 +60,9 @@
   function cik(){if(kitapta&&mod!=='kitap'){if(window.LEX_GERI&&LEX_GERI.ust()==='dt')history.back();else kitapGoster();}else kapat();}
   function liste(){
     Promise.all([veri(),ksVeri()]).then(function(VV){var KS=VV[1],n=0,g=0,kk=oku(KSK,{});DERSLER.forEach(function(d){var s=KS[d.kod]||[];if(s.length)n++;s.forEach(function(x){if((kk[d.kod]||{})[x.tur])g++;});});
-      var h=$('dt-liste'),yaz_=n+' ders · vize ve final · IRAC çözümlü';
-      h.innerHTML='<button type="button" class="kt-kitap" id="kt-kitap" aria-label="Çözümlü Sınavlar kitabını aç"><span class="kk-say" aria-hidden="true"><b>Dersler</b><small>'+(g?g+' sınav incelendi':'Vize ve final örnekleri')+'</small><em>›</em></span><span class="kk-kap"><i class="kk-cilt"></i><span class="kk-yz"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7.5 20h9M5 7.5h14M12 4.6l-7 2.9M12 4.6l7 2.9"/><path d="M5 7.5 2.6 13a2.4 2.4 0 0 0 4.8 0zM19 7.5 16.6 13a2.4 2.4 0 0 0 4.8 0z"/></svg><span><b>Çözümlü Sınavlar</b><small>'+yaz_+'</small></span></span></span></button>';
+      var h=$('dt-liste');
+      h.innerHTML='<div class="kt-hucre"><button type="button" class="kt-bk kt-kitap" id="kt-kitap" aria-label="Çözümlü Sınavlar kitabını aç: '+n+' ders, vize ve final"><span class="kb-say" aria-hidden="true"><b>Dersler</b><small>'+(g?g+' sınav incelendi':'Vize ve final örnekleri')+'</small></span><span class="kb-kap"><i class="kb-cilt"></i><span class="kb-ic"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7.5 20h9M5 7.5h14M12 4.6l-7 2.9M12 4.6l7 2.9"/><path d="M5 7.5 2.6 13a2.4 2.4 0 0 0 4.8 0zM19 7.5 16.6 13a2.4 2.4 0 0 0 4.8 0z"/></svg><b class="kb-ad">Çözümlü Sınavlar</b><small>vize · final</small></span></span></button></div>';
+      if(window.LEX_RAF_DOLGU)window.LEX_RAF_DOLGU();
       var b=$('kt-kitap');b.addEventListener('click',function(){if(b.classList.contains('ac'))return;var az=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;if(az){kitapAc();return;}b.classList.add('ac');setTimeout(function(){kitapAc();b.classList.remove('ac');},520);});
     });
   }

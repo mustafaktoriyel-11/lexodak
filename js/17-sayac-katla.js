@@ -72,10 +72,9 @@
     if(on)B.classList.add('lv-odak');
     /* Açılış FLIP: tablette sınıf değişince dinlenme yerleşimi (flex/space-evenly) anında kalkar; fark kadar ters öteleyip 0'a oynat */
     if(fl){var r1=saat.getBoundingClientRect(),dx=r0.left+r0.width/2-(r1.left+r1.width/2),dy=r0.top+r0.height/2-(r1.top+r1.height/2);
-      if(Math.abs(dx)>.5||Math.abs(dy)>.5){
-        saat.style.transition='scale var(--oeT) var(--oeE),margin var(--oeT) var(--oeE),translate 0s';saat.style.translate=dx.toFixed(1)+'px '+dy.toFixed(1)+'px';void saat.offsetWidth;
-        saat.style.transition='';saat.style.translate='0px 0px';
-        clearTimeout(saat._flT);saat._flT=setTimeout(function(){saat.style.translate='';},sure()+60);}}
+      if((Math.abs(dx)>.5||Math.abs(dy)>.5)&&saat.animate){   /* Web Animations: stil yeniden hesaplatmadan, yalnız ötelemeyi oynatır (takılma olmasın) */
+        try{if(saat._flA)saat._flA.cancel();var cs=getComputedStyle(document.documentElement);
+          saat._flA=saat.animate([{translate:dx.toFixed(1)+'px '+dy.toFixed(1)+'px'},{translate:'0px 0px'}],{duration:sure(),easing:(cs.getPropertyValue('--oeE')||'ease').trim()||'ease'});}catch(_){}}}
     if(on&&!ilk&&!aninda)window.scrollTo({top:0,behavior:az.matches?'auto':'smooth'});
   }
   new MutationObserver(function(){guncelle(false);}).observe(bb,{childList:true,characterData:true,subtree:true});

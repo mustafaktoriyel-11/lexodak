@@ -661,6 +661,26 @@
   var h=document.documentElement,b=document.getElementById('tema');
   function boya(){var g=h.classList.contains('mf-gece');b.setAttribute('aria-label',g?'Gündüz modu':'Gece modu');var m=document.querySelector('meta[name=color-scheme]');if(m)m.setAttribute('content',g?'dark':'light');}
   boya();b.addEventListener('click',function(){h.classList.toggle('mf-gece');try{localStorage.setItem('mf-tema',h.classList.contains('mf-gece')?'gece':'gunduz');}catch(e){}boya();if(window.MF_IST_YENILE)window.MF_IST_YENILE();if(window.MF_DNM_YENILE)window.MF_DNM_YENILE();});
+  // okuma ayarı: yazı boyutu (lex-yazi 1/2/3) ve tırnaklı yazı tipi (lex-serif 0/1)
+  (function(){
+    var yb=document.getElementById('yazi-btn'),sp=document.getElementById('yazi-p');if(!yb||!sp)return;
+    function oku(k,v){try{return localStorage.getItem(k)||v;}catch(e){return v;}}
+    function yaz(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+    function boya2(){var y=oku('lex-yazi','2'),s=oku('lex-serif','0');
+      h.classList.remove('yz-1','yz-3');if(y==='1'||y==='3')h.classList.add('yz-'+y);
+      h.classList.toggle('yz-serif',s==='1');
+      [].forEach.call(sp.querySelectorAll('[data-y]'),function(b){var o=b.getAttribute('data-y')===(y==='1'||y==='3'?y:'2');b.classList.toggle('on',o);b.setAttribute('aria-checked',o);});
+      [].forEach.call(sp.querySelectorAll('[data-yt]'),function(b){var o=b.getAttribute('data-yt')===s;b.classList.toggle('on',o);b.setAttribute('aria-checked',o);});}
+    function ac(){boya2();sp.classList.add('acik');requestAnimationFrame(function(){requestAnimationFrame(function(){sp.classList.add('gor');});});}
+    function kapat(){sp.classList.remove('gor');setTimeout(function(){sp.classList.remove('acik');},280);}
+    yb.addEventListener('click',ac);
+    sp.addEventListener('click',function(e){if(e.target===sp)kapat();var b=e.target.closest&&e.target.closest('button');if(!b)return;
+      if(b.id==='yazi-tamam'){kapat();return;}
+      if(b.hasAttribute('data-y')){yaz('lex-yazi',b.getAttribute('data-y'));boya2();}
+      else if(b.hasAttribute('data-yt')){yaz('lex-serif',b.getAttribute('data-yt'));boya2();}});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sp.classList.contains('acik'))kapat();});
+    boya2();
+  })();
   // service worker
   // Android uygulamasında (Capacitor) dosyalar zaten telefonda: service worker gerekmez
   if('serviceWorker' in navigator&&!window.Capacitor)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});

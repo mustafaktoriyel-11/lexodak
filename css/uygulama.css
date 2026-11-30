@@ -1417,10 +1417,11 @@ body.oe-seans .tb-ders-ad{display:none!important}
 .oe-kt{transition:height var(--oeT) var(--oeE),opacity .45s ease,margin var(--oeT) var(--oeE),padding var(--oeT) var(--oeE),border-width var(--oeT) var(--oeE)!important}
 .oe-kapan{opacity:0!important;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;border-top-width:0!important;border-bottom-width:0!important;pointer-events:none}
 .ana{transition:margin-top var(--oeT) var(--oeE)}
+body.oe-olc,body.oe-olc *{transition:none!important}
 body.lv-odak .ana{margin-top:calc(var(--oeUst,14px) + env(safe-area-inset-top))}
 #pg-sayac>section.kart:first-of-type{transition:background-color .5s ease,box-shadow .5s ease,border-color .5s ease}
 body.lv-odak #pg-sayac>section.kart:first-of-type{background-color:transparent;box-shadow:none;border-color:transparent}
-.pm-saat{scale:1;transition:scale var(--oeT) var(--oeE),margin var(--oeT) var(--oeE)}
+.pm-saat{scale:1;transition:scale var(--oeT) var(--oeE),margin var(--oeT) var(--oeE),translate var(--oeT) var(--oeE)}
 body.lv-odak .pm-saat{scale:var(--lvS,1);margin-top:calc(6px + var(--lvM,0px));margin-bottom:calc(16px + var(--lvM,0px))}
 .pm-saat .pm-muzik{transform-origin:top right;scale:1;transition:scale var(--oeT) var(--oeE),top var(--oeT) var(--oeE),right var(--oeT) var(--oeE),transform .16s}
 body.lv-odak .pm-saat .pm-muzik{scale:var(--lvI,1);top:0;right:0}

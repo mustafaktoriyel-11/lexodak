@@ -19,7 +19,7 @@
     }else{
       if(!e._oeK)return;e._oeK=0;e.inert=false;e.removeAttribute('aria-hidden');e.classList.remove('seans-gizli');
       var ec=e.classList.contains('oe-kt');e.classList.remove('oe-kt','oe-kapan');e.style.height='auto';
-      var h2=e.getBoundingClientRect().height;
+      var h2=e._oeH2!=null?e._oeH2:e.getBoundingClientRect().height;e._oeH2=null;
       if(aninda||!sure()||!h2){e.style.height='';e.style.overflow='';e.style.boxSizing='';return;}
       e.classList.add('oe-kapan');e.style.height='0px';void e.offsetHeight;
       e.classList.add('oe-kt');e.classList.remove('oe-kapan');e.style.height=h2+'px';
@@ -55,9 +55,27 @@
     var on=/Duraklat/.test(bb.textContent)&&sayacSayfasi();
     if(on===acik)return;var ilk=acik===null;acik=on;
     if(on)olc();
-    hedefler().forEach(function(e){katla(e,on,aninda||ilk);});
+    var hl=hedefler(),B=document.body,fl=on&&!aninda&&!ilk&&sure(),r0=fl?saat.getBoundingClientRect():null;
+    /* Kapanırken: önce son (dinlenme) yerleşiminde, geçişsiz ve TÜM hedefler açıkken ölç (FLIP).
+       Sırayla/geçiş sürerken ölçmek 0fr sütununda şişmiş yükseklik veriyordu -> kadran aşağı kaçıp yukarı sıçrıyordu. */
+    if(!on&&!aninda&&!ilk&&sure()){
+      var sv=hl.filter(function(e){return e._oeK;}).map(function(e){return[e,e.className,e.style.height];});
+      B.classList.add('oe-olc');B.classList.remove('lv-odak');
+      sv.forEach(function(a){a[0].classList.remove('oe-kt','oe-kapan');a[0].style.height='auto';});
+      sv.forEach(function(a){a[0]._oeH2=a[0].getBoundingClientRect().height;});
+      sv.forEach(function(a){a[0].className=a[1];a[0].style.height=a[2];});
+      B.classList.add('lv-odak');void B.offsetWidth;B.classList.remove('oe-olc');void B.offsetWidth;
+    }
+    if(!on)B.classList.remove('lv-odak');
+    hl.forEach(function(e){katla(e,on,aninda||ilk);});
     if(on)maskot();katla(mk,!on||maskotsuz,aninda||ilk);
-    document.body.classList.toggle('lv-odak',on);
+    if(on)B.classList.add('lv-odak');
+    /* Açılış FLIP: tablette sınıf değişince dinlenme yerleşimi (flex/space-evenly) anında kalkar; fark kadar ters öteleyip 0'a oynat */
+    if(fl){var r1=saat.getBoundingClientRect(),dx=r0.left+r0.width/2-(r1.left+r1.width/2),dy=r0.top+r0.height/2-(r1.top+r1.height/2);
+      if(Math.abs(dx)>.5||Math.abs(dy)>.5){
+        saat.style.transition='scale var(--oeT) var(--oeE),margin var(--oeT) var(--oeE),translate 0s';saat.style.translate=dx.toFixed(1)+'px '+dy.toFixed(1)+'px';void saat.offsetWidth;
+        saat.style.transition='';saat.style.translate='0px 0px';
+        clearTimeout(saat._flT);saat._flT=setTimeout(function(){saat.style.translate='';},sure()+60);}}
     if(on&&!ilk&&!aninda)window.scrollTo({top:0,behavior:az.matches?'auto':'smooth'});
   }
   new MutationObserver(function(){guncelle(false);}).observe(bb,{childList:true,characterData:true,subtree:true});

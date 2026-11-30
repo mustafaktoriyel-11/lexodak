@@ -65,9 +65,8 @@ jobs:
           ic = Image.open('icon-512.png').convert('RGBA')
           ic.resize((1024, 1024), Image.LANCZOS).save('assets/icon-only.png')
           for ad in ('splash.png', 'splash-dark.png'):
+              # açılış görüntüsü ikonsuz düz bordo: ardından web'deki L·O terazi animasyonu gelir (eski logo kutusu görünmesin)
               sp = Image.new('RGBA', (2732, 2732), (0x5E, 0x1F, 0x2A, 255))
-              k = ic.resize((600, 600), Image.LANCZOS)
-              sp.paste(k, ((2732 - 600) // 2, (2732 - 600) // 2), k)
               sp.convert('RGB').save('assets/' + ad)
           # PWA ikonu gibi: maskable ikon beyaz zemine oturtulur (yarı saydam beyaz yay Chrome'daki gibi beyaz görünsün)
           mk = Image.open('icon-maskable-512.png').convert('RGBA')
@@ -101,6 +100,10 @@ jobs:
           S=android/app/src/main/res/values/styles.xml
           grep -n "NoActionBarLaunch" -A4 $S
           sed -i 's#\(<style name="AppTheme.NoActionBarLaunch"[^>]*>\)#\1\n        <item name="windowSplashScreenBackground">\#5E1F2A</item>#' $S
+          # Android 12+ sistem açılışında ikon yerine boş (saydam) çizim: yalnız bordo zemin, sonra web'deki logo animasyonu
+          mkdir -p android/app/src/main/res/drawable
+          printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#00000000"/><size android:width="1dp" android:height="1dp"/></shape>' > android/app/src/main/res/drawable/lex_bos.xml
+          sed -i 's#\(<style name="AppTheme.NoActionBarLaunch"[^>]*>\)#\1\n        <item name="windowSplashScreenAnimatedIcon">@drawable/lex_bos</item>#' $S
           grep -n "NoActionBarLaunch" -A6 $S
 
       - name: Gereksiz izni kaldır (tam zamanlı alarm – bildirimler esnek planlanıyor)

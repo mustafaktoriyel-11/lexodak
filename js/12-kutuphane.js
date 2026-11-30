@@ -112,6 +112,91 @@
   var IK_PDF='<svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h7.5L18 7.5v13H6.5z"/><path d="M14 3.5v4h4M9 12.5h6.5M9 15.5h6.5M9 18h4"/></svg>';
   var IK_RESIM='<svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17.5 5-4.5 3.5 3 3-2.5 4.5 4"/></svg>';
   var HATA_H='<div class="kt-bos"><div class="kt-bs"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8 21 19.5H3z"/><path d="M12 9.8v4.6M12 17v.1"/></svg></div><p>Bu tarayıcı dosya saklamayı desteklemiyor.</p></div>';
+  // ---------- kitap başlıkları: kelime bölünmez, uzun başlık küçülür ----------
+  var SESLI='aeıioöuüAEIİOÖUÜâîû';
+  function sesli(c){return SESLI.indexOf(c)>=0;}
+  function hece(w){ // basit Türkçe hecelendirme: sesli sayısı kadar hece; ünsüz kümesi bir sonraki heceye (tek ünsüz) ya da bölünür (iki+)
+    var p=[],i,n=w.length,b=0;
+    for(i=0;i<n;i++){
+      if(!sesli(w.charAt(i)))continue;
+      var j=i+1,k=j;while(k<n&&!sesli(w.charAt(k)))k++;
+      if(k>=n)break; // son ünsüzler bu heceye
+      var u=k-j; // aradaki ünsüz sayısı
+      var kes=u===0?j:(u===1?j:j+1); // ünsüz: V-CV, VC-CV
+      if(kes-b>=2||u===0){p.push(w.slice(b,kes));b=kes;}
+      i=kes-1;
+    }
+    p.push(w.slice(b));
+    return p.length>1&&p[p.length-1].length<2?p.slice(0,-2).concat([p[p.length-2]+p[p.length-1]]):p;
+  }
+  function kbSigdir(){
+    var l=document.querySelectorAll('#pg-kutuphane .kb-ad'),i;
+    for(i=0;i<l.length;i++)try{kbTek(l[i]);}catch(e){}
+  }
+  function kbTek(el){
+    var ad=el.getAttribute('data-ad');
+    if(ad==null){ad=el.textContent;el.setAttribute('data-ad',ad);}
+    var ws=ad.split(/\s+/).filter(Boolean);
+    function kur(sh){el.innerHTML=ws.map(function(w){return '<span class="kw">'+esc(sh?hece(w).join('­'):w)+'</span>';}).join(' ');}
+    el.style.cssText='';kur(false);
+    var cs=getComputedStyle(el),ilk=parseFloat(cs.fontSize)||14,W=el.clientWidth;
+    if(!W)return; // gizli: sonra yeniden denenir
+    el.style.overflowWrap='normal';el.style.wordBreak='normal';el.style.webkitHyphens='manual';el.style.hyphens='manual';
+    var sp=el.querySelectorAll('.kw'),fs=ilk,taban=Math.floor(ilk*.6);
+    function sigdi(){
+      var i,lh=parseFloat(getComputedStyle(el).lineHeight)||fs*1.17;
+      for(i=0;i<sp.length;i++)if(sp[i].getBoundingClientRect().width>W+.5)return false;
+      return Math.round(el.getBoundingClientRect().height/lh)<=3;
+    }
+    function genisSigdi(){for(var i=0;i<sp.length;i++)if(sp[i].getBoundingClientRect().width>W+.5)return false;return true;}
+    while(true){
+      el.style.fontSize=fs+'px';
+      if(sigdi())return;
+      if(fs<=taban)break;
+      fs=Math.max(taban,fs-.5);
+    }
+    // yine sığmadıysa: en uzun kelimeler sığsın diye önce yalnız genişliğe bak (satır sayısı 3'ü aşabilir), sonra son çare hece bölme
+    if(genisSigdi())return;
+    kur(true);sp=el.querySelectorAll('.kw');
+    el.style.fontSize=taban+'px';
+  }
+  window.LEX_KB_SIGDIR=kbSigdir;
+  // ---------- kitap açma: kapak animasyonu + kısa ses ----------
+  var KAC=null,KNOISE=null;
+  function kitapSes(){
+    try{
+      var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+      if(!KAC)KAC=new C();
+      var ac=KAC;if(ac.state==='suspended'&&ac.resume)ac.resume();
+      var t=ac.currentTime+.02,m=ac.createGain();m.gain.value=.25;m.connect(ac.destination);
+      if(!KNOISE){var n=Math.floor(ac.sampleRate*.6),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0),i;for(i=0;i<n;i++)d[i]=Math.random()*2-1;KNOISE=b;}
+      function gur(g,a,tb,tz,pk){g.gain.setValueAtTime(.0001,tb);g.gain.exponentialRampToValueAtTime(pk,tb+a);g.gain.exponentialRampToValueAtTime(.0001,tz);}
+      // 1) kapak gıcırtısı: bandgeçiren gürültü, süzgeç yukarı kayar
+      var s1=ac.createBufferSource();s1.buffer=KNOISE;var f1=ac.createBiquadFilter(),g1=ac.createGain();
+      f1.type='bandpass';f1.Q.value=6;f1.frequency.setValueAtTime(380,t);f1.frequency.exponentialRampToValueAtTime(900,t+.32);
+      gur(g1,.08,t,t+.34,.22);s1.connect(f1);f1.connect(g1);g1.connect(m);s1.start(t);s1.stop(t+.36);
+      // 2) yumuşak tok vuruş
+      var o=ac.createOscillator(),g2=ac.createGain();o.type='sine';o.frequency.setValueAtTime(120,t+.02);o.frequency.exponentialRampToValueAtTime(55,t+.2);
+      gur(g2,.01,t+.02,t+.24,.8);o.connect(g2);g2.connect(m);o.start(t+.02);o.stop(t+.26);
+      // 3) sayfa hışırtısı: iki kısa tiz gürültü
+      [.16,.3].forEach(function(dt,i){
+        var s=ac.createBufferSource();s.buffer=KNOISE;var f=ac.createBiquadFilter(),g=ac.createGain();
+        f.type='bandpass';f.Q.value=.9;f.frequency.value=i?4200:3200;
+        gur(g,.05,t+dt,t+dt+(i?.24:.18),i?.16:.2);s.connect(f);f.connect(g);g.connect(m);s.start(t+dt,i*.1);s.stop(t+dt+.28);
+      });
+    }catch(e){}
+  }
+  var KMESGUL=false;
+  window.LEX_KITAP_AC=function(btn,git){
+    if(KMESGUL||!btn)return;
+    var az=false;try{az=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);}catch(e){}
+    kitapSes();
+    if(az){git();return;}
+    KMESGUL=true;btn.classList.add('ac');
+    setTimeout(function(){
+      try{git();}finally{KMESGUL=false;btn.classList.remove('ac');}
+    },500);
+  };
   // ---------- raf: ders kitapları ----------
   // kapak renkleri (koyu, ölçülü): [açık ton, koyu ton]
   var RENKLER=[['#7C2D3B','#4C1621'],['#2F4C73','#1A2C48'],['#5F6D3A','#38431F'],['#7B5333','#4A2E19'],['#5E3C62','#38213C'],['#2D6369','#173D43'],['#8A4B33','#592B1B'],['#31604C','#1B3A2D'],['#4D586B','#2C3342']];
@@ -128,8 +213,8 @@
     return Array.isArray(l)?l.filter(function(x){return typeof x==='string'&&x&&x!==DIGER;}):[];
   }
   function kitapHtml(d,n){
-    var r=renkOf(d), ad=dersAdi(d), u=ad.length>15?' u':'';
-    return '<div class="kt-hucre"><button type="button" class="kt-bk'+(n?'':' bos')+'" data-ders="'+esc(d)+'" style="--c1:'+r[0]+';--c2:'+r[1]+'" aria-label="'+esc(ad)+', '+(n?n+' dosya':'dosya yok')+'"><span class="kb-kap"><i class="kb-cilt"></i><span class="kb-ic"><i class="kb-sus" aria-hidden="true"></i><b class="kb-ad'+u+'" lang="tr">'+esc(ad)+'</b><small>'+(n?n+' dosya':'boş')+'</small></span></span></button></div>';
+    var r=renkOf(d), ad=dersAdi(d);
+    return '<div class="kt-hucre"><button type="button" class="kt-bk'+(n?'':' bos')+'" data-ders="'+esc(d)+'" style="--c1:'+r[0]+';--c2:'+r[1]+'" aria-label="'+esc(ad)+', '+(n?n+' dosya':'dosya yok')+'"><span class="kb-kap"><i class="kb-cilt"></i><span class="kb-ic"><i class="kb-sus" aria-hidden="true"></i><b class="kb-ad" lang="tr">'+esc(ad)+'</b><small>'+(n?n+' dosya':'boş')+'</small></span></span></button></div>';
   }
   // raftaki son satırı boş gözlerle tamamla (raf tahtası tam genişlikte görünsün)
   function dolgu(){
@@ -153,7 +238,7 @@
     bos.forEach(function(d){h+=kitapHtml(d,0);});
     el.innerHTML=h;
     bn.hidden=!!st.meta.length;
-    dolgu();
+    dolgu();kbSigdir();
   }
   // ---------- ders görünümü (rafta bir kitap açıkken) ----------
   var rafY=0, pgEl=$('pg-kutuphane');
@@ -328,7 +413,9 @@
   $('kt-ekle2').addEventListener('click',dosyaSec);
   $('kt-dkapat').addEventListener('click',function(){dersKapat(false);});
   $('kt-kitaplar').addEventListener('click',function(e){
-    var b=e.target.closest('.kt-bk');if(b)dersAc(b.getAttribute('data-ders'));
+    var b=e.target.closest('.kt-bk');if(!b)return;
+    var d=b.getAttribute('data-ders');
+    window.LEX_KITAP_AC(b,function(){dersAc(d);});
   });
   inp.addEventListener('change',function(){
     var fl=Array.prototype.slice.call(inp.files||[]), gecerli=[], red=[];
@@ -2630,7 +2717,7 @@ var SEKIL = (function () {
 
   (function(){
     var raf=$('kt-raf'),w=0,t=0;if(!raf)return;
-    function yokla(){var n=raf.clientWidth;if(n&&n!==w){w=n;dolgu();}}
+    function yokla(){var n=raf.clientWidth;if(n&&n!==w){w=n;dolgu();}kbSigdir();}
     if(window.ResizeObserver)new ResizeObserver(function(){clearTimeout(t);t=setTimeout(yokla,60);}).observe(raf);
     else window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(yokla,120);});
   })();

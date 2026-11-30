@@ -63,7 +63,7 @@
       var h=$('dt-liste');
       h.innerHTML='<div class="kt-hucre"><button type="button" class="kt-bk kt-kitap" id="kt-kitap" aria-label="Çözümlü Sınavlar kitabını aç: '+n+' ders, vize ve final"><span class="kb-say" aria-hidden="true"><b>Dersler</b><small>'+(g?g+' sınav incelendi':'Vize ve final örnekleri')+'</small></span><span class="kb-kap"><i class="kb-cilt"></i><span class="kb-ic"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7.5 20h9M5 7.5h14M12 4.6l-7 2.9M12 4.6l7 2.9"/><path d="M5 7.5 2.6 13a2.4 2.4 0 0 0 4.8 0zM19 7.5 16.6 13a2.4 2.4 0 0 0 4.8 0z"/></svg><b class="kb-ad">Çözümlü Sınavlar</b><small>vize · final</small></span></span></button></div>';
       if(window.LEX_RAF_DOLGU)window.LEX_RAF_DOLGU();
-      var b=$('kt-kitap');b.addEventListener('click',function(){if(b.classList.contains('ac'))return;var az=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;if(az){kitapAc();return;}b.classList.add('ac');setTimeout(function(){kitapAc();b.classList.remove('ac');},520);});
+      var b=$('kt-kitap');b.addEventListener('click',function(){if(window.LEX_KITAP_AC)window.LEX_KITAP_AC(b,kitapAc);else kitapAc();});if(window.LEX_KB_SIGDIR)window.LEX_KB_SIGDIR();
     });
   }
   // ---------- test ----------

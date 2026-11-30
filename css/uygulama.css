@@ -2479,3 +2479,8 @@ html.mf-gece .kt-bk::after,html.mf-gece .kb-say{background:#F1EAE0}
 .kb-sf{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:3px 7px 7px 3px;background:#FFFDF8;box-shadow:inset 7px 0 9px -4px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;padding:0 10% 0 14%;text-align:center}
 .kb-sf b{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:15px;line-height:1.25;color:#5E1F2A;overflow-wrap:normal;word-break:normal}
 html.mf-gece .kb-sf{background:#F1EAE0}
+/* açılış: önce yaklaşma (büyüme), sonra kapak */
+.kt-bk.yak{transform:scale(1.18) translateY(-3%);z-index:6;pointer-events:none;transition:transform .26s cubic-bezier(.2,.75,.3,1)}
+.kt-bk.yak .kb-kap{box-shadow:4px 10px 22px rgba(40,18,10,.38)}
+.kt-bk.yak.ac .kb-kap{box-shadow:-6px 6px 14px rgba(40,18,10,.35)}
+@media (prefers-reduced-motion:reduce){.kt-bk.yak{transform:none}}

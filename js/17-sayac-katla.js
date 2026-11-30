@@ -42,7 +42,9 @@
     var B=saat.offsetWidth||230,gen=innerWidth>=760,nav=$('alt-nav');
     var navH=(!gen&&nav)?nav.offsetHeight:0;
     var avW=gen?(sy.clientWidth-60):(innerWidth-20);
-    var H=innerHeight-navH,EK=OE_EK,Wt=Math.min(avW,680),M;
+    var vh=innerHeight;try{if(window.visualViewport&&visualViewport.height)vh=Math.min(vh,Math.round(visualViewport.height));}catch(_){}
+    /* yatay tablette düğmeler ve sayfa boşlukları 150 px'e sığmıyordu (Duraklat/Bitir ekrandan taşıyordu): pay büyütüldü */
+    var H=vh-navH,EK=OE_EK+(gen&&innerWidth>innerHeight?95:0),Wt=Math.min(avW,680),M;
     if(H-EK-64-10>=Wt){M=Math.round(Math.min(112,H-EK-10-Wt));}else{M=0;}
     maskotsuz=!M;document.body.style.setProperty('--omS',(M||64)+'px');
     var W=Math.max(B,Math.min(Wt,H-EK-(M?M+10:0))),S=W/B;

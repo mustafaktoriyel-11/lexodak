@@ -2475,3 +2475,7 @@ html.mf-gece .kt-bk::after,html.mf-gece .kb-say{background:#F1EAE0}
 
 .kt-kitap .kb-ic .kb-lo{display:block;width:46px;height:auto;color:#D9AE45;margin:0 0 2px}
 .kt-kitap .kb-ic .kb-lo{width:92%;max-width:120px}
+/* kapak açılırken iç sayfada dersin adı: yalnız kapağın açıldığı kadar görünür */
+.kb-sf{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:3px 7px 7px 3px;background:#FFFDF8;box-shadow:inset 7px 0 9px -4px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;padding:0 10% 0 14%;text-align:center}
+.kb-sf b{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:15px;line-height:1.25;color:#5E1F2A;overflow-wrap:normal;word-break:normal}
+html.mf-gece .kb-sf{background:#F1EAE0}

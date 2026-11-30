@@ -214,7 +214,7 @@
   }
   function kitapHtml(d,n){
     var r=renkOf(d), ad=dersAdi(d);
-    return '<div class="kt-hucre"><button type="button" class="kt-bk'+(n?'':' bos')+'" data-ders="'+esc(d)+'" style="--c1:'+r[0]+';--c2:'+r[1]+'" aria-label="'+esc(ad)+', '+(n?n+' dosya':'dosya yok')+'"><span class="kb-kap"><i class="kb-cilt"></i><span class="kb-ic"><i class="kb-sus" aria-hidden="true"></i><b class="kb-ad" lang="tr">'+esc(ad)+'</b><small>'+(n?n+' dosya':'boş')+'</small></span></span></button></div>';
+    return '<div class="kt-hucre"><button type="button" class="kt-bk'+(n?'':' bos')+'" data-ders="'+esc(d)+'" style="--c1:'+r[0]+';--c2:'+r[1]+'" aria-label="'+esc(ad)+', '+(n?n+' dosya':'dosya yok')+'"><span class="kb-sf" aria-hidden="true"><b>'+esc(ad)+'</b></span><span class="kb-kap"><i class="kb-cilt"></i><span class="kb-ic"><i class="kb-sus" aria-hidden="true"></i><b class="kb-ad" lang="tr">'+esc(ad)+'</b><small>'+(n?n+' dosya':'boş')+'</small></span></span></button></div>';
   }
   // raftaki son satırı boş gözlerle tamamla (raf tahtası tam genişlikte görünsün)
   function dolgu(){

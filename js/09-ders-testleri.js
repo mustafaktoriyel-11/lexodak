@@ -1,4 +1,5 @@
-// ================= DERS TESTLERİ (külliyat) =================
+// ================= ÇÖZÜMLÜ SINAVLAR (Kütüphane) + arşivdeki DERS TESTLERİ =================
+// Klasik sınavlar Kütüphane sekmesinde ayrı kartta; açılınca Kütüphane'nin geri kalanı gizlenir (body.dt-acik).
 (function(){
   var $=function(id){return document.getElementById(id);};
   if(!$('dt-liste'))return;
@@ -43,7 +44,7 @@
           var kk=oku(KSK,{})[d.kod]||{};ks.forEach(function(s,j){var g=kk[s.tur];o+='<button type="button" class="ks'+(g?' cz':'')+'" data-kod="'+d.kod+'" data-ks="'+j+'"><span>'+(TURAD[s.tur]||s.tur)+'</span><small>'+(g?'✓ İncelendi':'Klasik sınav · IRAC çözümlü')+'</small><b>Aç ›</b></button>';});o+='</div>';}
         return o+'</div>';
       }
-      $('dt-liste').innerHTML='<div class="mt-kart"><p class="mt-bas"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="4" height="15" rx="1"/><rect x="8.5" y="3.5" width="4" height="16.5" rx="1"/><path d="m13.6 6.2 3.8-1 3.9 14.4-3.8 1z"/><path d="M3.5 8.5h4M8.5 7h4M3.5 16.5h4M8.5 16.5h4"/></svg>'+(TESTLER_KAPALI?'Klasik sınavlar':'Ders testleri')+'</p><p class="pm-kucuk" style="margin:0 0 4px">'+(TESTLER_KAPALI?'Çözümlü örnek vize ve final soruları, IRAC yöntemiyle.':'Her derste '+NT+' soruluk testler ve çözümlü örnek vize-final sınavları.')+'</p><button type="button" class="dt-irac" id="dt-irac"><span><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7.5 20h9M5 7.5h14M12 4.6l-7 2.9M12 4.6l7 2.9"/><path d="M5 7.5 2.6 13a2.4 2.4 0 0 0 4.8 0zM19 7.5 16.6 13a2.4 2.4 0 0 0 4.8 0z"/></svg>IRAC: olay sorusu nasıl çözülür?</span><em>›</em></button>'+
+      $('dt-liste').innerHTML='<div class="mt-kart"><p class="mt-bas"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="4" height="15" rx="1"/><rect x="8.5" y="3.5" width="4" height="16.5" rx="1"/><path d="m13.6 6.2 3.8-1 3.9 14.4-3.8 1z"/><path d="M3.5 8.5h4M8.5 7h4M3.5 16.5h4M8.5 16.5h4"/></svg>'+(TESTLER_KAPALI?'Çözümlü sınavlar':'Ders testleri')+'</p><p class="pm-kucuk" style="margin:0 0 4px">'+(TESTLER_KAPALI?'Çözümlü örnek vize ve final soruları, IRAC yöntemiyle.':'Her derste '+NT+' soruluk testler ve çözümlü örnek vize-final sınavları.')+'</p><button type="button" class="dt-irac" id="dt-irac"><span><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7.5 20h9M5 7.5h14M12 4.6l-7 2.9M12 4.6l7 2.9"/><path d="M5 7.5 2.6 13a2.4 2.4 0 0 0 4.8 0zM19 7.5 16.6 13a2.4 2.4 0 0 0 4.8 0z"/></svg>IRAC: olay sorusu nasıl çözülür?</span><em>›</em></button>'+
         (sec.length?'<p class="dt-etk">Derslerin</p>'+sec.map(kart).join(''):'')+(dig.length?'<p class="dt-etk">'+(sec.length?'Diğer dersler':'Dersler')+'</p>'+dig.map(kart).join(''):'')+'</div>';
       [].forEach.call(document.querySelectorAll('#dt-liste .dt-b'),function(b){b.addEventListener('click',function(){acik=acik===b.dataset.kod?null:b.dataset.kod;liste();});});
       [].forEach.call(document.querySelectorAll('#dt-liste .dt-t button'),function(b){b.addEventListener('click',function(){if(b.dataset.ks!==undefined)ksAc(b.dataset.kod,+b.dataset.ks);else basla(b.dataset.kod,+b.dataset.t);});});
@@ -51,10 +52,10 @@
     });
   }
   // ---------- test ----------
-  function goster(){$('mt-giris').hidden=true;$('mt-test').hidden=true;$('mt-sonuc').hidden=true;$('dt-calis').hidden=false;}
+  function goster(){document.body.classList.add('dt-acik');$('dt-calis').hidden=false;}
   function dtGir(){if(window.LEX_GERI&&LEX_GERI.ust()!=='dt'&&LEX_GERI.ust()!=='dtr')LEX_GERI.ekle('dt',dtGeri);}
   function dtGeri(){if(mod==='test'&&aktif&&aktif.cev.some(function(x){return x!==null;})&&!confirm('Testten çıkılsın mı? Bu denemedeki cevapların silinir.')){LEX_GERI.ekle('dt',dtGeri);return;}if(mod==='test'){aktif=null;kaydet();}kapat();}
-  function kapat(){if(window.LEX_GERI)LEX_GERI.dus('dt');mod=null;$('dt-calis').hidden=true;$('dt-calis').innerHTML='';if(eskiMT)eskiMT();liste();window.scrollTo(0,0);}
+  function kapat(){if(window.LEX_GERI)LEX_GERI.dus('dt');mod=null;$('dt-calis').hidden=true;$('dt-calis').innerHTML='';document.body.classList.remove('dt-acik');liste();var kl=$('dt-liste');if(kl&&kl.scrollIntoView)kl.scrollIntoView({block:'start'});else window.scrollTo(0,0);}
   function kaydet(){if(aktif)yaz(AK,aktif);else{try{localStorage.removeItem(AK);}catch(e){}}}
   function sorular(){return VERI[aktif.kod].slice((aktif.t-1)*NT,aktif.t*NT);}
   function basla(kod,t){if(!VERI||!VERI[kod]||VERI[kod].length<t*NT)return;aktif={kod:kod,t:t,i:0,cev:[]};for(var i=0;i<NT;i++)aktif.cev.push(null);mod='test';kaydet();dtGir();goster();soru();window.scrollTo(0,0);}
@@ -86,7 +87,7 @@
     o+='<button type="button" class="mt-btn2" id="dt-tekrar"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 0 1-13.1 5M4.5 12a7.5 7.5 0 0 1 13.1-5"/><path d="M17.8 3.5v3.7h-3.7M6.2 20.5v-3.7h3.7"/></svg>Bu testi tekrar çöz</button>';
     o+='<div class="mt-kart mt-coz" style="margin-top:14px"><p class="mt-bas">Çözümler</p>'+S.map(function(q,j){var c=cev[j],ok=c===q.c;
       return '<details'+(ok?'':' open')+'><summary><em>'+(ok?'<svg class="lx-d ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7 5.5-5.5"/></svg>':'<svg class="lx-d no" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>')+'</em>'+(j+1)+'. '+(TUR[q.tur]||'Bilgi')+'</summary><p class="mt-soru" style="margin-top:10px">'+esc(q.s)+'</p><div class="mt-sec">'+q.o.map(function(x,n){return '<button type="button" disabled class="'+(n===q.c?'dogru':(n===c?'yanlis':''))+'"><i>'+'ABCDE'[n]+'</i><span>'+esc(x)+'</span></button>';}).join('')+'</div><div class="acik"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5h6M10 20.5h4"/><path d="M8.5 14.5a6 6 0 1 1 7 0c-.8.6-1.2 1.4-1.2 2.4v.6H9.7v-.6c0-1-.4-1.8-1.2-2.4z"/></svg>'+esc(q.a)+kaynak(q)+'</div></details>';}).join('')+'</div>';
-    o+='<p class="pm-kucuk" style="text-align:center;margin:-4px 0 14px">Sorular eğitim amaçlıdır. Mevzuat değişebilir; esas olan yürürlükteki kanun metnidir.</p><button type="button" class="mt-btn2" id="dt-don" style="margin-bottom:16px">‹ Ders testlerine dön</button>';
+    o+='<p class="pm-kucuk" style="text-align:center;margin:-4px 0 14px">Sorular eğitim amaçlıdır. Mevzuat değişebilir; esas olan yürürlükteki kanun metnidir.</p><button type="button" class="mt-btn2" id="dt-don" style="margin-bottom:16px">‹ Kütüphane’ye dön</button>';
     var kap=$('dt-calis');kap.innerHTML=o;kaynakBagla(kap);goster();window.scrollTo(0,0);acik=kod;
     var sn=$('dt-sonraki');if(sn)sn.addEventListener('click',function(){basla(kod,t+1);});
     $('dt-tekrar').addEventListener('click',function(){basla(kod,t);});
@@ -109,7 +110,7 @@
       o+='</div></div>';});
     o+='<p class="ks-not">Örnek çözümdür; kabul gören görüşe göre yazılmıştır. Hocanın değerlendirmesi farklı olabilir; esas olan yürürlükteki kanun metnidir.</p>';
     var dg=(KSV[kod]||[])[1-j];if(dg)o+='<button type="button" class="mt-btn" id="ks-dig" style="margin-bottom:10px">'+(TURAD[dg.tur]||dg.tur)+' sınavına geç ›</button>';
-    o+='<button type="button" class="mt-btn2" id="ks-don" style="margin-bottom:16px">‹ Ders testlerine dön</button>';
+    o+='<button type="button" class="mt-btn2" id="ks-don" style="margin-bottom:16px">‹ Kütüphane’ye dön</button>';
     var kap=$('dt-calis');kap.innerHTML=o;goster();window.scrollTo(0,0);acik=kod;
     [].forEach.call(kap.querySelectorAll('.ks-ac'),function(b){b.addEventListener('click',function(){var c=$('ks-c'+b.dataset.i),ac_=c.hidden;c.hidden=!ac_;
       b.textContent=ac_?'Çözümü gizle':(s.sorular[+b.dataset.i].tip==='olay'?'Çözümü göster':'Cevabı göster');
@@ -134,21 +135,15 @@
       '<div class="ks-r a"><i>U</i><div><b>Uygulama</b><p>Can tokadı bilerek ve isteyerek atmış, Efe’nin vücuduna acı vermiştir; kasten yaralama oluşur. Rapora göre etki basit tıbbi müdahaleyle giderilebilecek kadar hafiftir ve Efe şikâyetçidir; bu nedenle m. 86/2 uygulanır. Efe’nin sebepsiz hakareti haksız bir fiildir ve Can bunun yarattığı hiddetle hareket etmiştir; m. 29’un şartları da gerçekleşmiştir.</p></div></div>'+
       '<div class="ks-r c"><i>S</i><div><b>Sonuç</b><p>Can, TCK m. 86/2’ye göre cezalandırılır; belirlenen cezadan m. 29 uyarınca haksız tahrik indirimi yapılır.</p></div></div></div></div>';
     o+='<div class="mt-kart"><p class="mt-bas">Sınavda puan kazandıran ipuçları</p><ul class="ir-ipucu"><li>Her alt soruyu (a, b, c…) ayrı başlıkla cevapla.</li><li>Madde numarası yaz; fıkra biliyorsan ekle (m. 86/2).</li><li>Olaydaki her ayrıntı bir şey için verilmiştir; kullanmadığın olgu kalmasın.</li><li>Sonuç olayın sorusuna cevap vermeli: “sorumludur / değildir”, “geçerlidir / geçersizdir”.</li><li>Bir unsur olayda belirsizse iki ihtimali de kısaca çöz: “…ise…, değilse…”.</li></ul></div>';
-    o+='<button type="button" class="mt-btn2" id="ir-don" style="margin-bottom:16px">‹ '+(geri?'Sınava dön':'Ders testlerine dön')+'</button>';
+    o+='<button type="button" class="mt-btn2" id="ir-don" style="margin-bottom:16px">‹ '+(geri?'Sınava dön':'Kütüphane’ye dön')+'</button>';
     var kap=$('dt-calis');kap.innerHTML=o;goster();window.scrollTo(0,0);
     [].forEach.call(kap.querySelectorAll('.ks-md'),function(b){b.addEventListener('click',function(){if(window.LEX_MV_AC)window.LEX_MV_AC(b.dataset.no,b.dataset.n);});});
     function don(){if(geri&&ksSon){if(window.LEX_GERI&&LEX_GERI.ust()==='dtr'){history.back();return;}ksAc(ksSon[0],ksSon[1]);}else kapat();}
     $('dt-cik').addEventListener('click',don);$('ir-don').addEventListener('click',don);
   }
   var ksSon=null;
-  // Test sekmesi açılışı: ders testi sürüyorsa onu göster, değilse günlük test + ders listesi
-  var eskiMT=window.MF_MT;
-  window.MF_MT=function(){
-    if(mod){goster();return;}
-    if(aktif){veri().then(function(V){
-      if(aktif&&V[aktif.kod]&&V[aktif.kod].length>=aktif.t*NT&&aktif.cev&&aktif.cev.length===NT){mod='test';goster();soru();}
-      else{aktif=null;kaydet();if(eskiMT)eskiMT();liste();}});return;}
-    if(eskiMT)eskiMT();liste();
-  };
-  if(document.body.classList.contains('s-mantik'))window.MF_MT();
+  // Kütüphane açılınca liste tazelenir (incelendi işaretleri); Ufuk sekmesi yalnız oyunu gösterir
+  var ktAcik=document.body.classList.contains('s-kutuphane');
+  try{new MutationObserver(function(){var a=document.body.classList.contains('s-kutuphane');if(a&&!ktAcik&&!mod)liste();ktAcik=a;}).observe(document.body,{attributes:true,attributeFilter:['class']});}catch(e){}
+  liste();
 })();

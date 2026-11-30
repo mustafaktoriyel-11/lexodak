@@ -2255,3 +2255,6 @@ html.mf-gece .tp-yk{background:#3A262A}html.mf-gece .tp-yk-la{color:#F2DDA8}html
 @keyframes tpPar{0%,60%,100%{opacity:0;transform:scale(.4)}75%{opacity:.95;transform:scale(1.15)}}
 .tp-bl,.tp-hv-h{opacity:0}.tp-hv-h{fill:none;stroke:rgba(255,255,255,.9);stroke-width:2}
 @media (prefers-reduced-motion:reduce){.tp-al svg,.tp-al-h,.tp-hv-s,.tp-hv-p{animation:none}.tp-hv-s{opacity:.35}}
+
+/* Çözümlü sınavlar Kütüphane'de: sınav/IRAC açıkken Kütüphane'nin geri kalanı gizlenir */
+body.dt-acik #pg-kutuphane>:not(#dt-calis){display:none!important}

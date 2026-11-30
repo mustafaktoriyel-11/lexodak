@@ -2472,3 +2472,5 @@ html.mf-gece .kt-ustbar{background:#392327;box-shadow:none}
 .kt-bk::after,.kb-say{background:#FFFDF8}
 .kb-say>*{display:none!important}
 html.mf-gece .kt-bk::after,html.mf-gece .kb-say{background:#F1EAE0}
+
+.kt-kitap .kb-ic .kb-lo{display:block;width:46px;height:auto;color:#D9AE45;margin:0 0 2px}

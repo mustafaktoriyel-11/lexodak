@@ -307,7 +307,7 @@
 
 // ================= YANA KAYDIRARAK SEKME GECISI (yandaki sekme belirerek gelir) =================
 (function(){
-  var SIRA=['sayac','mevzuat','kutuphane','mantik','program'],m=document.getElementById('pm');
+  var SIRA=['sayac','mevzuat','kutuphane','program','mantik'],TK=3,m=document.getElementById('pm');
   var x0=0,y0=0,dx=0,iz=false,kilit='',son=[],mesgul=false,hedef=null,hEl=null,sEl=null,yon=0;
   var az=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   function simdiki(){var b=document.body.classList;return b.contains('s-program')?'program':b.contains('s-istat')?'istat':b.contains('s-mantik')?'mantik':b.contains('s-mevzuat')?'mevzuat':b.contains('s-kutuphane')?'kutuphane':'sayac';}
@@ -331,7 +331,7 @@
     hEl=sEl=hedef=null;
   }
   function onizleKur(){
-    SIRA[4]=window.LEX_TAKIP?window.LEX_TAKIP():'program';var i=SIRA.indexOf(simdiki()),j=i+yon;sEl=sayfaEl(simdiki());
+    SIRA[TK]=window.LEX_TAKIP?window.LEX_TAKIP():'program';var i=SIRA.indexOf(simdiki()),j=i+yon;sEl=sayfaEl(simdiki());
     if(j<0||j>=SIRA.length){hedef=null;return;}
     hedef=SIRA[j];hEl=sayfaEl(hedef);
     if(window.MF_HAZIRLA)window.MF_HAZIRLA(hedef);
@@ -348,7 +348,7 @@
   document.addEventListener('touchmove',function(e){
     if(!iz)return;var t=e.touches[0],ddx=t.clientX-x0,ddy=t.clientY-y0;
     if(!kilit){if(Math.abs(ddx)<10&&Math.abs(ddy)<10)return;kilit=Math.abs(ddx)>Math.abs(ddy)*1.2?'x':'y';
-      if(kilit==='x'){yon=ddx<0?1:-1;if(!az)onizleKur();else{var i=SIRA.indexOf(simdiki());hedef=SIRA[i+yon]||null;}}}
+      if(kilit==='x'){yon=ddx<0?1:-1;if(!az)onizleKur();else{SIRA[TK]=window.LEX_TAKIP?window.LEX_TAKIP():'program';var i=SIRA.indexOf(simdiki());hedef=SIRA[i+yon]||null;}}}
     if(kilit!=='x')return;
     e.preventDefault();
     if((ddx<0?1:-1)!==yon)ddx=0;                     // ters yone gecmesin

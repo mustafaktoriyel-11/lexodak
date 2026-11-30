@@ -181,8 +181,8 @@
   var DEB=[['debussy-clair-de-lune','Clair de lune','gh'],['debussy-fille','La fille aux cheveux de lin'],['debussy-arabesk-1','Birinci Arabesk'],['debussy-danseuses','Danseuses de Delphes'],['debussy-arabesk-2','İkinci Arabesk']];
   var DEB_I=0;try{DEB_I=(parseInt(localStorage.getItem('lex-deb-i2'),10)||0)%DEB.length;}catch(e){}
   var DEB_URL=null,DEB_YUK=0;
-  function debBlob(i){var u=DEB[i][0]+'.m4a';
-    return caches.open('lex-muzik-1').then(function(c){return c.match(u).then(function(r){return r||fetch(u).then(function(y){if(!y.ok)throw 0;return c.put(u,y.clone()).then(function(){return y;},function(){return y;});});});}).then(function(r){return r.blob();});}
+  function debBlob(i){var u=DEB[i][0]+'.m4a',k=window.Capacitor?'https://lexodak.com/'+u:u; /* Android paketinde Debussy yok (~15 MB): ilk dinlemede lexodak.com'dan iner, sonra önbellekten */
+    return caches.open('lex-muzik-1').then(function(c){return c.match(u).then(function(r){return r||fetch(k).then(function(y){if(!y.ok)throw 0;return c.put(u,y.clone()).then(function(){return y;},function(){return y;});});});}).then(function(r){return r.blob();});}
   function debCal(){
     var i=DEB_I,j=++DEB_YUK;sesKunye('yukleniyor');
     debBlob(i).then(function(b){

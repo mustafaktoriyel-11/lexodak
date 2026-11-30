@@ -3,13 +3,13 @@
   "private": true,
   "description": "Lex Odak Android kabuğu (Capacitor). Web dosyaları depo kökünde; derleme GitHub Actions'ta.",
   "dependencies": {
-    "@capacitor/android": "latest",
-    "@capacitor/cli": "latest",
-    "@capacitor/core": "latest",
-    "@capacitor/app": "latest",
-    "@capacitor/filesystem": "latest",
-    "@capacitor/share": "latest",
-    "@capacitor/splash-screen": "latest",
+    "@capacitor/android": "8.6.3",
+    "@capacitor/cli": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/share": "8.0.3",
+    "@capacitor/splash-screen": "8.0.2",
     "@capacitor/local-notifications": "8.3.1"
   }
 }

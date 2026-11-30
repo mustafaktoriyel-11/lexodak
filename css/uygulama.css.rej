@@ -1,0 +1,34 @@
+--- css/uygulama.css
++++ css/uygulama.css
+@@ -2199,17 +2199,27 @@ html.mf-gece .kt-ciz-damga button{background:rgba(255,255,255,.82)}
+ .kt-ciz-fly .kt-ciz-renk button{width:40px;height:40px;min-width:40px;border-radius:50%}
+ .kt-ciz-fly .kt-ciz-damga{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;padding:0;overflow:visible}
+ .kt-ciz-fly .kt-ciz-damga[hidden]{display:none}
+-.kt-ciz-fly .kt-ciz-damga{flex-wrap:nowrap;gap:5px}
+-.kt-ciz-fly .kt-ciz-damga button{width:40px;height:40px;padding:5px;border-radius:10px}
++.kt-ciz-fly .kt-ciz-damga{display:grid;grid-template-columns:repeat(5,44px);gap:6px}
++.kt-ciz-fly .kt-ciz-damga button{width:44px;height:44px;padding:5px;border-radius:12px}
++.kt-ciz-fly .kt-ciz-damga canvas{width:32px;height:32px;display:block;margin:auto}
+ .kt-ciz-fly .kt-ciz-renk{gap:8px}
+-.kt-ciz-kal{display:flex;gap:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.16)}.kt-ciz-kal[hidden]{display:none}
++.kt-ciz-kal{display:flex;align-items:center;gap:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.16)}.kt-ciz-kal[hidden]{display:none}
++/* v282: kalınlık — ses düzeyi kaması */
++.kz-on{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
++.kz-on i{display:block;border-radius:50%;width:6px;height:6px;transition:width .08s,height .08s}
++.kz{flex:1;min-width:150px;max-width:230px;height:40px;padding:0 12px;box-sizing:border-box;display:flex;align-items:center;cursor:pointer;touch-action:none;outline:none;border-radius:20px;background:rgba(255,255,255,.92)}
++.kz:focus-visible{box-shadow:0 0 0 2px #FFC78A}
++.kz svg{width:100%;height:32px;display:block;overflow:visible}
++.kz-iz{fill:#C9CEDD;stroke:#C9CEDD;stroke-width:2;stroke-linejoin:round}
++.kz-dolu{stroke-width:2;stroke-linejoin:round}
++.kz-tut{fill:#fff;stroke:rgba(20,27,63,.35);stroke-width:1.2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+ .kt-ciz-kal button{width:40px;height:40px;border-radius:12px;border:2px solid transparent;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+ .kt-ciz-kal button.sec{border-color:#FFD9B0;background:rgba(255,255,255,.18)}
+ .kt-ciz-kal i{display:block;border-radius:99px}
+ .kt-ciz-uc{display:flex;gap:8px}.kt-ciz-uc[hidden]{display:none}
+ .kt-ciz-uc button{flex:1;height:38px;padding:0 12px;border-radius:12px;border:2px solid transparent;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+ .kt-ciz-uc button.sec{border-color:#FFD9B0;background:rgba(255,255,255,.18);color:#FFD9B0}
+-.kt-ciz-sk{display:grid;grid-template-columns:repeat(4,44px);gap:6px}.kt-ciz-sk[hidden]{display:none}
++.kt-ciz-sk{display:grid;grid-template-columns:repeat(5,44px);gap:6px}.kt-ciz-sk[hidden]{display:none}
+ .kt-ciz-sk button{width:44px;height:44px;border-radius:12px;border:2px solid transparent;background:rgba(255,255,255,.9);padding:6px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+ .kt-ciz-sk button.sec{border-color:#FFC78A;background:#fff;box-shadow:0 0 0 2px #FF8A1F}
+ .kt-ciz-sk svg{width:100%;height:100%;display:block;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

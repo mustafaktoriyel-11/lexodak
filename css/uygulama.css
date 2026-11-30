@@ -2486,7 +2486,7 @@ html.mf-gece .kb-sf{background:#F1EAE0}
 @media (prefers-reduced-motion:reduce){.kt-bk.yak{transform:none}}
 
 /* ---- Odak: sol altta maskot + konuşma balonu ---- */
-body.lv-odak .oe-maskot .om-i{visibility:hidden}
+.oe-maskot .om-i{visibility:hidden!important}   /* eski alt-orta maskot: yeni sol-alt balonlu maskot yerine geçti; kapanırken de görünmesin */
 .oe-mk2{position:fixed;left:calc(var(--m2L,0px) + 8px + env(safe-area-inset-left));bottom:calc(var(--m2B,0px) + 8px);z-index:40;display:flex;align-items:flex-end;gap:10px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
 .oe-mk2.acik{opacity:1;visibility:visible;transition:opacity .5s ease,visibility 0s}
 .oe-mk2 .m2-i{position:relative;flex:none;width:var(--m2S,84px);height:var(--m2S,84px);transform:scale(.8);transform-origin:50% 100%;transition:transform .5s var(--oeE)}

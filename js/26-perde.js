@@ -56,10 +56,12 @@
     top=Math.max(0,Math.min(top,innerHeight*.5));
     kok.style.cssText='right:0;top:'+top.toFixed(1)+'px;left:'+left.toFixed(1)+'px;bottom:'+bot.toFixed(1)+'px';
   }
+  var bekleyen=[];
   function kapat(hizli){
     clearTimeout(tm);
     if(!kok)return;
     var k=kok;kok=null;window.removeEventListener('resize',yer);
+    bekleyen.splice(0).forEach(function(f){setTimeout(f,80);});   /* perde kalkınca bekleyen işler (ör. sınıf sorusu) */
     if(hizli){k.classList.add('hz');setTimeout(function(){if(k.parentNode)k.parentNode.removeChild(k);},260);}
     else if(k.parentNode)k.parentNode.removeChild(k);
   }
@@ -132,5 +134,5 @@
     dene();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',izle);else izle();
-  window.LEX_PERDE={acik:function(){return !!kok;},_hisirti:hisirti};
+  window.LEX_PERDE={acik:function(){return !!kok;},sonra:function(f){if(kok)bekleyen.push(f);else f();},_hisirti:hisirti};
 })();

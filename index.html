@@ -526,13 +526,17 @@ setTimeout(kapat,max);})();</script>
 <div id="lex-dr-p" class="pm-sheet" role="dialog" aria-modal="true" aria-labelledby="lex-dr-b"><div class="sheet-k">
 <div class="sheet-tut"></div>
 <div class="sheet-ust"><b id="lex-dr-b">Derslerim</b><span id="lex-dr-say"></span></div>
-<div class="pr-p-etk">Hazır liste <small>(dokununca o sınıfın dersleri seçilir)</small></div>
+<p class="sb-aciklama lex-dr-not" id="lex-dr-not" hidden></p>
+<div class="pr-p-etk" id="lex-dr-e1">Hazır liste <small>(dokununca o sınıfın dersleri seçilir)</small></div>
 <div class="pm-chips" id="lex-dr-sinif"></div>
+<button type="button" class="lex-ok-atla lex-dr-ogr" id="lex-dr-ogr" hidden>Öğrenci değilim</button>
+<div id="lex-dr-adim2">
 <div class="pr-p-etk">Derslerin <small>(açıp kapatabilirsin)</small></div>
 <div class="pm-chips" id="lex-dr-liste"></div>
 <div class="pr-p-etk">Listede olmayan ders</div>
 <div class="lex-ekle"><input type="text" id="lex-dr-yeni" class="lex-in" maxlength="30" placeholder="Örn. İnsan Hakları Hukuku"><button type="button" id="lex-dr-ekle">Ekle</button></div>
 <p class="not-hata" id="lex-dr-hata"></p>
+</div>
 <div class="pr-p-b"><button type="button" id="lex-dr-vazgec">Vazgeç</button><button type="button" id="lex-dr-kaydet">Kaydet</button></div>
 </div></div>
 <div id="sil-p" role="dialog" aria-modal="true" aria-labelledby="sil-bas"><div class="onay-k sil-k">

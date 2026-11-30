@@ -135,17 +135,15 @@
     }
     o+='<div class="uf-ikili">'+U.seriKart(d)+U.unvanKart(d)+'</div>';
     var SNF=sinifU(),SAD={'0':'Temel sorular','1':'1. sınıf soruları','2':'2. sınıf soruları','3':'3. sınıf soruları','4':'4. sınıf soruları','H':'HMGS · tüm sınıflar'};
-    if(UFV&&SNF!==null)o+='<p class="uf-snf-s">'+(SAD[SNF]||'')+' · <button type="button" id="uf-snf-d">Değiştir</button></p>';
+    if(UFV)o+='<p class="uf-snf-s">'+(SNF!==null?(SAD[SNF]||'')+' · <button type="button" id="uf-snf-d">Değiştir</button>':'<button type="button" id="uf-snf-d">Sınıfını seç</button> · sorular sınıfına göre gelir')+'</p>';
     o+='<p class="uf-bilgi">Yeni set '+(kalS<=1?'1 saatten kısa süre sonra':kalS+' saat sonra')+' açılıyor.</p>';
-    if(UFV&&SNF===null){o+='<div class="mt-kart uf-snf" id="uf-snf"><b>Sorular sınıfına göre gelir</b><p>Sana kendi derslerinden soru sorabilmemiz için. Seçimin yalnızca bu cihazda kalır, istediğin zaman değiştirirsin. Seçmeden başlarsan temel sorularla devam edersin.</p><div class="uf-snf-c">'+
-      [['1','1. sınıf'],['2','2. sınıf'],['3','3. sınıf'],['4','4. sınıf'],['H','HMGS / mezun'],['0','Öğrenci değilim']].map(function(x){return '<button type="button" data-s="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div></div>';}
     if(!bu)o+='<button type="button" class="uf-btn altin" id="mt-basla">'+(devam?'Teste devam et':'Bugünün setini başlat')+'</button>';
     else{var sv=seviye(bu.d,bu.sn,bu.cev&&bu.cev.length);
       o+='<button type="button" class="uf-btn" id="mt-gor">Sonucu ve çözümleri gör</button>'+
         '<button type="button" class="uf-btn2" id="mt-tekrar">'+(bu.d<(bu.cev?bu.cev.length:NS)?'Tekrar çöz, rekorunu geliştir':'Tekrar çöz, süreni kısalt')+((bu.n||1)>1?' · '+bu.n+'. deneme sonrası':'')+'</button>';}
     if(!S)o+='<div id="uf-liste">'+U.liste(v,GC,h,gunAd,false)+'</div>';
     $('mt-giris').innerHTML=o;$('mt-giris').hidden=false;$('mt-test').hidden=true;$('mt-sonuc').hidden=true;
-    var b=$('mt-basla');if(b)b.addEventListener('click',function(){if(UFV&&sinifU()===null){try{localStorage.setItem('lex-ufuk-sinif',JSON.stringify('0'));}catch(e){}}basla(false);});
+    var b=$('mt-basla');if(b)b.addEventListener('click',function(){basla(false);});
     var g=$('mt-gor');if(g)g.addEventListener('click',function(){sonucGoster(bu,h);});
     var tk=$('mt-tekrar');if(tk)tk.addEventListener('click',function(){basla(true);});
     function ac(k){if(k===h){if(bu)sonucGoster(bu,h);else basla(false);}else if(v[k])sonucGoster(v[k],k);else if(GC[k])sonucGoster(GC[k],k,false,true);}
@@ -178,10 +176,7 @@
       $('uf-ileri').addEventListener('click',function(){SK.git(SK.odak()+1);});
       $('uf-bugun').addEventListener('click',function(){SK.git(i0);});}
     [].forEach.call(document.querySelectorAll('#mt-giris .uf-rk-ac'),function(b){b.addEventListener('click',function(){U.rutbeler(d);});});
-    [].forEach.call(document.querySelectorAll('#uf-snf button'),function(b){b.addEventListener('click',function(){var v=b.dataset.s;
-      try{localStorage.setItem('lex-ufuk-sinif',JSON.stringify(v));if(/^[1-4H]$/.test(v)&&localStorage.getItem('lex-sinif')===null)localStorage.setItem('lex-sinif',JSON.stringify(v));}catch(e){}giris();});});
-    var sd=$('uf-snf-d');if(sd)sd.addEventListener('click',function(){try{localStorage.setItem('lex-ufuk-sinif','null');}catch(e){}
-      giris();var k=$('uf-snf');if(k)k.scrollIntoView({block:'center',behavior:'smooth'});});
+    var sd=$('uf-snf-d');if(sd)sd.addEventListener('click',function(){if(window.LEX_SINIF_SOR)window.LEX_SINIF_SOR('ufuk',function(){giris();},{zorla:true});});
     rozet();setTimeout(torenDene,700);
   }
   function rozet(){var e=$('nav-mantik');if(!e)return;var r=oku()[haftaNo()],yeni=!r;
@@ -302,6 +297,7 @@
   // devam eden test varsa geri yukle
   try{aktif=JSON.parse(localStorage.getItem(K+'-aktif')||'null');}catch(e){aktif=null;}
   if(aktif&&((!aktif.gec&&aktif.h!==haftaNo())||kalan()<=0)){if(aktif.gec||aktif.h===haftaNo())bitir();else{aktif=null;try{localStorage.removeItem(K+'-aktif');}catch(e){}}}
+  window.addEventListener('lex-sinif-degisti',function(){var gi=$('mt-giris');if(gi&&!gi.hidden&&!aktif)giris();});
   GERCEK=function(){if(aktif){soru();clearInterval(zT);zT=setInterval(saat,500);}else giris();};
   rozet();
   if((location.hash==='#mantik'||location.hash==='#test')&&window.MF_SAYFA)window.MF_SAYFA('mantik');

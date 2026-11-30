@@ -392,6 +392,8 @@
       [].forEach.call($(x[1]).children,function(b){var on=b.dataset.v===sel.value;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);b.disabled=sel.disabled;});});
   }
   cipKur('pm-ders','pm-ders-c');cipKur('pm-odak','pm-odak-c');cipGuncelle();
+  /* ders listesi sayfa yenilenmeden değişince (sınıf/ders seçimi) ders çipleri yeniden kurulur */
+  window.LEX_DERS_YENILE=function(){var k=$('pm-ders-c');k.innerHTML='';cipKur('pm-ders','pm-ders-c');cipGuncelle();};
   (function(){var b=$('pm-ders-c').querySelector('.on');if(b)$('pm-ders-c').scrollLeft=Math.max(0,b.offsetLeft-$('pm-ders-c').offsetLeft-16);})();
   $('pm-sinav').addEventListener('change',function(){ayarKaydet();if(d.mod==='deneme'&&!d.calisiyor){d.toplam=d.kalan=sure('deneme');kaydet();}ciz();});
   $('pm-ses').addEventListener('change',function(){ayarKaydet();sesGuncelle();sesArayuz();});
@@ -803,7 +805,7 @@
     }
     function pKapat(){pp.classList.remove('gor');setTimeout(function(){pp.classList.remove('acik');},280);}
     pp.addEventListener('click',function(e){if(e.target===pp)pKapat();});
-    $('pr-ekle').addEventListener('click',function(){pAc();});
+    $('pr-ekle').addEventListener('click',function(){(window.LEX_SINIF_SOR||function(a,f){f();})('program',function(){pAc();});});
     $('pr-p-kaydet').addEventListener('click',function(){
       if(!pDers||!(pSure>0))return;
       if(pDuz>=0){pr.g[secGun][pDuz]={ders:pDers,dk:pSure};}
@@ -845,7 +847,7 @@
     });
     window.MF_PR_SEC=function(ders){sayfa('sayac');window.scrollTo(0,0);if(d.calisiyor)return;if(d.mod==='deneme')modSec('odak');if(d.mod!=='odak')molaAtla(false);var sel=$('pm-ders');sel.value=ders;sel.dispatchEvent(new Event('change'));cipGuncelle();};
     window.MF_PR_BUGUN=function(ders){return pr.g[bugunI()].some(function(o){return o.ders===ders;});};
-    window.MF_PR_ONER=function(ders,dk){sayfa('program');window.scrollTo(0,0);secGun=bugunI();ciz2();pAc();pDers=ders;pSure=dk;if(SURELER.indexOf(dk)<0){$('pr-p-ozel').value=dk;pCizOzel=true;}pCiz();};
+    window.MF_PR_ONER=function(ders,dk){sayfa('program');window.scrollTo(0,0);secGun=bugunI();ciz2();(window.LEX_SINIF_SOR||function(a,f){f();})('program',function(){pAc();pDers=ders;pSure=dk;if(SURELER.indexOf(dk)<0){$('pr-p-ozel').value=dk;pCizOzel=true;}pCiz();});};
     $('st-halka').addEventListener('click',function(){sayfa('program');window.scrollTo(0,0);});
   })();
   if(d.calisiyor&&kalanMs()<=0){bitti();}

@@ -22,7 +22,7 @@
   }
   function cipler(kap,liste,secili,tik,coklu){var k=$(kap);k.innerHTML='';liste.forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[1];
     var on=coklu?secili.indexOf(x[0])>=0:secili===x[0];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.addEventListener('click',function(){tik(x[0]);});k.appendChild(b);});}
-  [].forEach.call(document.querySelectorAll('#lex-sn-p,#lex-dr-p'),function(p){p.addEventListener('click',function(e){if(e.target===p&&!(p.id==='lex-dr-p'&&ilk))kapat(p);});});
+  [].forEach.call(document.querySelectorAll('#lex-sn-p,#lex-dr-p'),function(p){p.addEventListener('click',function(e){if(e.target===p&&p.id!=='lex-dr-p')kapat(p);});});
 
   // ---------- okul seçimi ----------
   var OKULLAR=[],OKSOZ=window.LEX_VERI('okul').then(function(v){OKULLAR=v||[];},function(){});
@@ -86,7 +86,7 @@
   function okBitti(o,shDegisti){
     var eski=window.LEX_OKUL();yaz('lex-okul',o||{});okBaslik();kapat(op);if(window.LEX_OKKART_HAK)setTimeout(okKartYenile,0);
     if(((o&&o.ad)!==(eski&&eski.ad)||shDegisti)&&window.LEX_SAYAC_YENI)window.LEX_SAYAC_YENI();
-    if(okIlk&&!oku('lex-dersler',null))setTimeout(function(){drAc(true);},320);
+    if(okIlk)setTimeout(function(){window.LEX_SINIF_SOR('okul');},320);
   }
   $('lex-ok-ara').addEventListener('input',function(){if(okMod==='yaz'){var kb=$('lex-ok-kaydet');if(kb)kb.disabled=this.value.trim().length<3;}else okCiz();});
   $('lex-ok-ara').addEventListener('keydown',function(e){if(e.key==='Enter'&&okMod==='yaz'){var kb=$('lex-ok-kaydet');if(kb&&!kb.disabled)kb.click();}});
@@ -113,21 +113,74 @@
   okKart();
   (function(){var e=$('lex-cihaz-k');if(e)e.remove();})();
 
-  // ---------- dersleri düzenle ----------
-  var dp=$('lex-dr-p'),sec=[],ozel=[],ilk=false,secSinif=null;
-  function sinifBul(){var k=null;['1','2','3','4','H'].forEach(function(s){var l=LEX_SINIF[s];if(!k&&l.every(function(x){return sec.indexOf(x)>=0;}))k=s;});return k;}
+  // ---------- sınıf + dersler: TEK ortak pencere ----------
+  /* Modlar: 'duzenle' = Derslerim (tek sayfa: sınıf + dersler, kaydedince sayfa yenilenir);
+     'sor' = adımlı akış: 1) sınıf  2) sorumlu olunan dersler → devam(). Her ikisi de 'lex-sinif', 'lex-dersler' ve Ufuk'un 'lex-ufuk-sinif' anahtarını birlikte yazar. */
+  var dp=$('lex-dr-p'),sec=[],ozel=[],mod='duzenle',adim=1,secSinif=null,eskiSinif=null,devam=null,sebep='',zorla=false,acik=false,ogrYok=false;
+  var NOTLAR={sablon:'Hazır programı derslerine göre kuruyoruz. Sınıfını seç, derslerin hazır gelsin.',program:'Programını derslerine göre kurabilmemiz için sınıfını seç.',ufuk:'Sorular sınıfına göre gelir. Seçimin yalnızca bu cihazda kalır, istediğin zaman değiştirirsin.',okul:'Derslerin ve soruların sınıfına göre hazır gelir. İstediğin zaman değiştirirsin.'};
   function tumu(){var t=[];['1','2','3','4','H'].forEach(function(s){LEX_SINIF[s].forEach(function(x){if(t.indexOf(x)<0)t.push(x);});});return t;}
+  function sinifAd(s){return LEX_SINIF_AD[s]||'';}
   function drCiz(){
-    cipler('lex-dr-sinif',['1','2','3','4','H'].map(function(s){return [s,LEX_SINIF_AD[s]];}),secSinif,function(s){secSinif=s;sec=LEX_SINIF[s].concat(ozel.filter(function(x){return sec.indexOf(x)>=0;}));drCiz();});
-    cipler('lex-dr-liste',tumu().concat(ozel).map(function(x){return [x,x];}),sec,function(x){var i=sec.indexOf(x);if(i>=0)sec.splice(i,1);else sec.push(x);drCiz();},true);
-    $('lex-dr-say').textContent=sec.length+' ders seçili';$('lex-dr-kaydet').disabled=!sec.length;
+    var sor=mod==='sor',a1=!sor||adim===1,a2=!sor||adim===2;
+    $('lex-dr-e1').hidden=sor;$('lex-dr-sinif').hidden=!a1;$('lex-dr-adim2').hidden=!a2;
+    $('lex-dr-ogr').hidden=!(sor&&adim===1);$('lex-dr-not').hidden=!sor;
+    $('lex-dr-kaydet').hidden=sor&&adim===1;
+    if(sor){
+      $('lex-dr-b').textContent=adim===1?(sebep==='okul'&&!zorla?'Hoş geldin! Kaçıncı sınıftasın?':'Kaçıncı sınıftasın?'):'Hangi derslerden sorumlusun?';
+      $('lex-dr-not').textContent=adim===1?(NOTLAR[sebep]||NOTLAR.okul):(secSinif?sinifAd(secSinif)+' listesinden geldi. ':'')+'Kapatıp açabilir, listede olmayan dersi aşağıdan ekleyebilirsin.';
+      $('lex-dr-vazgec').textContent=adim===1?(zorla?'Vazgeç':'Şimdilik atla'):'‹ Sınıf';
+      $('lex-dr-kaydet').textContent='Devam';
+    }else{$('lex-dr-b').textContent='Derslerim';$('lex-dr-vazgec').textContent='Vazgeç';$('lex-dr-kaydet').textContent='Kaydet';}
+    if(a1)cipler('lex-dr-sinif',['1','2','3','4','H'].map(function(s){return [s,LEX_SINIF_AD[s]];}),secSinif,function(s){
+      if(s===secSinif&&sor){adim=2;drCiz();return;}
+      secSinif=s;
+      if(sor&&s===eskiSinif&&zorla)sec=lexDersler().slice();else sec=LEX_SINIF[s].concat(ozel.filter(function(x){return sec.indexOf(x)>=0;}));
+      if(sor){adim=2;$('lex-dr-p').querySelector('.sheet-k').scrollTop=0;}
+      drCiz();});
+    if(a2)cipler('lex-dr-liste',tumu().concat(ozel).map(function(x){return [x,x];}),sec,function(x){var i=sec.indexOf(x);if(i>=0)sec.splice(i,1);else sec.push(x);drCiz();},true);
+    $('lex-dr-say').textContent=a2?sec.length+' ders seçili':'';$('lex-dr-kaydet').disabled=!sec.length;
   }
-  function drAc(ilkMi){
-    ilk=!!ilkMi;sec=lexDersler().slice();var t=tumu();ozel=sec.filter(function(x){return t.indexOf(x)<0;});
-    if(ilk)sec=[];secSinif=ilk?null:(oku('lex-sinif',null)||sinifBul());
-    $('lex-dr-b').textContent=ilk?(window.LEX_OKUL()?'Kaçıncı sınıftasın?':'Hoş geldin! Kaçıncı sınıftasın?'):'Derslerim';$('lex-dr-vazgec').hidden=false;$('lex-dr-vazgec').textContent=ilk?'Şimdilik atla':'Vazgeç';
-    $('lex-dr-yeni').value='';$('lex-dr-hata').textContent='';drCiz();ac(dp);
+  function geriEkle(){if(window.LEX_GERI&&LEX_GERI.ekle)LEX_GERI.ekle('lex-dr',geridenGel);}
+  function kapatDr(geriden){
+    if(!acik)return;acik=false;kapat(dp);
+    if(!geriden&&window.LEX_GERI&&LEX_GERI.dus)LEX_GERI.dus('lex-dr');
   }
+  /* sistem geri tuşu: 2. adımdaysa 1. adıma döner, değilse pencereyi kapatır (sor: atla sayılır) */
+  function geridenGel(){
+    if(!acik)return;
+    if(mod==='sor'&&adim===2){adim=1;drCiz();geriEkle();return;}
+    bitirDr(false,true);
+  }
+  /* sor akışı: kaydetmeden çık (atla / vazgeç) */
+  function bitirDr(kaydedildi,geriden){
+    var d=devam,m=mod,z=zorla;
+    kapatDr(geriden);
+    if(m==='sor'&&!kaydedildi&&!z)window.LEX_SINIF_ATLA_YAZ();
+    if(m==='sor'&&d&&(kaydedildi||!z))setTimeout(function(){var f=d;d=null;f();},300);
+  }
+  function drAc(m,sb,dv,zr){
+    mod=m;sebep=sb||'';devam=dv||null;zorla=!!zr;adim=1;acik=true;
+    var t=tumu();sec=lexDersler().slice();ozel=sec.filter(function(x){return t.indexOf(x)<0;});
+    var bel=window.LEX_SINIF_BELLI?window.LEX_SINIF_BELLI():'';
+    var kayit=oku('lex-sinif',null);kayit=/^[1-4H]$/.test(String(kayit))?String(kayit):null;
+    eskiSinif=kayit;
+    if(m==='sor'){
+      if(!zr||!kayit){sec=[];ozel=(oku('lex-dersler',[])||[]).filter(function(x){return typeof x==='string'&&t.indexOf(x)<0;}).slice(0,15);}
+      secSinif=zr?kayit:null;
+    }else secSinif=kayit;
+    $('lex-dr-yeni').value='';$('lex-dr-hata').textContent='';$('lex-dr-vazgec').hidden=false;
+    drCiz();ac(dp);geriEkle();
+  }
+  window.LEX_SINIF_SOR=function(sb,dv,opt){
+    dv=typeof dv==='function'?dv:null;var z=!!(opt&&opt.zorla);
+    if(!z&&(window.LEX_SINIF_BELLI()||window.LEX_SINIF_ATLANDI())){if(dv)dv();return;}
+    if(acik){devam=dv||devam;return;}
+    drAc('sor',sb,dv,z);
+  };
+  $('lex-dr-ogr').addEventListener('click',function(){
+    yaz('lex-ufuk-sinif','0');
+    bitirDr(true);
+  });
   $('lex-dr-ekle').addEventListener('click',function(){
     var v=$('lex-dr-yeni').value.replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,30),h='';
     if(!v)return;
@@ -136,16 +189,39 @@
     $('lex-dr-hata').textContent=h;if(h)return;
     ozel.push(v);sec.push(v);$('lex-dr-yeni').value='';drCiz();
   });
-  // ilk açılışta 'Şimdilik atla': tüm dersler (varsayılan liste) kaydedilir, sonra Derslerim'den değiştirilebilir
   suruklekapat(dp,'lex-dr-vazgec');
-  $('lex-dr-vazgec').addEventListener('click',function(){if(ilk){yaz('lex-dersler',LEX_SINIF.H.slice());location.reload();return;}kapat(dp);});
+  $('lex-dr-vazgec').addEventListener('click',function(){
+    if(mod==='sor'){if(adim===2){adim=1;drCiz();return;}bitirDr(false);return;}
+    kapatDr();
+  });
+  dp.addEventListener('click',function(e){if(e.target===dp&&mod==='duzenle')kapatDr();else if(e.target===dp&&mod==='sor'&&zorla)bitirDr(false);});
   $('lex-dr-kaydet').addEventListener('click',function(){
     if(!sec.length)return;
     var sira=tumu().concat(ozel).filter(function(x){return sec.indexOf(x)>=0;});
-    yaz('lex-dersler',sira);if(secSinif)yaz('lex-sinif',secSinif);location.reload();
+    yaz('lex-dersler',sira);
+    if(secSinif){yaz('lex-sinif',secSinif);yaz('lex-ufuk-sinif',secSinif);}
+    if(mod==='duzenle'){location.reload();return;}
+    try{localStorage.removeItem('lex-sinif-atla');}catch(e){}
+    /* sayfa yenilemeden dersleri canlı güncelle (sayaç ders listesi, şablonlar, Ufuk) */
+    if(window.lexDersSelectYenile)lexDersSelectYenile();
+    if(window.LEX_DERS_YENILE)window.LEX_DERS_YENILE();
+    try{window.dispatchEvent(new Event('lex-sinif-degisti'));}catch(e){}
+    var d=devam;devam=null;
+    kapatDr();if(d)setTimeout(d,300);
   });
-  var db=$('lex-ders-btn');if(db)db.addEventListener('click',function(){drAc(false);});
-  /* ilk açılışta ders penceresi açılmaz: varsayılan liste kullanılır, kullanıcı ana ekrandaki "Dersleri düzenle" ile değiştirir */
+  var db=$('lex-ders-btn');if(db)db.addEventListener('click',function(){drAc('duzenle');});
+  /* Ufuk'a ilk girişte (perde açıldıktan sonra) sınıf sorulur; bilinen ya da bugün atlanmışsa sorulmaz */
+  function ufukSor(){
+    var b=document.body;if(!b||!b.classList.contains('s-mantik'))return;
+    if(window.LEX_SINIF_BELLI()||window.LEX_SINIF_ATLANDI()||acik)return;
+    var f=function(){
+      if(!document.body.classList.contains('s-mantik')||acik||window.LEX_SINIF_BELLI()||window.LEX_SINIF_ATLANDI())return;
+      window.LEX_SINIF_SOR('ufuk',function(){try{window.dispatchEvent(new Event('lex-sinif-degisti'));}catch(e){}});
+    };
+    if(window.LEX_PERDE&&window.LEX_PERDE.sonra)window.LEX_PERDE.sonra(f);else f();
+  }
+  if(window.MutationObserver)new MutationObserver(function(){setTimeout(ufukSor,0);}).observe(document.body,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('load',function(){setTimeout(ufukSor,120);});
 
   // ---------- sınav takvimi ----------
   var SN_K='lex-sinavlar',TURLER=['Vize','Final','Bütünleme','HMGS','Diğer'];

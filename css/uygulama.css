@@ -2465,11 +2465,10 @@ html.mf-gece #kt-kart .kt-dust .dt-cik{color:#E9B0BA}
 html.mf-gece #yd-kart>summary.yd-baslik{color:#F4ECED}
 html.mf-gece #yd-kart>summary .lx-i{color:#D9B04A}
 html.mf-gece .kt-ustbar{background:#392327;box-shadow:none}
-/* kapak açılırken 90°'yi geçince kaybolmasın: iç yüz (krem forza + altın çerçeve) görünür, ön yüz yazıları gizlenir */
-.kt-bk.ac .kb-kap{backface-visibility:visible;-webkit-backface-visibility:visible;animation:kbIcYuz .5s cubic-bezier(.5,.1,.3,1) forwards}
-.kt-bk.ac .kb-kap>*{animation:kbOnGizle .5s cubic-bezier(.5,.1,.3,1) forwards}
-@keyframes kbIcYuz{0%,44%{}45%,100%{background:linear-gradient(90deg,rgba(60,30,15,.22),transparent 18%),repeating-linear-gradient(135deg,#EFE3CF 0 6px,#E8D9C0 6px 12px);box-shadow:inset 0 0 0 6px var(--c1,#7C2D3B),inset 0 0 0 7px rgba(201,150,43,.8),-6px 4px 12px rgba(40,18,10,.35)}}
-@keyframes kbOnGizle{0%,44%{opacity:1}45%,100%{opacity:0}}
-html.mf-gece .kt-bk.ac .kb-kap{animation-name:kbIcYuzG}
-@keyframes kbIcYuzG{0%,44%{}45%,100%{background:linear-gradient(90deg,rgba(0,0,0,.3),transparent 18%),repeating-linear-gradient(135deg,#4A3A33 0 6px,#433430 6px 12px);box-shadow:inset 0 0 0 6px var(--c1,#7C2D3B),inset 0 0 0 7px rgba(201,150,43,.7),-6px 4px 12px rgba(0,0,0,.45)}}
 .kt-bk.ac{z-index:6}
+
+/* kapak yalnız yarıya kadar açılır (arkası hiç görünmez), içeride düz beyaz sayfa: yazı/çizgi yok */
+.kt-bk.ac .kb-kap{transform:rotateY(-72deg)}
+.kt-bk::after,.kb-say{background:#FFFDF8}
+.kb-say>*{display:none!important}
+html.mf-gece .kt-bk::after,html.mf-gece .kb-say{background:#F1EAE0}

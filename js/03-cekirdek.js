@@ -473,7 +473,7 @@
     kayitEkle(dk,ders,false,d.mod==='deneme');
     var k=oku(KAYIT_K,{}),g=gun(Date.now());if(!k[g])k[g]={dk:0,p:0,d:{}};k[g].c=(k[g].c||0)+1;yaz(KAYIT_K,k);
     d.faz=null;d.lgsDk=0;d.kalan=d.toplam=sure(d.mod);d.calisiyor=false;d.bitis=null;d.cikis=0;d.ders='';kaydet();sesGuncelle();ciz();
-    try{var U=window.LEX_UFUK,ik=document.querySelector('#pm-curu .ikon');if(U&&U.maskot&&ik){var rr=U.kayitR?U.kayitR():1;if(U.kediMi&&U.kediMi(rr))rr=2;ik.innerHTML=U.maskot(104,'',rr);ik.classList.add('mk');}}catch(_){}   /* tutanak: cübbeli aslan */
+    try{var ik=document.querySelector('#pm-curu .ikon');if(ik&&!ik.classList.contains('mk')){ik.innerHTML='<svg viewBox="0 0 240 240" width="112" height="112" aria-hidden="true"><use href="#mf-aslan"/></svg>';ik.classList.add('mk');}}catch(_){}   /* tutanak: sıkı modun cübbeli aslanı (#mf-aslan) */
     $('pm-curu-b').textContent=T.curuB;$('pm-curu-p').textContent=T.curuP.replace('{dk}',Math.round(dk));
     $('pm-curu').classList.add('acik');
     if(navigator.vibrate)navigator.vibrate([200,100,200]);

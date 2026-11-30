@@ -49,7 +49,7 @@
       var gt=gh?gh+':'+(gm%60<10?'0':'')+(gm%60)+':'+(gs<10?'0':'')+gs:(gm<10?'0':'')+gm+':'+(gs<10?'0':'')+gs;
       $('pm-sure').textContent=gt;$('pm-sure').style.fontSize=gh?'36px':'';
       $('pm-halka').style.strokeDashoffset=CEVRE*(1-(gec%3600000)/3600000);
-      $('pm-etiket').textContent=d.calisiyor?'Serbest · '+(d.ders||$('pm-ders').value):(k===d.toplam?'Serbest çalışma':'Duraklatıldı');
+      $('pm-etiket').textContent=d.calisiyor?(d.ders||$('pm-ders').value):(k===d.toplam?'\u00a0':'Duraklatıldı');
       document.title=(d.calisiyor?gt+' – ':'')+BASLIK;$('pm-saat').classList.add('serbest');
     }else $('pm-saat').classList.remove('serbest');
     kilitEkrani(k);

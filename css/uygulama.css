@@ -2484,3 +2484,92 @@ html.mf-gece .kb-sf{background:#F1EAE0}
 .kt-bk.yak .kb-kap{box-shadow:4px 10px 22px rgba(40,18,10,.38)}
 .kt-bk.yak.ac .kb-kap{box-shadow:-6px 6px 14px rgba(40,18,10,.35)}
 @media (prefers-reduced-motion:reduce){.kt-bk.yak{transform:none}}
+
+/* ---- Odak: sol altta maskot + konuşma balonu ---- */
+body.lv-odak .oe-maskot .om-i{visibility:hidden}
+.oe-mk2{position:fixed;left:calc(var(--m2L,0px) + 8px + env(safe-area-inset-left));bottom:calc(var(--m2B,0px) + 8px);z-index:40;display:flex;align-items:flex-end;gap:10px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
+.oe-mk2.acik{opacity:1;visibility:visible;transition:opacity .5s ease,visibility 0s}
+.oe-mk2 .m2-i{position:relative;flex:none;width:var(--m2S,84px);height:var(--m2S,84px);transform:scale(.8);transform-origin:50% 100%;transition:transform .5s var(--oeE)}
+.oe-mk2.acik .m2-i{transform:none}
+.oe-mk2 .om-i{position:relative;display:block;width:100%;height:100%}
+.oe-mk2 svg{position:absolute;inset:0;width:100%;height:100%}
+.oe-mk2 .sk-sutun{color:#B08524;opacity:.5}
+html.mf-gece .oe-mk2 .sk-sutun{color:#D9B04A;opacity:.45}
+.oe-mk2 .m2-b{position:relative;width:var(--m2W,240px);margin-bottom:calc(var(--m2S,84px)*.22);padding:9px 12px 10px;background:#FFF9EE;border:1px solid #E4D2A4;border-radius:14px;box-shadow:0 4px 14px rgba(70,30,38,.14);color:#4A2A30;font-size:13.5px;line-height:1.38;transform:translateX(-8px) scale(.96);transform-origin:0 100%;transition:transform .5s var(--oeE) .12s}
+.oe-mk2.acik .m2-b{transform:none;pointer-events:auto}
+.oe-mk2 .m2-b::before{content:'';position:absolute;left:-6px;bottom:16px;width:11px;height:11px;background:#FFF9EE;border-left:1px solid #E4D2A4;border-bottom:1px solid #E4D2A4;transform:rotate(45deg)}
+.oe-mk2 .m2-b b{font-weight:700;color:#762B37}
+.oe-mk2 .m2-bar{display:block;height:5px;margin-top:7px;border-radius:3px;background:#EBDCC0;overflow:hidden}
+.oe-mk2 .m2-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#B08524,#D6AE45);transition:width .6s ease}
+.oe-mk2 .m2-l{display:block;margin-top:5px;padding:6px 0;border:0;background:none;font:inherit;font-weight:700;color:#762B37;text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+html.mf-gece .oe-mk2 .m2-b,html.mf-gece .oe-mk2 .m2-b::before{background:#3B2A2E;border-color:#5B4541}
+html.mf-gece .oe-mk2 .m2-b{color:#F1E3DD;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+html.mf-gece .oe-mk2 .m2-b b,html.mf-gece .oe-mk2 .m2-l{color:#F2DDA8}
+html.mf-gece .oe-mk2 .m2-bar{background:#53393D}
+html.mf-gece .oe-mk2 .m2-bar i{background:linear-gradient(90deg,#D9B04A,#F0CE72)}
+@media (max-width:420px){.oe-mk2 .m2-b{font-size:13px;padding:8px 10px 9px}}
+@media (prefers-reduced-motion:reduce){.oe-mk2,.oe-mk2.acik,.oe-mk2 .m2-i,.oe-mk2 .m2-b,.oe-mk2 .m2-bar i{transition:none}}
+.tb-pgn{margin:10px 0 0;font-size:13px;color:var(--mf-ikinci)}
+.tb-pgn button{padding:6px 0;border:0;background:none;font:inherit;font-weight:700;color:#762B37;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+html.mf-gece .tb-pgn button{color:#F2DDA8}
+
+/* Ufuk: perde açılışı */
+.pr-kok{position:fixed;z-index:55;clip-path:inset(0);pointer-events:auto;touch-action:none}
+.pr-k{position:absolute;top:0;bottom:0;width:50.6%;will-change:transform;backface-visibility:hidden}
+.pr-sol{left:0;transform-origin:0 50%}
+.pr-sag{right:0;transform-origin:100% 50%}
+/* kadife: dikey kıvrımlar (üç katman, birbirine denk gelmeyen periyotlar) + tepeden ışık, dipte koyulaşma */
+.pr-ky{position:absolute;inset:0;transform-origin:50% 0;overflow:hidden;will-change:transform;
+  background:
+   linear-gradient(180deg,rgba(255,226,214,.20) 0,rgba(255,226,214,.04) 18%,rgba(0,0,0,0) 46%,rgba(0,0,0,.30) 88%,rgba(0,0,0,.5) 100%),
+   repeating-linear-gradient(90deg,rgba(0,0,0,.46) 0,rgba(0,0,0,.16) 11px,rgba(255,196,184,.20) 21px,rgba(0,0,0,.14) 31px,rgba(0,0,0,.46) 46px),
+   repeating-linear-gradient(90deg,rgba(0,0,0,.20) 0,rgba(255,255,255,.05) 13px,rgba(0,0,0,.0) 19px,rgba(0,0,0,.22) 37px),
+   linear-gradient(90deg,#4B0F1A,#7C2234 50%,#4B0F1A)}
+/* kumaşın üstünde gezinen yumuşak parıltı */
+.pr-ky::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,225,205,.13) 44%,transparent 58%)}
+.pr-sol .pr-ky{box-shadow:inset -22px 0 26px -8px rgba(0,0,0,.55)}
+.pr-sag .pr-ky{box-shadow:inset 22px 0 26px -8px rgba(0,0,0,.55)}
+/* etek: altın örgü şerit ve püskül saçak */
+.pr-ky::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38px;
+  background:
+   repeating-linear-gradient(90deg,#f1cf79 0 2px,#a8751c 2px 3px,transparent 3px 6px) 0 15px/100% 23px no-repeat,
+   linear-gradient(180deg,#f7dc8d,#c4902c 55%,#8f6317) 0 7px/100% 8px no-repeat,
+   linear-gradient(180deg,rgba(0,0,0,.45),transparent) 0 0/100% 7px no-repeat;
+  -webkit-mask:linear-gradient(180deg,#000 0,#000 78%,transparent);mask:linear-gradient(180deg,#000 0,#000 78%,transparent)}
+/* üst süs: altın kenarlı kadife, festonlu alt kenar, ortada L·O rozeti */
+.pr-vl{position:absolute;left:0;right:0;top:0;height:38px;z-index:3;will-change:transform;
+  background:linear-gradient(180deg,#8a2a3c,#5E1A28 70%,#4a1220);border-bottom:3px solid #d9a93a;
+  box-shadow:0 5px 12px rgba(0,0,0,.45),inset 0 -2px 0 #8f6317,inset 0 2px 0 rgba(255,226,214,.25)}
+.pr-vl::before{content:"";position:absolute;left:0;right:0;top:5px;height:3px;background:repeating-linear-gradient(90deg,#e7bf5f 0 5px,transparent 5px 9px);opacity:.85}
+.pr-vs{position:absolute;left:0;right:0;top:100%;height:15px;margin-top:3px;
+  background:radial-gradient(circle at 50% 0,#6a1d2d 0 11px,#e2b54c 11.5px 14px,transparent 14.5px) 0 0/30px 15px repeat-x;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
+.pr-ro{position:absolute;left:50%;top:50%;width:76px;height:50px;margin:-16px 0 0 -38px;border-radius:50% 50% 14px 14px/62% 62% 14px 14px;
+  background:radial-gradient(ellipse at 50% 30%,#7d2434,#4a1220 75%);border:2.5px solid #e2b54c;box-shadow:0 0 0 2px #8f6317,0 4px 10px rgba(0,0,0,.5),inset 0 0 8px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+.pr-ro svg{width:58px;height:39px;overflow:visible}
+html.mf-gece .pr-k,html.mf-gece .pr-vl{filter:brightness(.72) saturate(1.05)}
+/* açılış: iki yana toplanır (ölçek + kayma), kumaş hafif dalgalanır (eğim), süs en sonda yukarı çekilir */
+.pr-sol{animation:pr-sol .92s cubic-bezier(.55,.05,.3,1) both}
+.pr-sag{animation:pr-sag .92s cubic-bezier(.55,.05,.3,1) .035s both}
+.pr-sol .pr-ky{animation:pr-dal .92s ease-in-out both}
+.pr-sag .pr-ky{animation:pr-dal2 .92s ease-in-out .035s both}
+.pr-vl{animation:pr-vl .42s cubic-bezier(.5,0,.8,.4) .56s both}
+/* animasyonlar baştan bağlı ve duraklatılmış: katmanlar perde kapalıyken hazırlanır, açılışta yalnız oynatılır (ilk karede takılma olmasın) */
+.pr-sol,.pr-sag,.pr-ky,.pr-vl{animation-play-state:paused}
+.pr-kok.ac .pr-sol,.pr-kok.ac .pr-sag,.pr-kok.ac .pr-ky,.pr-kok.ac .pr-vl{animation-play-state:running}
+@keyframes pr-sol{from{transform:translateX(0) scaleX(1)}to{transform:translateX(-100%) scaleX(.22)}}
+@keyframes pr-sag{from{transform:translateX(0) scaleX(1)}to{transform:translateX(100%) scaleX(.22)}}
+@keyframes pr-dal{0%{transform:skewY(0)}28%{transform:skewY(-1.7deg)}62%{transform:skewY(1.3deg)}100%{transform:skewY(0)}}
+@keyframes pr-dal2{0%{transform:skewY(0)}28%{transform:skewY(1.7deg)}62%{transform:skewY(-1.3deg)}100%{transform:skewY(0)}}
+@keyframes pr-vl{to{transform:translateY(-130%)}}
+.pr-kok.hz{opacity:0;transition:opacity .22s ease;pointer-events:none}
+@media (prefers-reduced-motion:reduce){
+  .pr-kok.ac{animation:pr-sol-sol .45s ease both}
+  .pr-sol,.pr-sag,.pr-sol .pr-ky,.pr-sag .pr-ky,.pr-vl{animation:none!important}
+  @keyframes pr-sol-sol{to{opacity:0}}
+}
+/* tablet: Çalışma ekranı taşarsa (programlı günlerde sağ sütun uzar) */
+@media (min-width:760px) and (pointer:coarse){
+  body.tb-soz-yok #pg-sayac .tb-yan>.tb-soz{display:none!important}
+  body.tb-sik .tb-yan>#tb-hafta .tb-cubuk{min-height:44px!important}
+  body.tb-sik #pg-sayac .tb-yan>*{padding-top:12px;padding-bottom:12px}
+}

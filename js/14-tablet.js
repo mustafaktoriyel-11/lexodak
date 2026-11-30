@@ -69,6 +69,7 @@
       o+='<div class="tb-toplam"><span>Toplam</span><b>'+sure(top)+'</b></div>';
     }else o+='<p class="tb-bos">Bugün henüz kayıt yok. Soldan dersini seç ve başlat.</p>';
     if(hedef>0){var y=Math.min(100,Math.round(top/hedef*100));o+='<div class="tb-hedef" title="Bugünkü hedef"><i style="width:'+y+'%"></i></div><small class="tb-hy">Bugünkü hedef '+sure(hedef)+' · %'+y+' tamam</small>';}
+    if(!(pr&&pr.g&&pr.g.some(function(x){return x&&x.length;})))o+='<p class="tb-pgn">Haftalık program yok. <button type="button" data-pgn>Hazır programlardan seç ›</button></p>';
     if(plan.length){
       var kalan=plan.filter(function(x){return !d[x.ders]||d[x.ders]<(+x.dk||0);});
       o+='<div class="tb-prg"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13h2M11 13h2M14.5 13h2M7.5 16.5h2M11 16.5h2"/></svg><b>Bugünkü program</b>'+(hedef?' · '+(kalan.length?sure(Math.max(0,hedef-(b.dk||0)))+' kaldı':'tamamlandı'):'')+'<ul>'+plan.map(function(x){var ok=(d[x.ders]||0)>=(+x.dk||0);return '<li'+(ok?' class="ok"':'')+'>'+(ok?'✓ ':'')+esc(x.ders)+' · '+sure(+x.dk||0)+'</li>';}).join('')+'</ul></div>';
@@ -80,6 +81,7 @@
     hk.innerHTML=hi>=0?'<h3>Bu hafta<small>'+sure(hafta)+'</small></h3>'+(hafta?'':'<p class="tb-bos tb-hbos">Bu hafta henüz kayıt yok. İlk turu başlattığında çubuklar burada yükselir.</p>')+o.slice(hi).replace('<b>Son 7 gün</b>',''):'';
     k.innerHTML=hi>=0?o.slice(0,hi):o;k.classList.toggle('bos',!L.length);
   }
+  k.addEventListener('click',function(e){if(e.target.closest('[data-pgn]')&&window.MF_SB_AC)window.MF_SB_AC();});
   ciz();
   setInterval(ciz,30000);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')ciz();});
@@ -88,4 +90,21 @@
 
   /* haftalık çubuklar: kartın gerçek yüksekliğine göre uzar (tablette boşluk kalmaz) */
   
+})();
+// ---- Tablet: Çalışma ekranı (dururken) taşarsa önce Günün sözü gizlenir, yine taşarsa haftalık grafik sıkışır ----
+(function(){
+  var B=document.body,mq=window.matchMedia&&matchMedia('(min-width:760px) and (pointer:coarse)'),bek=0;
+  function sayacta(){var c=B.classList;return !(c.contains('s-program')||c.contains('s-istat')||c.contains('s-mantik')||c.contains('s-mevzuat')||c.contains('s-kutuphane')||c.contains('lv-odak'));}
+  function tasar(){var d=document.scrollingElement||document.documentElement;return d.scrollHeight>innerHeight+1;}
+  function sigdir(){bek=0;
+    if(!mq||!mq.matches||!sayacta()){B.classList.remove('tb-soz-yok','tb-sik');return;}
+    B.classList.remove('tb-soz-yok','tb-sik');
+    if(tasar()){B.classList.add('tb-soz-yok');if(tasar())B.classList.add('tb-sik');}
+  }
+  function iste(){if(!bek){bek=1;requestAnimationFrame(function(){requestAnimationFrame(sigdir);});}}
+  addEventListener('resize',iste);addEventListener('load',iste);
+  var y=document.querySelector('.tb-yan');
+  try{if(y)new MutationObserver(iste).observe(y,{childList:true,subtree:true,characterData:true});
+    new MutationObserver(function(m){for(var i=0;i<m.length;i++)if(m[i].attributeName==='class'){var o=m[i].oldValue||'';if(/\b(s-|lv-odak)/.test(o+' '+B.className)){iste();return;}}}).observe(B,{attributes:true,attributeFilter:['class'],attributeOldValue:true});}catch(e){}
+  iste();
 })();

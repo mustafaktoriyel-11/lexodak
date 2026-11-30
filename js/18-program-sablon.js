@@ -65,6 +65,7 @@
     if(window.LEX_GERI)window.LEX_GERI.ekle('sb-p',function(){kapat(true);});}
   function kapat(geriden){if(!p.classList.contains('acik'))return;p.classList.remove('gor');setTimeout(function(){p.classList.remove('acik');},280);if(!geriden&&window.LEX_GERI)window.LEX_GERI.dus('sb-p');}
   $('sb-ac').addEventListener('click',ac);
+  window.MF_SB_AC=function(){if(window.MF_SAYFA)window.MF_SAYFA('program');window.scrollTo(0,0);ac();};
   p.addEventListener('click',function(e){
     if(e.target===p){kapat();return;}
     var u=e.target.closest('[data-u]');

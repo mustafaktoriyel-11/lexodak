@@ -34,7 +34,9 @@
   function dersOf(kod){for(var i=0;i<DERSLER.length;i++)if(DERSLER[i].kod===kod)return DERSLER[i];return {ad:kod};}
   function secili(d){var l=oku('lex-dersler',null);if(!l||!l.length)return false;return d.es.some(function(x){return l.indexOf(x)>=0;});}
   // ---------- liste ----------
-  function liste(){
+  var kitapta=false,kitapY=0;
+  // ---------- kitap (Kütüphane'deki tek kapak) ve ders listesi ----------
+  function kitapCiz(y){
     Promise.all([veri(),ksVeri()]).then(function(VV){var V=VV[0],KS=VV[1];
       var kay=oku(K,{}),sec=[],dig=[];DERSLER.forEach(function(d){(secili(d)?sec:dig).push(d);});
       function kart(d){
@@ -44,18 +46,30 @@
           var kk=oku(KSK,{})[d.kod]||{};ks.forEach(function(s,j){var g=kk[s.tur];o+='<button type="button" class="ks'+(g?' cz':'')+'" data-kod="'+d.kod+'" data-ks="'+j+'"><span>'+(TURAD[s.tur]||s.tur)+'</span><small>'+(g?'✓ İncelendi':'Klasik sınav · IRAC çözümlü')+'</small><b>Aç ›</b></button>';});o+='</div>';}
         return o+'</div>';
       }
-      $('dt-liste').innerHTML='<div class="mt-kart"><p class="mt-bas"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="4" height="15" rx="1"/><rect x="8.5" y="3.5" width="4" height="16.5" rx="1"/><path d="m13.6 6.2 3.8-1 3.9 14.4-3.8 1z"/><path d="M3.5 8.5h4M8.5 7h4M3.5 16.5h4M8.5 16.5h4"/></svg>'+(TESTLER_KAPALI?'Çözümlü sınavlar':'Ders testleri')+'</p><p class="pm-kucuk" style="margin:0 0 4px">'+(TESTLER_KAPALI?'Çözümlü örnek vize ve final soruları, IRAC yöntemiyle.':'Her derste '+NT+' soruluk testler ve çözümlü örnek vize-final sınavları.')+'</p><button type="button" class="dt-irac" id="dt-irac"><span><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7.5 20h9M5 7.5h14M12 4.6l-7 2.9M12 4.6l7 2.9"/><path d="M5 7.5 2.6 13a2.4 2.4 0 0 0 4.8 0zM19 7.5 16.6 13a2.4 2.4 0 0 0 4.8 0z"/></svg>IRAC: olay sorusu nasıl çözülür?</span><em>›</em></button>'+
+      var ic='<div class="mt-kart">'+(TESTLER_KAPALI?'':'<p class="pm-kucuk" style="margin:0 0 4px">Her derste '+NT+' soruluk testler ve çözümlü örnek vize-final sınavları.</p>')+'<button type="button" class="dt-irac" id="dt-irac"><span><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7.5 20h9M5 7.5h14M12 4.6l-7 2.9M12 4.6l7 2.9"/><path d="M5 7.5 2.6 13a2.4 2.4 0 0 0 4.8 0zM19 7.5 16.6 13a2.4 2.4 0 0 0 4.8 0z"/></svg>IRAC: olay sorusu nasıl çözülür?</span><em>›</em></button>'+
         (sec.length?'<p class="dt-etk">Derslerin</p>'+sec.map(kart).join(''):'')+(dig.length?'<p class="dt-etk">'+(sec.length?'Diğer dersler':'Dersler')+'</p>'+dig.map(kart).join(''):'')+'</div>';
-      [].forEach.call(document.querySelectorAll('#dt-liste .dt-b'),function(b){b.addEventListener('click',function(){acik=acik===b.dataset.kod?null:b.dataset.kod;liste();});});
-      [].forEach.call(document.querySelectorAll('#dt-liste .dt-t button'),function(b){b.addEventListener('click',function(){if(b.dataset.ks!==undefined)ksAc(b.dataset.kod,+b.dataset.ks);else basla(b.dataset.kod,+b.dataset.t);});});
-      $('dt-irac').addEventListener('click',rehber);
+      var kap=$('dt-calis');kap.innerHTML='<div class="mt-ust"><div class="mt-ust-s"><span>Çözümlü Sınavlar</span><button type="button" class="dt-cik" id="dt-cik">Kapat</button></div></div>'+ic;goster();window.scrollTo(0,y||0);
+      $('dt-cik').addEventListener('click',cik);
+      [].forEach.call(kap.querySelectorAll('.dt-b'),function(b){b.addEventListener('click',function(){acik=acik===b.dataset.kod?null:b.dataset.kod;kitapCiz(window.scrollY);});});
+      [].forEach.call(kap.querySelectorAll('.dt-t button'),function(b){b.addEventListener('click',function(){kitapY=window.scrollY;if(b.dataset.ks!==undefined)ksAc(b.dataset.kod,+b.dataset.ks);else basla(b.dataset.kod,+b.dataset.t);});});
+      $('dt-irac').addEventListener('click',function(){kitapY=window.scrollY;rehber();});
+    });
+  }
+  function kitapAc(){kitapta=true;kitapY=0;dtGir();mod='kitap';kitapCiz(0);}
+  function kitapGoster(){mod='kitap';kitapCiz(kitapY);}
+  function cik(){if(kitapta&&mod!=='kitap'){if(window.LEX_GERI&&LEX_GERI.ust()==='dt')history.back();else kitapGoster();}else kapat();}
+  function liste(){
+    Promise.all([veri(),ksVeri()]).then(function(VV){var KS=VV[1],n=0,g=0,kk=oku(KSK,{});DERSLER.forEach(function(d){var s=KS[d.kod]||[];if(s.length)n++;s.forEach(function(x){if((kk[d.kod]||{})[x.tur])g++;});});
+      var h=$('dt-liste'),yaz_=n+' ders · vize ve final · IRAC çözümlü';
+      h.innerHTML='<button type="button" class="kt-kitap" id="kt-kitap" aria-label="Çözümlü Sınavlar kitabını aç"><span class="kk-say" aria-hidden="true"><b>Dersler</b><small>'+(g?g+' sınav incelendi':'Vize ve final örnekleri')+'</small><em>›</em></span><span class="kk-kap"><i class="kk-cilt"></i><span class="kk-yz"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7.5 20h9M5 7.5h14M12 4.6l-7 2.9M12 4.6l7 2.9"/><path d="M5 7.5 2.6 13a2.4 2.4 0 0 0 4.8 0zM19 7.5 16.6 13a2.4 2.4 0 0 0 4.8 0z"/></svg><span><b>Çözümlü Sınavlar</b><small>'+yaz_+'</small></span></span></span></button>';
+      var b=$('kt-kitap');b.addEventListener('click',function(){if(b.classList.contains('ac'))return;var az=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;if(az){kitapAc();return;}b.classList.add('ac');setTimeout(function(){kitapAc();b.classList.remove('ac');},520);});
     });
   }
   // ---------- test ----------
   function goster(){document.body.classList.add('dt-acik');$('dt-calis').hidden=false;}
   function dtGir(){if(window.LEX_GERI&&LEX_GERI.ust()!=='dt'&&LEX_GERI.ust()!=='dtr')LEX_GERI.ekle('dt',dtGeri);}
-  function dtGeri(){if(mod==='test'&&aktif&&aktif.cev.some(function(x){return x!==null;})&&!confirm('Testten çıkılsın mı? Bu denemedeki cevapların silinir.')){LEX_GERI.ekle('dt',dtGeri);return;}if(mod==='test'){aktif=null;kaydet();}kapat();}
-  function kapat(){if(window.LEX_GERI)LEX_GERI.dus('dt');mod=null;$('dt-calis').hidden=true;$('dt-calis').innerHTML='';document.body.classList.remove('dt-acik');liste();var kl=$('dt-liste');if(kl&&kl.scrollIntoView)kl.scrollIntoView({block:'start'});else window.scrollTo(0,0);}
+  function dtGeri(){if(mod==='test'&&aktif&&aktif.cev.some(function(x){return x!==null;})&&!confirm('Testten çıkılsın mı? Bu denemedeki cevapların silinir.')){LEX_GERI.ekle('dt',dtGeri);return;}if(mod==='test'){aktif=null;kaydet();}if(kitapta&&mod!=='kitap'){kitapGoster();LEX_GERI.ekle('dt',dtGeri);}else kapat();}
+  function kapat(){kitapta=false;if(window.LEX_GERI)LEX_GERI.dus('dt');mod=null;$('dt-calis').hidden=true;$('dt-calis').innerHTML='';document.body.classList.remove('dt-acik');liste();var kl=$('dt-liste');if(kl&&kl.scrollIntoView)kl.scrollIntoView({block:'start'});else window.scrollTo(0,0);}
   function kaydet(){if(aktif)yaz(AK,aktif);else{try{localStorage.removeItem(AK);}catch(e){}}}
   function sorular(){return VERI[aktif.kod].slice((aktif.t-1)*NT,aktif.t*NT);}
   function basla(kod,t){if(!VERI||!VERI[kod]||VERI[kod].length<t*NT)return;aktif={kod:kod,t:t,i:0,cev:[]};for(var i=0;i<NT;i++)aktif.cev.push(null);mod='test';kaydet();dtGir();goster();soru();window.scrollTo(0,0);}
@@ -75,7 +89,7 @@
     $('dt-geri').addEventListener('click',function(){if(aktif.i>0){aktif.i--;kaydet();soru();window.scrollTo(0,0);}});
     var il=$('dt-ileri');if(il)il.addEventListener('click',function(){aktif.i++;kaydet();soru();window.scrollTo(0,0);});
     var bt=$('dt-bitir');if(bt)bt.addEventListener('click',bitir);
-    $('dt-cik').addEventListener('click',function(){if(dolu&&!confirm('Testten çıkarsan bu denemedeki cevapların silinir. Çıkılsın mı?'))return;aktif=null;kaydet();kapat();});
+    $('dt-cik').addEventListener('click',function(){if(dolu&&!confirm('Testten çıkarsan bu denemedeki cevapların silinir. Çıkılsın mı?'))return;aktif=null;kaydet();cik();});
   }
   function bitir(){
     var S=sorular(),d=0,cev=aktif.cev,kod=aktif.kod,t=aktif.t;S.forEach(function(q,j){if(cev[j]===q.c)d++;});
@@ -91,7 +105,7 @@
     var kap=$('dt-calis');kap.innerHTML=o;kaynakBagla(kap);goster();window.scrollTo(0,0);acik=kod;
     var sn=$('dt-sonraki');if(sn)sn.addEventListener('click',function(){basla(kod,t+1);});
     $('dt-tekrar').addEventListener('click',function(){basla(kod,t);});
-    $('dt-don').addEventListener('click',kapat);
+    $('dt-don').addEventListener('click',cik);
   }
   // ---------- klasik sınav ----------
   function ksAc(kod,j){
@@ -116,7 +130,7 @@
       b.textContent=ac_?'Çözümü gizle':(s.sorular[+b.dataset.i].tip==='olay'?'Çözümü göster':'Cevabı göster');
       if(ac_){var kk=oku(KSK,{});(kk[kod]||(kk[kod]={}))[s.tur]=Date.now();yaz(KSK,kk);}});});
     [].forEach.call(kap.querySelectorAll('.ks-md'),function(b){b.addEventListener('click',function(){if(window.LEX_MV_AC)window.LEX_MV_AC(b.dataset.no,b.dataset.n);});});
-    $('dt-cik').addEventListener('click',kapat);$('ks-don').addEventListener('click',kapat);$('ks-irac').addEventListener('click',rehber);
+    $('dt-cik').addEventListener('click',cik);$('ks-don').addEventListener('click',cik);$('ks-irac').addEventListener('click',rehber);
     var dd=$('ks-dig');if(dd)dd.addEventListener('click',function(){ksAc(kod,1-j);});
   }
   // ---------- IRAC rehberi ----------
@@ -138,7 +152,7 @@
     o+='<button type="button" class="mt-btn2" id="ir-don" style="margin-bottom:16px">‹ '+(geri?'Sınava dön':'Kütüphane’ye dön')+'</button>';
     var kap=$('dt-calis');kap.innerHTML=o;goster();window.scrollTo(0,0);
     [].forEach.call(kap.querySelectorAll('.ks-md'),function(b){b.addEventListener('click',function(){if(window.LEX_MV_AC)window.LEX_MV_AC(b.dataset.no,b.dataset.n);});});
-    function don(){if(geri&&ksSon){if(window.LEX_GERI&&LEX_GERI.ust()==='dtr'){history.back();return;}ksAc(ksSon[0],ksSon[1]);}else kapat();}
+    function don(){if(geri&&ksSon){if(window.LEX_GERI&&LEX_GERI.ust()==='dtr'){history.back();return;}ksAc(ksSon[0],ksSon[1]);}else cik();}
     $('dt-cik').addEventListener('click',don);$('ir-don').addEventListener('click',don);
   }
   var ksSon=null;

@@ -2272,3 +2272,57 @@ html.mf-gece .tp-yk{background:#3A262A}html.mf-gece .tp-yk-la{color:#F2DDA8}html
 
 /* Çözümlü sınavlar Kütüphane'de: sınav/IRAC açıkken Kütüphane'nin geri kalanı gizlenir */
 body.dt-acik #pg-kutuphane>:not(#dt-calis){display:none!important}
+
+/* Kütüphane: Çözümlü sınavlar kitabı */
+#dt-liste{margin:0 0 14px}
+.kt-kitap{position:relative;display:block;width:100%;height:116px;padding:0;border:0;background:none;font:inherit;cursor:pointer;perspective:1000px;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 6px 10px rgba(94,31,42,.28))}
+.kt-kitap:active .kk-kap{transform:scale(.99)}
+.kt-kitap:focus-visible{outline:3px solid #C9962B;outline-offset:3px;border-radius:8px}
+.kk-say,.kk-kap{position:absolute;inset:0;border-radius:4px 14px 14px 4px;text-align:left}
+.kk-say{display:flex;align-items:center;gap:8px;padding:0 18px 0 34px;color:#5E1F2A;background:repeating-linear-gradient(180deg,#FBF5E8 0 3px,#F1E6CF 3px 4px);box-shadow:inset 6px 0 8px -4px rgba(0,0,0,.25),3px 3px 0 -1px #EADDC0,5px 5px 0 -2px #D9C9A5}
+.kk-say b{font-size:17px;font-family:Georgia,'Times New Roman',serif}.kk-say small{flex:1;font-size:12px;color:#7A5A3A}.kk-say em{font-style:normal;font-size:22px;color:#B08524}
+.kk-kap{overflow:hidden;transform-origin:left center;backface-visibility:hidden;transition:transform .5s cubic-bezier(.5,.1,.3,1);background:radial-gradient(120% 140% at 30% 20%,#7C2A38 0,#5E1F2A 55%,#451620 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.kk-kap:before{content:"";position:absolute;inset:7px 7px 7px 26px;border:1.5px solid #C9962B;border-radius:2px 9px 9px 2px;opacity:.9}
+.kk-kap:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px);pointer-events:none}
+.kk-cilt{position:absolute;left:0;top:0;bottom:0;width:20px;background:linear-gradient(90deg,#3B1019,#5E1F2A 70%,#6E2634);box-shadow:inset -2px 0 0 #C9962B,inset -4px 0 3px -2px rgba(0,0,0,.4)}
+.kk-cilt:before,.kk-cilt:after{content:"";position:absolute;left:3px;right:6px;height:2px;background:#C9962B;top:22px;box-shadow:0 5px 0 #C9962B}.kk-cilt:after{top:auto;bottom:22px;box-shadow:0 -5px 0 #C9962B}
+.kk-yz{position:absolute;left:34px;right:16px;top:0;bottom:0;display:flex;align-items:center;gap:12px;color:#F3DCA0}
+.kk-yz .lx-i{flex:none;width:38px;height:38px;margin:0;color:#C9962B;stroke-width:1.5}
+.kk-yz b{display:block;font-family:Georgia,'Times New Roman',serif;font-size:21px;line-height:1.15;color:#E2B957;letter-spacing:.3px;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.kk-yz small{display:block;margin-top:4px;font-size:12px;color:#F0DCDF;opacity:.9}
+.kt-kitap.ac .kk-kap{transform:rotateY(-160deg)}
+@media (max-width:360px){.kk-yz b{font-size:18px}.kk-yz .lx-i{width:30px;height:30px}}
+@media (prefers-reduced-motion:reduce){.kk-kap{transition:none}}
+html.mf-gece .kt-kitap{filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+html.mf-gece .kk-say{color:#E6DBDD;background:repeating-linear-gradient(180deg,#3A2A2E 0 3px,#33252A 3px 4px);box-shadow:inset 6px 0 8px -4px rgba(0,0,0,.5),3px 3px 0 -1px #2C2024,5px 5px 0 -2px #241A1D}
+html.mf-gece .kk-say small{color:#CDB9BD}html.mf-gece .kk-say em{color:#E2B957}
+html.mf-gece .kk-kap{background:radial-gradient(120% 140% at 30% 20%,#6A2431 0,#4E1822 55%,#36101A 100%)}
+.kt-kitap{width:calc(100% - 8px);margin:2px 4px 8px}
+
+/* ---- Tablet: Çalışma ekranı görünür yüksekliği doldurur (telefon <760 etkilenmez) ---- */
+@media (min-width:760px) and (pointer:coarse){
+  :root{--tbV:100vw;--tbK:690px}
+  /* kadran: sütun genişliği ve kalan yüksekliğe göre (lv-odak ölçeği bu genişliği ölçer, durumdan bağımsız olmalı) */
+  .pm-saat{--tbC:calc((min(var(--tbV),1180px) - 60px)*var(--tbR,.5454) - 52px);width:clamp(190px,min(var(--tbC),calc(100vh - var(--tbK))),400px);height:clamp(190px,min(var(--tbC),calc(100vh - var(--tbK))),400px)}
+  body:not(.s-program):not(.s-istat):not(.s-mantik):not(.s-mevzuat):not(.s-kutuphane):not(.lv-odak){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+  body:not(.s-program):not(.s-istat):not(.s-mantik):not(.s-mevzuat):not(.s-kutuphane):not(.lv-odak) .ana{width:100%;flex:1 1 auto;display:flex;flex-direction:column}
+  body:not(.s-program):not(.s-istat):not(.s-mantik):not(.s-mevzuat):not(.s-kutuphane):not(.lv-odak) #pg-sayac{flex:1 1 auto;grid-template-rows:auto minmax(0,1fr) auto auto auto}
+  body:not(.s-program):not(.s-istat):not(.s-mantik):not(.s-mevzuat):not(.s-kutuphane):not(.lv-odak) #pg-sayac>section.kart:first-of-type{align-self:stretch}
+}
+@media (min-width:760px) and (pointer:coarse) and (orientation:portrait){
+  :root{--tbR:.5652}
+  body:not(.s-program):not(.s-istat):not(.s-mantik):not(.s-mevzuat):not(.s-kutuphane):not(.lv-odak) #pg-sayac>section.kart:first-of-type>.pm-kutu{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-evenly}
+  #pg-sayac>section.kart:first-of-type>.pm-kutu>:not(.pm-saat){width:100%}
+  body:not(.s-program):not(.s-istat):not(.s-mantik):not(.s-mevzuat):not(.s-kutuphane):not(.lv-odak) #pg-sayac{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+  .pm-saat{width:clamp(190px,min(var(--tbC),calc(100vh - var(--tbK))),440px);height:clamp(190px,min(var(--tbC),calc(100vh - var(--tbK))),440px)}
+}
+@media (min-width:1000px) and (orientation:landscape) and (pointer:coarse){
+  :root{--tbV:calc(100vw - 96px);--tbK:512px}
+  body:not(.s-program):not(.s-istat):not(.s-mantik):not(.s-mevzuat):not(.s-kutuphane):not(.lv-odak) .ana{margin-top:0;padding-bottom:12px}
+  body:not(.s-program):not(.s-istat):not(.s-mantik):not(.s-mevzuat):not(.s-kutuphane):not(.lv-odak) #pg-sayac{row-gap:12px}
+  #pg-sayac>section.kart:first-of-type{padding-top:16px;padding-bottom:16px}
+  .tb-yan>#tb-hafta .tb-cubuk{min-height:70px}
+}
+/* tablet, kısa ekran: "Günün sözü" kartı gizlenir (yoksa sütun taşıp kaydırma çıkar) */
+@media (min-width:760px) and (pointer:coarse) and (orientation:portrait) and (max-height:1060px){#pg-sayac .tb-yan>.tb-soz:not([hidden]){display:none!important}}
+@media (min-width:1000px) and (pointer:coarse) and (orientation:landscape) and (max-height:790px){#pg-sayac .tb-yan>.tb-soz:not([hidden]){display:none!important}}

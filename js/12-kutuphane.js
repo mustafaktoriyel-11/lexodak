@@ -2482,26 +2482,34 @@ var SEKIL = (function () {
      Gürültü satırları (kalitesi düşük, tek-iki karakterlik kırıntılar) atılır; gövde satırlarının yüksekliği sayfa ortancasına oturtulur
      (OCR kutu yüksekliği harf biçimine göre oynar; aksi halde sıradan satırlar başlık/dipnot sanılır). */
   function sbOcrSatirlar(satirlar,olcek,H){
-    var L=[];
+    var L=[],tumG=[];
+    satirlar.forEach(function(l){(l.words||[]).forEach(function(x){if(x&&x.text&&String(x.text).trim()&&x.confidence!=null)tumG.push(x.confidence);});});
+    tumG.sort(function(a,b){return a-b;});
+    var guven=tumG.length?tumG[Math.floor(tumG.length/2)]:100;
+    /* el yazısı ve bulanık fotoğraf: OCR Türkçeye benzeyen anlamsız sözcükler üretir, kalite ölçüsü bunu ayırt edemez;
+       Tesseract sözcük güveninin ortancası ayırır (basılı sayfa 84–96, el yazısı ~31, bulanık ~25) */
+    if(guven<60){var bos=[];bos.guven=guven;return bos;}
     satirlar.forEach(function(l){
       var ws=(l.words||[]).filter(function(x){return x&&x.text&&x.bbox&&String(x.text).trim()&&(x.confidence==null||x.confidence>=30);});if(!ws.length)return;
       ws.sort(function(a,b){return a.bbox.x0-b.bbox.x0;});
       var t=ws.map(function(x){return String(x.text).trim();}).join(' ');
       if(t.replace(/\s+/g,'').length<3)return;
       if(sbKalite([{t:t}])<.7)return;
+      var gs=ws.map(function(x){return x.confidence==null?100:x.confidence;}).sort(function(a,b){return a-b;});if(gs[Math.floor(gs.length/2)]<50)return;
       var y0=1e9,y1=-1e9;ws.forEach(function(x){y0=Math.min(y0,x.bbox.y0);y1=Math.max(y1,x.bbox.y1);});
       L.push({t:t,y0:y0,y1:y1,yuk:y1-y0,x:ws[0].bbox.x0,x2:ws[ws.length-1].bbox.x1});
     });
     L=L.filter(function(a){return !((a.y1<H*.075||a.y0>H*.95)&&a.t.length<=60);});   // kitap fotoğrafında üst/alt bilgi (sayfa no, bölüm adı)
-    if(!L.length)return [];
+    if(!L.length){var b0=[];b0.guven=guven;return b0;}
     var hs=L.map(function(a){return a.yuk;}).sort(function(a,b){return a-b;}),med=hs[Math.floor(hs.length/2)]||1;
     L.sort(function(a,b){return a.y0-b.y0;});
-    return L.map(function(a){
+    var out=L.map(function(a){
       var o=a.yuk/med,kel=a.t.split(' ').length,
         buyuk=o>=1.6&&kel<=6&&!/[-–,]$/.test(a.t),       // fotoğrafta kutu yüksekliği eğimle şişer: yalnız çok belirgin büyük kısa satır büyük kalır; başlıklar numaralarından tanınır
         yuk=10*(buyuk||o<=.72?o:1);                       // gövde her sayfada 10 nk (fotoğrafların yakınlığı sayfadan sayfaya değişir); büyük/küçük oranıyla
       return {t:a.t,h:+yuk.toFixed(2),y:+((H-a.y1)/olcek).toFixed(2),x:+(a.x/olcek).toFixed(2),x2:+(a.x2/olcek).toFixed(2)};
     });
+    return out;
   }
   /* fotoğraf/taranmış sayfa: sayfayı çiz, Tesseract (tur) ile oku, sözcükleri PDF.js öğelerine çevirip aynı satır kurucudan geçir */
   async function sbOcrSayfa(pdf,no,oz){

@@ -2741,3 +2741,17 @@ html.mf-gece #ayar-p .ayar-sat,html.mf-gece #ayar-p .ayar-sat-l{border-color:#4A
 .sb-pdfg-m{color:#fff;margin-top:40px}
 .sb-yazf{position:fixed;width:1px;height:1px;opacity:0;border:0;left:-9999px}
 html.mf-gece .sb-oniz{background:#2E1C20;border-color:#5D333A}html.mf-gece .sb-oniz-y b{color:#F0DADF}
+/* Özet = PDF görünümü */
+.sb-ic.sb-pdfmod{display:block;padding:0 0 18px}
+.sb-pdfu{position:sticky;top:0;z-index:3;padding:10px 8px 8px;background:var(--sb-zemin,#F6EFF0);box-shadow:0 4px 8px -6px rgba(77,26,34,.25)}
+.sb-pdfu .sb-ara{margin:0 0 8px}
+.sb-pdfu-b{display:flex;gap:8px;justify-content:flex-end}
+.sb-pdfu-d{min-height:36px;padding:0 14px;border:1px solid #D9BCC2;border-radius:99px;background:#fff;color:#5E1F2A;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.sb-pdfu-d.on{background:#762B37;border-color:#762B37;color:#fff}
+.sb-sayfalar{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 8px;background:#8A7A7D;border-radius:12px;margin:8px 8px 12px;min-height:200px}
+.sb-sayfalar.buyuk{align-items:flex-start;overflow-x:auto}
+.sb-sayfa{flex:0 0 auto;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.sb-sayfa canvas{display:block;width:100%;height:100%}
+.sb-pdf-m{color:#fff;margin:60px 0;text-align:center}
+.sb-pdfmod .sb-bildir{display:block;text-align:center;margin:4px 0 0}
+html.mf-gece .sb-pdfu{background:#1E1215}html.mf-gece .sb-pdfu-d{background:#2E1C20;color:#F0DADF;border-color:#5D333A}html.mf-gece .sb-pdfu-d.on{background:#DA808F;color:#2A0F14}

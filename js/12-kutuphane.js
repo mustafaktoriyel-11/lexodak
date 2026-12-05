@@ -2671,17 +2671,39 @@ var SEKIL = (function () {
     }
     var r,rk,ru;
     try{
-      // aşamalar eşit adımlarla ilerler: sayfa okuma %0-45, fotoğraf okuma %45-75, özet çıkarma %75-100 (Orta, Kısa, Uzun ayrı adım)
+      // aşamalar: sayfa okuma %0-45, fotoğraf okuma %45-75, özetler %75-97 (ayrı iş parçacığında: arayüz donmaz, çubuk akıcı ilerler)
       var b0=kuyruk.length?.75:.5;
       ilerle('Metin düzenleniyor…',b0);await sbBoya();
       try{sbHeceBirlestir(sayfalar);}catch(e){}
-      ilerle('Orta özet çıkarılıyor…',b0+(1-b0)*.12);await sbBoya();
-      r=oz.sablon(sayfalar,{oran:.2,ad:m.ad});
-      ilerle('Kısa özet çıkarılıyor…',b0+(1-b0)*.42);await sbBoya();
-      rk=oz.sablon(sayfalar,{oran:.1,ad:m.ad});
-      ilerle('Uzun özet çıkarılıyor…',b0+(1-b0)*.68);await sbBoya();
-      ru=oz.sablon(sayfalar,{oran:.3,ad:m.ad});
-      ilerle('Kanun maddeleri denetleniyor…',b0+(1-b0)*.92);await sbBoya();
+      var sonuc=null;
+      if(window.Worker){
+        try{
+          sonuc=await new Promise(function(ok,hata){
+            var w=new Worker('ozet-isci.js'),ad=['Orta','Kısa','Uzun'],bar=$('sb-bar-i'),tahmin=Math.max(2,Math.min(40,n*.12));
+            S.isci=w;
+            if(bar){bar.style.transition='width '+tahmin+'s cubic-bezier(.2,.6,.4,1)';bar.style.width=Math.round((b0+(1-b0)*.92)*100)+'%';}
+            var e0=$('sb-ilk');if(e0)e0.textContent='Özetler çıkarılıyor (Orta, Kısa, Uzun)…';
+            w.onmessage=function(ev){var d=ev.data||{};
+              if(d.tur==='adim'){var e1=$('sb-ilk');if(e1&&d.i<2)e1.textContent=ad[d.i]+' özet hazır · '+ad[d.i+1]+' özet çıkarılıyor…';}
+              else if(d.tur==='bitti'){w.terminate();ok(d.sonuc);}
+              else if(d.tur==='hata'){w.terminate();hata(new Error(d.mesaj));}};
+            w.onerror=function(er){w.terminate();hata(er);};
+            w.postMessage({sayfalar:JSON.parse(JSON.stringify(sayfalar)),ad:m.ad,oranlar:[.2,.1,.3]});
+          });
+        }catch(e){sonuc=null;}
+        var bar2=$('sb-bar-i');if(bar2)bar2.style.transition='';
+      }
+      if(SB!==S)return;
+      if(sonuc){r=sonuc['0.2'];rk=sonuc['0.1'];ru=sonuc['0.3'];}
+      else{
+        ilerle('Orta özet çıkarılıyor…',b0+(1-b0)*.12);await sbBoya();
+        r=oz.sablon(sayfalar,{oran:.2,ad:m.ad});
+        ilerle('Kısa özet çıkarılıyor…',b0+(1-b0)*.42);await sbBoya();
+        rk=oz.sablon(sayfalar,{oran:.1,ad:m.ad});
+        ilerle('Uzun özet çıkarılıyor…',b0+(1-b0)*.68);await sbBoya();
+        ru=oz.sablon(sayfalar,{oran:.3,ad:m.ad});
+      }
+      ilerle('Kanun maddeleri denetleniyor…',b0+(1-b0)*.95);await sbBoya();
       await sbAtifDogrula(oz,r);
     }catch(e){if(SB===S)sbMesaj('<b>Özet çıkarılamadı</b>Bu PDF’in metni beklenmedik bir biçimde. Başka bir notla dene.');return;}
     if(SB!==S)return;
@@ -2954,22 +2976,19 @@ var SEKIL = (function () {
   }
   function sbCiz(){
     var S=SB;if(!S||!S.m.sablon)return;
-    var y=sbKay.scrollTop,sb=S.m.sablon,sol='',sag='',not;
-    not='<section class="sb-kart"><div class="sb-bas sb-sab"><b>Notum</b></div><div class="sb-govde"><textarea class="sb-not" id="sb-not" rows="3" placeholder="Bu not için kendi hatırlatmalarını yaz…" aria-label="Notum">'+esc(sb.not||'')+'</textarea></div></section>';
-    SB_BOL.forEach(function(b){var h=sbBolumHtml(b[0],b[1]);if(SB_SOL.indexOf(b[0])>=0)sol+=h;else sag+=h;});
-    var uy='';
-    if(sb.taranmis>0)uy='<div class="sb-uyari">Bu notun '+sb.taranmis+' sayfası taranmış (resim) görünüyor; o sayfalar atlandı. Taranmış notlar için okuma desteği ileride eklenecek.</div>';
-    var gr='';
+    var sb=S.m.sablon,v=sb.veri||{},ok=sbOK(),isk=sbIskelet()||sbSunum();
     sbMsg.hidden=true;sbIc.hidden=false;
-    sbIc.className='sb-ic iki';
-    var v=sb.veri||{},ok=sbOK(),bl='Özet geri bildirimi: '+sbBaslik().t,
-      gv='Not: '+sbBaslik().t+'\nUzunluk: '+({k:'Kısa',o:'Orta',u:'Uzun'}[ok])+' · Mod: '+(v.mod||'ozet')+'\nCihaz: '+(window.Capacitor?'Android uygulaması':'Web')+'\n\nGereksiz olan cümle/bölüm:\n\nEksik olan (özete girmesi gereken):\n\nYanlış yazılan/bozuk görünen:\n';
+    sbIc.className='sb-ic sb-pdfmod';
+    var uy=sb.okunamayan>0?'<div class="sb-uyari">'+sb.okunamayan+' sayfa okunamadı (el yazısı ya da bulanık fotoğraf); özete katılmadı.</div>':'';
+    var bl='Özet geri bildirimi: '+sbBaslik().t,
+      gv='Not: '+sbBaslik().t+'\nUzunluk: '+SB_AD[ok]+' · Mod: '+(v.mod||'ozet')+'\nCihaz: '+(window.Capacitor?'Android uygulaması':'Web')+'\n\nGereksiz olan cümle/bölüm:\n\nEksik olan (özete girmesi gereken):\n\nYanlış yazılan/bozuk görünen:\n';
     var fb='<a class="sb-bildir" href="mailto:odak.lex@gmail.com?subject='+encodeURIComponent(bl)+'&body='+encodeURIComponent(gv)+'">Özet motoru Beta · Eksik ya da yanlış bildir</a>';
-    var oniz='<div class="sb-oniz" id="sb-oniz" role="button" tabindex="0" aria-label="Özeti PDF olarak tam ekran aç"><div class="sb-oniz-k"><canvas id="sb-oniz-c" width="1" height="1"></canvas><span id="sb-oniz-d">Hazırlanıyor…</span></div><div class="sb-oniz-y"><b>PDF önizleme</b><small id="sb-oniz-s">'+SB_AD[sbOK()]+' özet</small><span>Dokun: tam ekran aç, indir ya da yazdır</span></div></div>';
-    sbIc.innerHTML=uy+'<div class="sb-sol">'+oniz+not+sol+'</div><div class="sb-sag">'+sag+gr+fb+'</div>';
-    sbOnizle();
+    var h='<div class="sb-pdfu"><div class="sb-ara" role="group" aria-label="Özet uzunluğu">';
+    ['k','o','u'].forEach(function(a){h+='<button type="button" data-o="'+a+'" class="'+(ok===a?'on':'')+'" aria-pressed="'+(ok===a)+'"><b>'+SB_AD[a]+'</b><small id="sb-ss-'+a+'">'+(SB_PDF.sayfa[sbPdfAnahtar(a)]?SB_PDF.sayfa[sbPdfAnahtar(a)]+' sayfa':(sbOzetSayOran(a)+' '+(isk?'madde':'cümle')))+'</small></button>';});
+    h+='</div><div class="sb-pdfu-b"><button type="button" class="sb-pdfu-d" data-p="buyut" aria-pressed="'+(SB_PDF.buyuk?'true':'false')+'">'+(SB_PDF.buyuk?'Sığdır':'Büyüt')+'</button>'+(sbYerel()?'':'<button type="button" class="sb-pdfu-d" data-p="yaz">Yazdır</button>')+'<button type="button" class="sb-pdfu-d on" data-p="indir">'+(sbYerel()?'Kaydet / paylaş':'İndir')+'</button></div></div>';
+    sbIc.innerHTML=uy+h+'<div class="sb-sayfalar'+(SB_PDF.buyuk?' buyuk':'')+'" id="sb-sayfalar"><p class="sb-pdf-m">PDF hazırlanıyor…</p></div>'+fb;
+    sbSayfalariCiz();
     $('sb-yenile').hidden=false;$('sb-pay').hidden=false;
-    sbKay.scrollTop=y;
   }
   function sbKaydetM(){if(SB)metaYaz(SB.m).catch(function(){});}
   function sbNotYaz(){
@@ -2989,7 +3008,7 @@ var SEKIL = (function () {
       b.getAttribute('data-x').split(',').forEach(function(id){if(id&&kl.indexOf(id)<0)kl.push(id);});
       sbKaydetM();sbCiz();return;
     }
-    if(t.closest('#sb-oniz')){sbPdfAc();return;}
+    if((b=t.closest('.sb-pdfu-d'))){var pp=b.getAttribute('data-p');if(pp==='buyut'){SB_PDF.buyuk=!SB_PDF.buyuk;sbCiz();}else sbPdfIslem(pp);return;}
     if((b=t.closest('.sb-tum'))){SB.tum[b.getAttribute('data-k')]=1;sbCiz();return;}
     if((b=t.closest('.sb-s'))){sbSayfaAc(parseInt(b.getAttribute('data-s'),10)||1);return;}
     if((b=t.closest('.sb-am'))){
@@ -3037,6 +3056,12 @@ var SEKIL = (function () {
           if(o.t)B.push({tip:'madde',t:o.t,sayfa:o.sayfa,alt:alt});
           else alt.forEach(function(t,i){B.push({tip:'madde',t:t,sayfa:i===0?o.sayfa:0});});
         });
+        if(!sbIskelet()&&!sbSunum()){
+          var om=sbOnemliMaddeler();
+          if(om.length>=2){B.push({tip:'grup',t:'Öne çıkan kanun maddeleri'});
+            om.forEach(function(e,i){var kisa=String(e.a.kanun||'').length<=8?e.a.kanun:(e.no?kanAd(e.no):sbKanunAd(e.no,e.a,v));
+              B.push({tip:'madde',t:(i<2?'Önemli: ':'')+kisa+' m. '+e.madde+' — kitapta '+e.adet+' kez'+(e.oz?', özette geçiyor':''),sayfa:e.sayfalar[0]||0});});}
+        }
       }else if(k==='b'){
         l.forEach(function(x){B.push({tip:'tablo',baslik:x.o.baslik||'Tablo',sayfa:x.o.sayfa,sutunlar:x.o.sutunlar||[],satirlar:x.o.satirlar||[]});});
       }else if(k==='a'){
@@ -3203,67 +3228,63 @@ var SEKIL = (function () {
     return doc.output('blob');
   }
   var sbPdfCalisiyor=false;
-  /* ---------- PDF önizleme ve tam ekran görüntüleyici ---------- */
-  var SB_PDF={anahtar:'',blob:null,is:0};
-  function sbPdfAnahtar(){var s=SB&&SB.m&&SB.m.sablon;return s?[SB.m.id,s.tarih,sbOK(),$('sb-kaynak').checked?1:0].join('|'):'';}
+  /* ---------- Özet = PDF: sayfalar doğrudan panelde (A4), üstte Kısa/Orta/Uzun ---------- */
+  var SB_PDF={anahtar:'',blob:null,is:0,sayfa:{},buyuk:false,doc:null,gozcu:null};
+  function sbPdfAnahtar(a){var s=SB&&SB.m&&SB.m.sablon;return s?[SB.m.id,s.tarih,a||sbOK(),$('sb-kaynak').checked?1:0].join('|'):'';}
   async function sbPdfBlob(){
     var a=sbPdfAnahtar();
     if(SB_PDF.anahtar===a&&SB_PDF.blob)return SB_PDF.blob;
     var K=await sbPdfYukle(),b=sbPdfYap(K,sbBelge(),$('sb-kaynak').checked,SB.m.ad);
     SB_PDF.anahtar=a;SB_PDF.blob=b;return b;
   }
-  async function sbOnizle(){
-    var is=++SB_PDF.is;
+  function sbYerel(){return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());}
+  async function sbSayfalariCiz(){
+    var is=++SB_PDF.is,kap=$('sb-sayfalar');if(!kap)return;
+    if(SB_PDF.gozcu){SB_PDF.gozcu.disconnect();SB_PDF.gozcu=null;}
+    if(SB_PDF.doc){try{SB_PDF.doc.destroy();}catch(e){}SB_PDF.doc=null;}
     try{
-      await new Promise(function(r){setTimeout(r,60);});if(is!==SB_PDF.is)return;
+      await new Promise(function(r){setTimeout(r,30);});if(is!==SB_PDF.is)return;
       var blob=await sbPdfBlob();if(is!==SB_PDF.is)return;
       var lib=await pdfjsYukle(),doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false}).promise;
-      var c=$('sb-oniz-c'),d=$('sb-oniz-d'),sy=$('sb-oniz-s');if(!c||is!==SB_PDF.is){doc.destroy();return;}
-      var pg=await doc.getPage(1),v1=pg.getViewport({scale:1}),dpr=Math.min(2,window.devicePixelRatio||1),sc=118*dpr/v1.width,vp=pg.getViewport({scale:sc});
-      c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);
-      await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
-      if(d)d.hidden=true;if(sy)sy.textContent=SB_AD[sbOK()]+' özet · '+doc.numPages+' sayfa';
-      doc.destroy();
-    }catch(e){var d2=$('sb-oniz-d');if(d2)d2.textContent='Önizleme hazırlanamadı';}
+      if(is!==SB_PDF.is){doc.destroy();return;}
+      SB_PDF.doc=doc;SB_PDF.sayfa[sbPdfAnahtar()]=doc.numPages;
+      var ss=$('sb-ss-'+sbOK());if(ss)ss.textContent=doc.numPages+' sayfa';
+      kap=$('sb-sayfalar');if(!kap)return;kap.innerHTML='';
+      var gen=kap.clientWidth-16,kat=SB_PDF.buyuk?1.9:1,dpr=Math.min(2.5,window.devicePixelRatio||1);
+      var p1=await doc.getPage(1),v1=p1.getViewport({scale:1}),cssG=Math.floor(gen*kat),cssY=Math.floor(cssG*v1.height/v1.width);
+      var kutular=[];
+      for(var i=1;i<=doc.numPages;i++){
+        var d=document.createElement('div');d.className='sb-sayfa';d.style.width=cssG+'px';d.style.height=cssY+'px';d.setAttribute('data-s',i);d.setAttribute('aria-label','Sayfa '+i);
+        kap.appendChild(d);kutular.push(d);
+      }
+      var ciz=async function(d){
+        if(d.getAttribute('data-c'))return;d.setAttribute('data-c','1');
+        try{
+          var pg=await doc.getPage(+d.getAttribute('data-s'));if(is!==SB_PDF.is)return;
+          var vp=pg.getViewport({scale:cssG*dpr/pg.getViewport({scale:1}).width});
+          var c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);
+          await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;pg.cleanup();
+          if(is!==SB_PDF.is)return;d.innerHTML='';d.appendChild(c);
+        }catch(e){d.removeAttribute('data-c');}
+      };
+      var bosalt=function(d){if(!d.getAttribute('data-c'))return;var c=d.querySelector('canvas');if(c){c.width=c.height=0;}d.innerHTML='';d.removeAttribute('data-c');};
+      if(window.IntersectionObserver){
+        SB_PDF.gozcu=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)ciz(e.target);else bosalt(e.target);});},{root:sbKay,rootMargin:'900px 0px'});
+        kutular.forEach(function(d){SB_PDF.gozcu.observe(d);});
+      }else{for(var k=0;k<kutular.length;k++)await ciz(kutular[k]);}
+    }catch(e){var k2=$('sb-sayfalar');if(k2)k2.innerHTML='<p class="sb-pdf-m">PDF hazırlanamadı. İnternetsizken ilk kullanımda dosyalar inmemiş olabilir.</p>';}
   }
-  function sbYerel(){return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());}
-  async function sbPdfAc(){
-    if(!SB||!SB.m.sablon)return;
-    sbNotYaz();
-    var ov=document.createElement('div');ov.className='sb-pdfg';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Özet PDF');
-    var yaz=sbYerel()?'':'<button type="button" class="sb-pdfg-b" data-p="yaz">Yazdır</button>';
-    ov.innerHTML='<div class="sb-pdfg-ust"><button type="button" class="kt-gb" data-p="kapat" aria-label="Kapat">‹</button><div class="sb-pdfg-ad">'+esc(sbBaslik().t)+'<small>'+SB_AD[sbOK()]+' özet</small></div>'+yaz+'<button type="button" class="sb-pdfg-b on" data-p="indir">'+(sbYerel()?'Kaydet / paylaş':'İndir')+'</button></div><div class="sb-pdfg-k" tabindex="0"><p class="sb-pdfg-m">Hazırlanıyor…</p></div>';
-    document.body.appendChild(ov);
-    var kapandi=false;
-    function kapat(geriden){if(kapandi)return;kapandi=true;ov.remove();if(!geriden&&window.LEX_GERI)window.LEX_GERI.dus('sb-pdfg');}
-    if(window.LEX_GERI)window.LEX_GERI.ekle('sb-pdfg',function(){kapat(true);});
-    var blob=null,ad=guvenliAd({ad:sbBaslik().dosya+' - özet',tur:'pdf'}).replace(/\.pdf$/i,'')+'.pdf';
-    ov.addEventListener('click',async function(e){
-      var b=e.target.closest('[data-p]');if(!b)return;var p=b.getAttribute('data-p');
-      if(p==='kapat'){kapat();return;}
-      if(!blob)return;
-      if(p==='indir'){
-        var so=await window.LEX_DOSYA(blob,ad,'application/pdf',null,{baslik:sbBaslik().t+' - Özet',indir:true});
-        if(so==='indirildi')bildir('Özet PDF olarak indirildi.');else if(so==='hata')bildir('PDF kaydedilemedi.',true);
-      }else if(p==='yaz'){
-        var u=URL.createObjectURL(blob),f=document.createElement('iframe');f.className='sb-yazf';f.src=u;
-        f.onload=function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(x){window.open(u,'_blank');}setTimeout(function(){f.remove();URL.revokeObjectURL(u);},60000);};
-        document.body.appendChild(f);
-      }
-    });
-    try{
-      blob=await sbPdfBlob();if(kapandi)return;
-      var lib=await pdfjsYukle(),doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false}).promise;
-      var k=ov.querySelector('.sb-pdfg-k');k.innerHTML='';
-      var gen=Math.min(k.clientWidth-24,900),dpr=Math.min(2,window.devicePixelRatio||1);
-      for(var i=1;i<=doc.numPages&&!kapandi;i++){
-        var pg=await doc.getPage(i),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:gen*dpr/v1.width});
-        var c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width=gen+'px';c.setAttribute('aria-label','Sayfa '+i);
-        k.appendChild(c);
-        await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;pg.cleanup();
-      }
-      doc.destroy();
-    }catch(e){var m=ov.querySelector('.sb-pdfg-m');if(m)m.textContent='PDF hazırlanamadı. İnternetsizken ilk kullanımda dosyalar inmemiş olabilir.';}
+  async function sbPdfIslem(p){
+    var blob;try{blob=await sbPdfBlob();}catch(e){bildir('PDF hazırlanamadı.',true);return;}
+    var ad=guvenliAd({ad:sbBaslik().dosya+' - '+SB_AD[sbOK()].toLocaleLowerCase('tr')+' özet',tur:'pdf'}).replace(/\.pdf$/i,'')+'.pdf';
+    if(p==='indir'){
+      var so=await window.LEX_DOSYA(blob,ad,'application/pdf',null,{baslik:sbBaslik().t+' - Özet',indir:true});
+      if(so==='indirildi')bildir('Özet PDF olarak indirildi.');else if(so==='hata')bildir('PDF kaydedilemedi.',true);
+    }else if(p==='yaz'){
+      var u=URL.createObjectURL(blob),f=document.createElement('iframe');f.className='sb-yazf';f.src=u;
+      f.onload=function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(x){window.open(u,'_blank');}setTimeout(function(){f.remove();URL.revokeObjectURL(u);},60000);};
+      document.body.appendChild(f);
+    }
   }
   async function sbPdfKaydet(){
     if(!SB||!SB.m.sablon||sbPdfCalisiyor)return;

@@ -2493,6 +2493,32 @@ var SEKIL = (function () {
     satir.ocrKatman=true;
     return satir;
   }
+  /* OCR katmanı satır sonu tirelerini atar ("ara" + "sındaki"). Belgenin kendi kelime dağarcığına bakarak birleştirir:
+     birleşik hâli belgede geçiyorsa ya da iki parça da tek başına hiç geçmiyorsa. */
+  function sbHeceBirlestir(sayfalar){
+    function k(w){return String(w).toLocaleLowerCase('tr').replace(/[^a-zçğıöşüâîû]/g,'');}
+    var say={},R=/^[a-zçğıöşüâîû]/;
+    sayfalar.forEach(function(s){if(!s.ocrKatman)return;s.forEach(function(l){var w=String(l.t).split(/\s+/);
+      for(var i=1;i<w.length-1;i++){var x=k(w[i]);if(x)say[x]=(say[x]||0)+1;}});});
+    function var_(x){return (say[x]||0)>0;}
+    var n=0;
+    sayfalar.forEach(function(s){
+      if(!s.ocrKatman)return;
+      for(var i=0;i+1<s.length;i++){
+        var a=s[i],b=s[i+1];
+        var mA=/(^|\s)([A-Za-zÇĞİÖŞÜçğıöşüâîû]{2,})$/.exec(a.t),mB=/^([a-zçğıöşüâîû]+)([^\s]*)(\s|$)/.exec(b.t);
+        if(!mA||!mB||!R.test(b.t))continue;
+        var pa=k(mA[2]),pb=k(mB[1]),bir=pa+pb;
+        if(pa.length+pb.length<5)continue;
+        if(var_(bir)||(!var_(pa)&&!var_(pb)&&pb.length>=2&&(pa.length<=4||pb.length<=4))){
+          a.t=a.t.slice(0,a.t.length-mA[2].length).replace(/\s+$/,'');
+          b.t=mA[2]+b.t;n++;
+          if(!a.t){s.splice(i,1);i--;}
+        }
+      }
+    });
+    return n;
+  }
   /* OCR satırları -> PDF.js textContent öğeleri (pdfjsSatirlar ile aynı satır kurucudan geçsin diye; birim: PDF noktası, y aşağıdan).
      Gürültü satırları (kalitesi düşük, tek-iki karakterlik kırıntılar) atılır; gövde satırlarının yüksekliği sayfa ortancasına oturtulur
      (OCR kutu yüksekliği harf biçimine göre oynar; aksi halde sıradan satırlar başlık/dipnot sanılır). */
@@ -2607,6 +2633,7 @@ var SEKIL = (function () {
     var r,rk,ru;
     try{
       ilerle('Özet hazırlanıyor…',.9);await sbBekle();
+      try{sbHeceBirlestir(sayfalar);}catch(e){}
       r=oz.sablon(sayfalar,{oran:.2,ad:m.ad});await sbBekle();
       rk=oz.sablon(sayfalar,{oran:.1,ad:m.ad});await sbBekle();
       ru=oz.sablon(sayfalar,{oran:.3,ad:m.ad});

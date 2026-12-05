@@ -1283,7 +1283,7 @@ var LEXOZET = (function () {
       if (m && len <= 120 && (!/[.,;]$/.test(t)) && (ikiNoktaBaslik || !/:$/.test(t)) && oncekiBitti) { return { kind: 'harf', lv: 2 }; }
       /* 1. Baslik */
       m = /^(\d{1,2})\s*\.\s+([A-ZÇĞİÖŞÜ].*)$/.exec(t);
-      if (m && ((len <= 95 && !/[.,;:?!]$/.test(t) && t.indexOf(':') < 0 && kelimeSay(t) <= 11) || (ikiNoktaBaslik && t.indexOf(':') === len - 1)) && oncekiBitti) {
+      if (m && ((len <= 55 && !/[.,;:?!]$/.test(t) && t.indexOf(':') < 0 && kelimeSay(t) <= 11) || (ikiNoktaBaslik && t.indexOf(':') === len - 1)) && oncekiBitti) {
         var nn = parseInt(m[1], 10);
         var sonrakiListe = sonraki && /^\(?(\d{1,2})[.)]\s*\S/.test(sonraki.t) && parseInt(RegExp.$1, 10) === nn + 1;
         var oncekiLead = onceki && /:$/.test(onceki.t);
@@ -1561,7 +1561,7 @@ var LEXOZET = (function () {
   var RE_ESAS_KARAR = /(?:\bE\.\s*\d{2,4}\s*\/\s*\d+|\bK\.\s*\d{2,4}\s*\/\s*\d+|\d{2,4}\s*\/\s*\d+\s*E\.|\d{2,4}\s*\/\s*\d+\s*K\.)/;
   var RE_KARAR_SOZ = rx('(karar|kararı|kararında|kararına|içtihat|içtihad|bozma|bozdu|onama|onadı|kabul et|hükmet|verdiği|sonuca var|belirt|vurgula|değerlendir|görüşü|uygulama|yaklaşım|içtihatlar|başvuru|ihlal)', 'i');
 
-  var RE_YASA_KISA = new RegExp('(^|[^' + HARF + '0-9])([A-ZÇĞİÖŞÜ][A-Za-zÇĞİÖŞÜçğıöşü]{1,9})\\s*(?:m|md|mad)\\.\\s*(\\d{1,4}(?:\\/[a-zçğıöşü](?![a-zçğıöşü]))?)(?:\\s*\\/\\s*(\\d{1,2})(?!\\d))?(?:\\s*,\\s*(\\d{1,2})(?![\\d.]|\\s*(?:,|ve\\s|ile\\s)))?', 'g');
+  var RE_YASA_KISA = new RegExp('(^|[^' + HARF + '0-9])([A-ZÇĞİÖŞÜ][A-Za-zÇĞİÖŞÜçğıöşü]{1,9})\\.?\\s*,?\\s*(?:m|md|mad)\\.\\s*(\\d{1,4}(?:\\/[a-zçğıöşü](?![a-zçğıöşü]))?)(?:\\s*\\/\\s*(\\d{1,2})(?!\\d))?(?:\\s*,\\s*(\\d{1,2})(?![\\d.]|\\s*(?:,|ve\\s|ile\\s)))?(?:\\s*,\\s*f\\.?\\s*(\\d{1,2})(?!\\d))?', 'g');
   var RE_YASA_ADLI = new RegExp('((?:[A-ZÇĞİÖŞÜ][a-zçğıöşü]+\\s+){0,4}(?:Kanun|Anayasa|Yönetmelik|Tüzük|Kararname|Sözleşme|Tebliğ)[a-zçğıöşü]*)[’\']?[a-zçğıöşü]*\\s*,?\\s+(\\d{1,4})\\s*\\.\\s*(?:madde[a-zçğıöşü]*|md)', 'g');
   var RE_SAYILI = /(\d{3,5})\s+sayılı\s+/g;
   var YASA_SON = /^(Kanun|Kanunu|Kanunun|Kanuna|Kanunda|Kanundan|Kanunla|Kanunumuz|KHK|Yönetmelik|Yönetmeliği|Yönetmeliğin|Tüzük|Tüzüğü|Sözleşme|Sözleşmesi|Kararname|Kararnamesi|Tebliğ|Tebliği|Anayasa)/;
@@ -1952,7 +1952,7 @@ var LEXOZET = (function () {
       var e0 = m.index + m[0].length;
       if (!bos(s0, e0)) { continue; }
       spans.push([s0, e0]);
-      out.atif.push({ t: bosluk(t.substring(s0, e0)), kanun: kanunNorm(ab), madde: m[3], fikra: m[4] || m[5] || '' });
+      out.atif.push({ t: bosluk(t.substring(s0, e0)), kanun: kanunNorm(ab), madde: m[3], fikra: m[4] || m[5] || m[6] || '' });
     }
     /* Kanunun N. maddesi / Anayasa'nin 36. maddesi */
     RE_YASA_ADLI.lastIndex = 0;
@@ -3142,6 +3142,25 @@ var LEXOZET = (function () {
       var ep2 = ebeveyn(g[0]);
       cikti.push({ baslik: ortak ? (ortak.charAt(0).toLocaleUpperCase('tr') + ortak.substr(1) + ' türleri') : (ep2 >= 0 ? sade(heads[ep2].t) : 'Karşılaştırma'),
         sayfa: heads[KT[0].hi].sayfa, sutunlar: ['', 'Tanım'].concat(sut.map(function (k0) { var e0 = duzelt(sutEt[k0]); return e0.charAt(0).toLocaleUpperCase('tr') + e0.substr(1); })), satirlar: satir });
+    });
+    /* kalite kapısı: şüpheli tablo hiç gösterilmez (öğrenci düzeltemez) */
+    cikti = cikti.filter(function (T) {
+      var R0 = T.satirlar, nS = T.sutunlar.length, ilkVeri = T.sutunlar[1] === 'Tanım' ? 2 : 1;
+      if (R0.length < 2 || R0.length > 8 || nS < 2 || nS > 5) { return false; }
+      var etk = {}, i2, j2;
+      for (i2 = 0; i2 < R0.length; i2++) {
+        var e0 = lc(R0[i2][0]);
+        if (etk[e0] || !/[a-zçğıöşü]{3}/i.test(R0[i2][0]) || kelimeSay(R0[i2][0]) > 9 || hepBuyukMu(R0[i2][0])) { return false; }
+        etk[e0] = 1;
+      }
+      if (ilkVeri === 2) { var td = 0; for (i2 = 0; i2 < R0.length; i2++) { if (R0[i2][1]) { td++; } } if (td < Math.ceil(R0.length * 0.6)) { return false; } }
+      var dolu = 0, top = 0;
+      for (j2 = ilkVeri; j2 < nS; j2++) {
+        var cd = 0;
+        for (i2 = 0; i2 < R0.length; i2++) { top++; if (R0[i2][j2]) { dolu++; cd++; } }
+        if (cd < 2) { return false; }
+      }
+      return !top || dolu / top >= 0.5;
     });
     return cikti.slice(0, 6);
   }

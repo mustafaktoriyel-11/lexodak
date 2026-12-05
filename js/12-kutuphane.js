@@ -2849,6 +2849,39 @@ var SEKIL = (function () {
     }else if(sec.length)h+='<p class="sb-bos">Cevap anahtarı notta bulunamadı.</p>';
     return h+'</div>';
   }
+  /* Önemli kanun maddeleri: kitapta kaç kez geçtiği, seçili özette ve tanım/şart cümlelerinde geçip geçmediği */
+  var SB_ONEM_TAVAN={k:4,o:6,u:10};
+  function sbOnemliMaddeler(){
+    var v=SB.m.sablon.veri||{},oz=(v.ozet||{})[sbOK()]||[],g={},i;
+    var metin=function(o){return (o.t||'')+' '+((o.maddeler||[]).join(' '));};
+    var ozT=oz.map(metin),tsT=(v.tanimlar||[]).map(metin).concat((v.sartlar||[]).map(metin));
+    (v.atiflar||[]).forEach(function(a){
+      if(a.mulga||a.yok||a.belirsiz||!a.madde)return;
+      var no=sbNo(a,v),key=(no||a.kanun)+'|'+a.madde;
+      var e=g[key];if(!e){e=g[key]={a:a,no:no,madde:String(a.madde),adet:0,sayfalar:[],oz:0,ts:0};}
+      e.adet+=a.adet||1;(a.sayfalar||[a.sayfa]).forEach(function(p){if(p&&e.sayfalar.indexOf(p)<0)e.sayfalar.push(p);});
+    });
+    var L=Object.keys(g).map(function(k){return g[k];});
+    L.forEach(function(e){
+      var kis=String(e.a.kanun||'').replace(/[.\s]+$/,'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      var re=new RegExp('(^|[^0-9])(m|md|mad)\\.?\\s*'+e.madde+'(?![0-9])|(^|[^0-9])'+e.madde+'\\s*\\.\\s*madde','i'),reK=kis?new RegExp(kis.split(/\s+/)[0],'i'):null;
+      var es=function(t){return re.test(t)&&(!reK||reK.test(t));};
+      ozT.forEach(function(t){if(es(t))e.oz++;});tsT.forEach(function(t){if(es(t))e.ts++;});
+      e.onem=Math.log(1+e.adet)*1.5+e.oz*2.5+e.ts*1.5+Math.max(0,e.sayfalar.length-1)*.4;
+    });
+    L=L.filter(function(e){return e.oz>0||e.adet>=2||e.ts>0;}).sort(function(x,y){return y.onem-x.onem;});
+    return L.slice(0,SB_ONEM_TAVAN[sbOK()]||6);
+  }
+  function sbOnemliHtml(){
+    var L=sbOnemliMaddeler(),v=SB.m.sablon.veri||{};
+    if(L.length<2)return '';
+    var h='<div class="sb-onem"><div class="sb-onem-b">Öne çıkan kanun maddeleri</div><div class="sb-onem-l">';
+    L.forEach(function(e,i){
+      var ad=sbKanunAd(e.no,e.a,v),kisa=String(e.a.kanun||'').length<=8?e.a.kanun:(e.no?kanAd(e.no):ad);
+      h+='<span class="sb-at'+(i<2?' sb-onde':'')+'" title="'+esc(ad+' m. '+e.madde+' · kitapta '+e.adet+' kez'+(e.oz?' · özette geçiyor':''))+'"><button type="button" class="sb-am'+(e.no?'':' pasif')+'" data-no="'+esc(e.no||'')+'" data-n="'+esc(e.madde)+'">'+(i<2?'★ ':'')+esc(kisa)+' m. '+esc(e.madde)+'</button>'+sbSayfaListe(e.sayfalar.sort(function(a,b){return a-b;}))+'</span>';
+    });
+    return h+'</div></div>';
+  }
   function sbBolumHtml(k,ad){
     var l=sbGorunur(k),h='',bos='',say=l.length;
     if((k==='g'||k==='n'||k==='b'||k==='y'||k==='q')&&!sbListe(k).length)return '';
@@ -2865,6 +2898,7 @@ var SEKIL = (function () {
         if(b!==on){h+=b?'<div class="sb-grup" title="'+esc(b)+'">'+esc(sbKes(b,100))+'</div>':'';on=b;}
         h+=sbOge('z',x);
       });
+      if(!isk&&!sbSunum())h+=sbOnemliHtml();
     }else if(k==='e'){
       var oe=null;
       l.forEach(function(x){

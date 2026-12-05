@@ -2713,3 +2713,9 @@ body.lv-odak .pm-saat .pm-muzik.pm-ayar-b{right:auto;left:0}
 #ayar-p #bld-liste{border-top:0}
 html.mf-gece #ayar-p .ayar-sat,html.mf-gece #ayar-p .ayar-sat-l{border-color:#4A2D33}html.mf-gece #ayar-p .bld-y b{color:#F4ECED}html.mf-gece #ayar-p .bld-y small{color:#C9B8BB}
 #bld-ac-link[hidden]{display:none!important}
+.sb-onem{margin:14px 0 2px;padding:10px 12px 6px;border:1px solid #E3C9CE;border-radius:12px;background:#FFFBF7}
+.sb-onem-b{font-size:13px;font-weight:700;color:#4D1A22;margin-bottom:8px}
+.sb-onem-l{display:flex;flex-wrap:wrap;align-items:flex-start}
+.sb-onem .sb-at{flex:0 0 auto;height:auto;min-height:0;align-self:flex-start}
+.sb-at.sb-onde{border-color:#B8860B;background:#FFF6DC}
+.sb-at.sb-onde .sb-am{color:#5E1F2A}

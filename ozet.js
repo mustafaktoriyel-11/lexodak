@@ -3102,7 +3102,7 @@ var LEXOZET = (function () {
       bitis[i] = j;   /* [i, bitis) başlık aralığı */
     }
     var secBirim = {};
-    for (i = 0; i < units.length; i++) { var u0 = units[i]; if (u0.sec >= 0) { (secBirim[u0.sec] = secBirim[u0.sec] || []).push(u0); } }
+    for (i = 0; i < units.length; i++) { var u0 = units[i]; (secBirim[u0.sec] = secBirim[u0.sec] || []).push(u0); }
     function kisalt(t, n) { t = bosluk(t); return t.length <= n ? t : t.substr(0, n).replace(/\s+\S*$/, '') + '…'; }
     function hucre(hi, sadeceKendi, adK) {
       var son = sadeceKendi ? hi + 1 : bitis[hi], aday = [];
@@ -3113,6 +3113,8 @@ var LEXOZET = (function () {
           if (!bykMi(tt.charAt(0)) && !digitMi(tt.charAt(0))) { return; }                 /* cümle ortasından başlayan parça */
           if ((tt.match(/\b(s|sh|vd|bkz|dn)\.\s*\d|\d{4}[,/]\s*\d|[A-ZÇĞİÖŞÜ][a-zçğıöşü]+\s*\//g) || []).length >= 2) { return; }   /* dipnot/atıf */
           if (/^["“'(]/.test(tt)) { return; }
+          if (/\b[A-ZÇĞİÖŞÜ]{3,}\s+[A-ZÇĞİÖŞÜ][a-zçğıöşü]+/.test(tt) && /\d/.test(tt)) { return; }   /* "YILMAZ Ejder, ... s. 245" kaynakça */
+          if (/\b\d{1,2}[./]\d{1,2}[./](19|20)\d\d\b/.test(tt) && /\b(E|K|T)\.\s*\d/.test(tt)) { return; }   /* karar künyesi */
           aday.push(u);
         });
       }
@@ -3122,12 +3124,14 @@ var LEXOZET = (function () {
         for (var y = 0; y < aday.length && y < 5; y++) {
           var ak2 = anahtar(aday[y].t), tut = 0;
           adK.forEach(function (x) { if (ak2.some(function (w) { return esK(w, x); })) { tut++; } });
-          if (tut >= Math.max(1, adK.length - 1)) { return kisalt(aday[y].t, 200); }
+          var ly = lc(aday[y].t), buAd = new RegExp('^bu\\s+' + adK[adK.length - 1]).test(ly);   /* "Bu yetki, ..." tanımdır */
+          if (tut >= Math.max(1, adK.length - 1) && (buAd || !/^(ancak|bu|buna|bunun|bununla|nitekim|zira|dolayısıyla|öte yandan|ayrıca|mesela|örneğin)\b/i.test(ly))) { return kisalt(aday[y].t, 200); }
         }
       }
       var en = null, enS = -1e9;
       for (var z = 0; z < aday.length && z < 10; z++) {
-        var au = aday[z], ps = (typeof au.skor === 'number' ? au.skor : 0) + (au.f.tanim ? 0.6 : 0) + (au.f.sart ? 0.3 : 0) - z * 0.04;
+        var au = aday[z], ps = (typeof au.skor === 'number' ? au.skor : 0) + (au.f.tanim ? 0.6 : 0) + (au.f.sart ? 0.3 : 0) - z * 0.04 -
+          (/^(ancak|bu|buna|bunun|bununla|nitekim|zira|dolayısıyla|öte yandan|ayrıca|mesela|örneğin)\b/i.test(lc(au.t)) ? 0.5 : 0);
         if (ps > enS) { enS = ps; en = au; }
       }
       return kisalt(en.t, 200);
@@ -3233,6 +3237,50 @@ var LEXOZET = (function () {
       cikti.push({ baslik: ortak ? (ortak.charAt(0).toLocaleUpperCase('tr') + ortak.substr(1) + ' türleri') : (ep2 >= 0 ? sade(heads[ep2].t) : 'Karşılaştırma'),
         sayfa: heads[KT[0].hi].sayfa, sutunlar: ['', 'Tanım'].concat(sut.map(function (k0) { var e0 = duzelt(sutEt[k0]); return e0.charAt(0).toLocaleUpperCase('tr') + e0.substr(1); })), satirlar: satir });
     });
+    /* C) sınıflandırma: "…ilkeleri / türleri / şartları …" altında sıralı (1,2,3 / a,b,c / A,B,C) kısa kardeş başlıklar
+          -> Tür | Açıklama tablosu (bölümün açılış cümlesi) */
+    var IPUCU = /(ayrıl|türler|türü|çeşit|şunlar|ilkeler|özellikler|unsurlar|şartlar|koşullar|olaylar|halleri|hâlleri|sebepler|nedenler|ölçütler|aşamalar|işlemler|yolları|sınıflandır)/;
+    function sira(t) { var m = /^\s*(\d{1,2}|[a-zçğıöşü]{1,3}|[A-ZÇĞİÖŞÜ]|[IVX]{1,4})\s*[.)]/.exec(t); return m ? m[1] : null; }
+    function ardisik(a, b) {
+      if (/^\d+$/.test(a) && /^\d+$/.test(b)) { return parseInt(b, 10) - parseInt(a, 10) >= 1 && parseInt(b, 10) - parseInt(a, 10) <= 2; }
+      if (a.length === 1 && b.length === 1) { var d = b.charCodeAt(0) - a.charCodeAt(0); return d >= 1 && d <= 2; }
+      return /^[IVX]+$/.test(a) && /^[IVX]+$/.test(b);
+    }
+    var seviyeler = {};
+    heads.forEach(function (h, hi) { if (sira(h.t)) { (seviyeler[h.seviye] = seviyeler[h.seviye] || []).push(hi); } });
+    Object.keys(seviyeler).forEach(function (sk) {
+      /* aynı seviyedeki numaralı başlıkların ardışık dizileri; aradaki numarasız (gürültü) başlıklar yok sayılır,
+         daha üst seviyeden numaralı bir başlık diziyi böler */
+      var lst = seviyeler[sk].filter(function (hi) { return !kullanildi[hi]; }), diziler = [], cur = [];
+      lst.forEach(function (hi) {
+        var son = cur.length ? cur[cur.length - 1] : -1, bol = false;
+        for (var q = son + 1; son >= 0 && q < hi; q++) { if (heads[q].seviye < heads[hi].seviye && sira(heads[q].t)) { bol = true; break; } }
+        if (cur.length && !bol && ardisik(sira(heads[son].t), sira(heads[hi].t))) { cur.push(hi); }
+        else { if (cur.length) { diziler.push(cur); } cur = [hi]; }
+      });
+      if (cur.length) { diziler.push(cur); }
+      diziler.forEach(function (g) { semaC(g); });
+    });
+    function semaC(g) {
+      if (g.length < 3 || g.length > 14) { return; }
+      if (g.some(function (hi) { return kelimeSay(sade(heads[hi].t)) > 9; })) { return; }
+      var ep = ebeveyn(g[0]), ipucuMetin = ep >= 0 ? heads[ep].t : '';
+      /* ilk kardeşten hemen önceki birkaç cümle ("…özellikleri ve ilkeleri bulunmaktadır") */
+      var anlamli = (secBirim[ep] || []).filter(function (u) { return u.wc >= 5 && !u.fn; });
+      var onceki = (anlamli.length <= 8 ? anlamli : anlamli.slice(0, 4).concat(anlamli.slice(-4))).map(function (u) { return u.t; }).join(' ');
+      if (!IPUCU.test(lc(ipucuMetin + ' ' + onceki))) { return; }
+      var satir = g.map(function (hi) { return [duzelt(sade(heads[hi].t)), hucre(hi, true, anahtar(sade(heads[hi].t)))]; });
+      var bas2 = ep >= 0 ? duzelt(sade(heads[ep].t)) : '';
+      if (!bas2) {
+        var ip = lc(onceki).match(/[a-zçğıöşüâîû]+(?:lar|ler)ı\b(?=[^.]{0,40}(?:bulunmaktadır|vardır|şunlardır|ayrılır|şöyledir|sayılabilir))|[a-zçğıöşüâîû]*(?:özellikleri|ilkeleri|türleri|çeşitleri|şartları|unsurları|halleri|hâlleri|aşamaları|ölçütleri)\b/g) || [];
+        var tek = []; ip.forEach(function (w) { w = w.replace(/ları$/, 'lar').replace(/leri$/, 'ler'); if (tek.indexOf(w) < 0) { tek.push(w); } });
+        bas2 = tek.length ? tek.slice(0, 2).join(' ve ') : 'Sınıflandırma';
+        bas2 = bas2.charAt(0).toLocaleUpperCase('tr') + bas2.substr(1);
+      }
+      cikti.push({ baslik: bas2, sayfa: heads[g[0]].sayfa, sutunlar: ['', 'Açıklama'], satirlar: satir });
+      g.forEach(function (hi) { kullanildi[hi] = 1; });
+    }
+
     /* kalite kapısı: şüpheli tablo hiç gösterilmez (öğrenci düzeltemez) */
     cikti = cikti.filter(function (T) {
       var R0 = T.satirlar, nS = T.sutunlar.length, ilkVeri = T.sutunlar[1] === 'Tanım' ? 2 : 1;
@@ -3572,7 +3620,6 @@ var LEXOZET = (function () {
       if (hc !== null && hc.t.replace(/\s+/g, '')) { hucreler.push(hc); }
       maxH = hd.length ? medyan(hd) : 0;
       /* Wingdings ok/onay işaretleri metne "à", "ü", "Ø" olarak düşer ("à Tatil Halleri", "Dava KABUL EDİLİRSE ü İtirazın ...") */
-      t = t.replace(/^\s*[àüØ§•►]\s+/, '').replace(/\s+[•►]\s*$/, '').replace(/\s[àüØ►]\s/g, ' – ');
       var ol = { t: t, h: maxH, y: satirlar[i].y, x: p[0].x, x2: prevEnd };
       if (hucreler.length >= 2) {
         for (j = 0; j < hucreler.length; j++) { hucreler[j].t = hucreler[j].t.replace(/\s+/g, ' ').replace(/^ | $/g, ''); }
@@ -3580,7 +3627,12 @@ var LEXOZET = (function () {
       }
       out.push(ol);
     }
-    return sutunAyir(out);
+    /* Wingdings ok/onay işaretleri metne "à", "ü", "Ø" olarak düşer ("à Tatil Halleri", "Dava KABUL EDİLİRSE ü İtirazın ...");
+       yalnız madde işaretinden oluşan satırlar atılır */
+    return sutunAyir(out).map(function (l) {
+      l.t = String(l.t).replace(/^\s*[àüØ§•►▪]\s+/, '').replace(/\s+[•►▪]\s*$/, '').replace(/\s[àüØ►]\s/g, ' – ');
+      return l;
+    }).filter(function (l) { return /[A-Za-zÇĞİÖŞÜçğıöşü0-9]/.test(l.t); });
   }
 
   /* Yan yana kutular / iki sütunlu tablo blokları ("OLUMLU YÜKÜMLÜLÜKLER | OLUMSUZ YÜKÜMLÜLÜKLER"):
@@ -3588,20 +3640,23 @@ var LEXOZET = (function () {
      ardışık satırlar bulunur; blok önce sol sütun, sonra sağ sütun olarak yeniden dizilir. */
   function sutunAyir(L) {
     if (L.length < 6) { return L; }
-    var say = {}, i, j;
+    var i, j, xs = [];
     for (i = 0; i < L.length; i++) {
       var c = L[i].c; if (!c) { continue; }
-      for (j = 1; j < c.length; j++) { var bx = Math.round(c[j].x / 8); say[bx] = (say[bx] || 0) + 1; }
+      /* madde işareti ile metni arasındaki boşluk sütun değildir */
+      for (j = 1; j < c.length; j++) { if (c[j - 1].t.replace(/\s/g, '').length > 2) { xs.push(c[j].x); } }
     }
+    if (xs.length < 4) { return L; }
+    /* en yoğun 40 nk'lık pencere: sağ sütunun içerden başlayan satırları (madde girintisi) aynı sütun sayılır */
     var en = null, enS = 0;
-    for (var k in say) { if (say.hasOwnProperty(k) && say[k] > enS) { enS = say[k]; en = parseInt(k, 10); } }
-    if (en === null || enS < 4) { return L; }
-    var X = en * 8, tol = 14;
+    xs.forEach(function (x0) { var n = 0; xs.forEach(function (x1) { if (x1 >= x0 && x1 <= x0 + 40) { n++; } }); if (n > enS || (n === enS && x0 < en)) { enS = n; en = x0; } });
+    if (enS < 4) { return L; }
+    var X = en, tol = 14;
     function bolum(l) {   /* satırı X'e göre ikiye ayır; X'i kesen tek parça satır -> null */
       if (l.c) {
         var sol = [], sag = [];
         for (var q = 0; q < l.c.length; q++) { (l.c[q].x < X - tol ? sol : sag).push(l.c[q]); }
-        if (sol.length && sag.length && Math.abs(sag[0].x - X) > tol * 1.5) { return null; }
+        if (sol.length && sag.length && (sag[0].x - X > 60 || sag[0].x < X - tol)) { return null; }
         return { sol: sol, sag: sag };
       }
       if ((l.x2 || 0) < X - 4) { return { sol: [{ x: l.x, x2: l.x2, t: l.t }], sag: [] }; }
@@ -3619,7 +3674,14 @@ var LEXOZET = (function () {
         var t = parca.map(function (x) { return x.t; }).join(' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
         return { t: t, h: l.h, y: l.y, x: parca[0].x, x2: parca[parca.length - 1].x2 };
       };
+      /* sütun başlık satırı (ortalanmış iki hücre: "OLUMLU YÜKÜMLÜLÜKLER   OLUMSUZ YÜKÜMLÜLÜKLER") bloğun hemen üstündeyse o da bölünür */
+      var bas = out.length ? out[out.length - 1] : null, basSol = null, basSag = null;
+      if (bas && bas.c && bas.c.length === 2 && bas.c[0].x2 < X && bas.c[1].x > X - 60 && bas.y - blok[0].l.y < 3 * (bas.h || 10)) {
+        out.pop(); basSol = { t: bas.c[0].t, h: bas.h, y: bas.y, x: bas.c[0].x, x2: bas.c[0].x2 }; basSag = { t: bas.c[1].t, h: bas.h, y: bas.y, x: bas.c[1].x, x2: bas.c[1].x2 };
+      }
+      if (basSol) { out.push(basSol); }
       blok.forEach(function (b) { if (b.p.sol.length) { out.push(yap(b.l, b.p.sol)); } });
+      if (basSag) { out.push(basSag); }
       blok.forEach(function (b) { if (b.p.sag.length) { out.push(yap(b.l, b.p.sag)); } });
       blok = [];
     }

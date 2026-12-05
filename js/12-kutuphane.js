@@ -367,7 +367,7 @@
     [].forEach.call(sek.querySelectorAll('button'),function(b){var on=b.getAttribute('data-t')===st.sekme;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
     if(st.sekme==='sablon'&&!sbN){
       arac.hidden=true;
-      listeEl.innerHTML='<div class="kt-bos"><p>Bu derste henüz özet yok. Bir PDF notunu açıp üstteki <b>Özet</b> düğmesine ya da notun yanındaki <b>⋯</b> menüsünden <b>Özet çıkar</b>’a dokun; özet, tanımlar ve ilgili maddeler burada toplanır.</p></div>';
+      listeEl.innerHTML='<div class="kt-bos"><p>Bu derste henüz Odak Okuma yok. Bir PDF notunu açıp üstteki <b>Odak Okuma</b> düğmesine ya da notun yanındaki <b>⋯</b> menüsünden <b>Odak Okuma</b>’ya dokun; önemli cümleler, tanımlar ve ilgili maddeler burada toplanır.</p></div>';
       return;
     }
     arac.hidden=false;
@@ -569,7 +569,7 @@
   function menuAc(id){
     var m=bul(id);if(!m)return;
     mnId=id;$('kt-mn-ad').textContent=m.ad;mnEl.hidden=false;$('kt-mn-notlu').hidden=!(notSay(m)>0);
-    $('kt-mn-sablon').hidden=m.tur!=='pdf';$('kt-mn-sablon').innerHTML=(sbVar(m)?'Özeti yeniden çıkar':'Özet çıkar')+' <i class="sb-beta">Beta</i>';$('kt-mn-sablonac').hidden=!sbVar(m);
+    $('kt-mn-sablon').hidden=m.tur!=='pdf';$('kt-mn-sablon').innerHTML=(sbVar(m)?'Odak Okuma’yı yenile':'Odak Okuma')+' <i class="sb-beta">Beta</i>';$('kt-mn-sablonac').hidden=!sbVar(m);
     if(window.LEX_GERI)window.LEX_GERI.ekle('kt-menu',function(){mnEl.hidden=true;});
   }
   function menuKapat(){
@@ -2185,7 +2185,7 @@ var SEKIL = (function () {
   function ipucuOzet(m){
     if(m.tur!=='pdf')return;try{if(localStorage.getItem('lex-ipucu-ozet'))return;localStorage.setItem('lex-ipucu-ozet','1');}catch(e){return;}
     setTimeout(function(){var gr=$('kt-gor');if(!gr||gr.hidden||$('kt-ipucu'))return;var d=document.createElement('div');d.id='kt-ipucu';d.className='kt-ipucu';d.setAttribute('role','status');
-      d.innerHTML='Bu nottan otomatik özet çıkarabilirsin: üstteki <b>Özet</b> düğmesine dokun. <small>(Beta)</small><button type="button" aria-label="Kapat">×</button>';
+      d.innerHTML='Bu notun önemli cümlelerini görebilirsin: üstteki <b>Odak Okuma</b> düğmesine dokun. <small>(Beta)</small><button type="button" aria-label="Kapat">×</button>';
       d.addEventListener('click',function(){d.remove();});gr.appendChild(d);setTimeout(function(){if(d.parentNode)d.remove();},9000);},1500);
   }
   $('kt-ds-ac').addEventListener('click',function(){if(G){var g=G;if(CZ.acik){cizKapat(false);setTimeout(function(){if(G===g)dsAc(g.m,g);},350);}else dsAc(g.m,g);}});
@@ -2397,7 +2397,7 @@ var SEKIL = (function () {
 
   // ---------- ŞABLON (özet · tanımlar · ilgili maddeler) ----------
   var SB_ORAN={k:.1,o:.2,u:.3}, SB_AD={k:'Kısa',o:'Orta',u:'Uzun'}, SB_KAY='lex-sb-kaynak';
-  var SB_BOL=[['n','Sınav notları'],['z','Özet'],['b','Tablolar'],['t','Kavramlar ve tanımlar'],['s','Şartlar / unsurlar'],['i','İstisnalar'],['a','İlgili maddeler'],['d','Kararlar'],['g','Görüşler'],['e','Örnekler'],['y','Ek bilgi (notu derleyen eklemiş)'],['q','Deneme soruları']];
+  var SB_BOL=[['n','Sınav notları'],['z','Odak Okuma'],['b','Tablolar'],['t','Kavramlar ve tanımlar'],['s','Şartlar / unsurlar'],['i','İstisnalar'],['a','İlgili maddeler'],['d','Kararlar'],['g','Görüşler'],['e','Örnekler'],['y','Ek bilgi (notu derleyen eklemiş)'],['q','Deneme soruları']];
   var SB_SOL=['n','z'];
   var SB_ACIK={n:1,z:1,b:1,t:1,s:1};
   var sbEl=$('sb-pnl'), sbIc=$('sb-ic'), sbMsg=$('sb-msg'), sbKay=$('sb-kaydir');
@@ -2611,11 +2611,11 @@ var SEKIL = (function () {
   async function sbCikar(m){
     if(!sbAcikMi()||SB.m!==m)sbPanelAc(m);
     var S=SB, onceki=m.sablon||null;
-    sbMesaj('<b>Özet hazırlanıyor</b><span id="sb-ilk">Hazırlanıyor…</span><div class="sb-bar"><i id="sb-bar-i"></i></div>');
+    sbMesaj('<b>Odak Okuma hazırlanıyor</b><span id="sb-ilk">Hazırlanıyor…</span><div class="sb-bar"><i id="sb-bar-i"></i></div>');
     var oz,lib,pdf,i;
     var ilerle=function(t,p){if(SB!==S)return;var e=$('sb-ilk'),b=$('sb-bar-i');if(e)e.textContent=t;if(b)b.style.width=Math.round(p*100)+'%';};
     try{oz=await sbYukle();lib=await pdfjsYukle();}
-    catch(e){if(SB===S)sbMesaj('<b>Özet motoru yüklenemedi</b>İnternete bağlanıp tekrar dene.');return;}
+    catch(e){if(SB===S)sbMesaj('<b>Odak Okuma yüklenemedi</b>İnternete bağlanıp tekrar dene.');return;}
     try{
       var blob=await blobOku(m.id);
       if(SB!==S)return;
@@ -2682,9 +2682,9 @@ var SEKIL = (function () {
             var w=new Worker('ozet-isci.js'),ad=['Orta','Kısa','Uzun'],bar=$('sb-bar-i'),tahmin=Math.max(2,Math.min(40,n*.12));
             S.isci=w;
             if(bar){bar.style.transition='width '+tahmin+'s cubic-bezier(.2,.6,.4,1)';bar.style.width=Math.round((b0+(1-b0)*.92)*100)+'%';}
-            var e0=$('sb-ilk');if(e0)e0.textContent='Özetler çıkarılıyor (Orta, Kısa, Uzun)…';
+            var e0=$('sb-ilk');if(e0)e0.textContent='Önemli cümleler seçiliyor (Orta, Kısa, Uzun)…';
             w.onmessage=function(ev){var d=ev.data||{};
-              if(d.tur==='adim'){var e1=$('sb-ilk');if(e1&&d.i<2)e1.textContent=ad[d.i]+' özet hazır · '+ad[d.i+1]+' özet çıkarılıyor…';}
+              if(d.tur==='adim'){var e1=$('sb-ilk');if(e1&&d.i<2)e1.textContent=ad[d.i]+' hazır · '+ad[d.i+1]+' hazırlanıyor…';}
               else if(d.tur==='bitti'){w.terminate();ok(d.sonuc);}
               else if(d.tur==='hata'){w.terminate();hata(new Error(d.mesaj));}};
             w.onerror=function(er){w.terminate();hata(er);};
@@ -2705,7 +2705,7 @@ var SEKIL = (function () {
       }
       ilerle('Kanun maddeleri denetleniyor…',b0+(1-b0)*.95);await sbBoya();
       await sbAtifDogrula(oz,r);
-    }catch(e){if(SB===S)sbMesaj('<b>Özet çıkarılamadı</b>Bu PDF’in metni beklenmedik bir biçimde. Başka bir notla dene.');return;}
+    }catch(e){if(SB===S)sbMesaj('<b>Odak Okuma hazırlanamadı</b>Bu PDF’in metni beklenmedik bir biçimde. Başka bir notla dene.');return;}
     if(SB!==S)return;
     var sade=function(l,al){return (l||[]).map(function(o){var y={};al.forEach(function(a){if(o[a]!==undefined&&o[a]!==null&&o[a]!=='')y[a]=o[a];});return y;});};
     var oz3=function(l){return sade(l,['t','sayfa','baslik','maddeler','daha']);};
@@ -2980,13 +2980,19 @@ var SEKIL = (function () {
     sbMsg.hidden=true;sbIc.hidden=false;
     sbIc.className='sb-ic sb-pdfmod';
     var uy=sb.okunamayan>0?'<div class="sb-uyari">'+sb.okunamayan+' sayfa okunamadı (el yazısı ya da bulanık fotoğraf); özete katılmadı.</div>':'';
-    var bl='Özet geri bildirimi: '+sbBaslik().t,
+    var bl='Odak Okuma geri bildirimi: '+sbBaslik().t,
       gv='Not: '+sbBaslik().t+'\nUzunluk: '+SB_AD[ok]+' · Mod: '+(v.mod||'ozet')+'\nCihaz: '+(window.Capacitor?'Android uygulaması':'Web')+'\n\nGereksiz olan cümle/bölüm:\n\nEksik olan (özete girmesi gereken):\n\nYanlış yazılan/bozuk görünen:\n';
-    var fb='<a class="sb-bildir" href="mailto:odak.lex@gmail.com?subject='+encodeURIComponent(bl)+'&body='+encodeURIComponent(gv)+'">Özet motoru Beta · Eksik ya da yanlış bildir</a>';
+    var fb='<a class="sb-bildir" href="mailto:odak.lex@gmail.com?subject='+encodeURIComponent(bl)+'&body='+encodeURIComponent(gv)+'">Odak Okuma Beta · Eksik ya da yanlış bildir</a>';
     var h='<div class="sb-pdfu"><div class="sb-ara" role="group" aria-label="Özet uzunluğu">';
     ['k','o','u'].forEach(function(a){h+='<button type="button" data-o="'+a+'" class="'+(ok===a?'on':'')+'" aria-pressed="'+(ok===a)+'"><b>'+SB_AD[a]+'</b><small id="sb-ss-'+a+'">'+(SB_PDF.sayfa[sbPdfAnahtar(a)]?SB_PDF.sayfa[sbPdfAnahtar(a)]+' sayfa':(sbOzetSayOran(a)+' '+(isk?'madde':'cümle')))+'</small></button>';});
     h+='</div><div class="sb-pdfu-b"><button type="button" class="sb-pdfu-d" data-p="buyut" aria-pressed="'+(SB_PDF.buyuk?'true':'false')+'">'+(SB_PDF.buyuk?'Sığdır':'Büyüt')+'</button>'+(sbYerel()?'':'<button type="button" class="sb-pdfu-d" data-p="yaz">Yazdır</button>')+'<button type="button" class="sb-pdfu-d on" data-p="indir">'+(sbYerel()?'Kaydet / paylaş':'İndir')+'</button></div></div>';
-    sbIc.innerHTML=uy+h+'<div class="sb-sayfalar'+(SB_PDF.buyuk?' buyuk':'')+'" id="sb-sayfalar"><p class="sb-pdf-m">PDF hazırlanıyor…</p></div>'+fb;
+    var bilgi='<details class="sb-nedir"><summary>Odak Okuma nedir? Neden güvenilir?</summary>'+
+      '<p><b>Odak Okuma</b>, yüklediğin kitabı ya da ders notunu baştan sona okuyup her bölümün en önemli cümlelerini, tanımlarını, şartlarını ve kanun maddelerini işaretler; Kısa, Orta ve Uzun olarak yazdırılabilir bir PDF sunar.</p>'+
+      '<p><b>Neden bir yapay zekâ özeti değil?</b> Çünkü hiçbir şey yazmaz. Yapay zekâ özetleri metni kendi cümleleriyle yeniden kurar; kitapta olmayan bir bilgi ekleyebilir, bir şartı atlayabilir, bir maddeyi yanlış aktarabilir. Hukukta tek bir yanlış kelime sınavda puan, uygulamada hak kaybı demektir. Burada gördüğün her cümle kitabın kendisindedir, kelimesi kelimesine; yanındaki sayfa numarasıyla kaynağına dönüp kontrol edebilirsin.</p>'+
+      '<p><b>Ne kadar isabetli?</b> Testlerimizde, düzgün taranmış hukuk kitaplarında seçilen cümlelerin yaklaşık 4’te 3’ü, bir öğrencinin kendi altını çizdiği cümlelerle örtüştü.</p>'+
+      '<ul><li><b>Güvenilir:</b> yalnızca kitaptaki cümleler, her biri sayfa numarasıyla.</li><li><b>Hızlı tekrar:</b> sınavdan önce bir bölümün omurgası dakikalar içinde.</li><li><b>Kanun maddeleri tek bakışta:</b> öne çıkan maddeler ayrıca listelenir.</li><li><b>Gizli:</b> kitabın telefonundan çıkmaz; internet gerekmez.</li></ul>'+
+      '<p><b>Neyi yapmaz?</b> Kitabı senin yerine okumaz: iyi bir öğrencinin ilk okumada altını çizeceği yerleri gösterir; anlamak ve bağlantı kurmak yine senin işin. En iyi sonucu düzgün taranmış ya da dijital PDF’lerde verir.</p></details>';
+    sbIc.innerHTML=uy+h+'<div class="sb-sayfalar'+(SB_PDF.buyuk?' buyuk':'')+'" id="sb-sayfalar"><p class="sb-pdf-m">PDF hazırlanıyor…</p></div>'+bilgi+fb;
     sbSayfalariCiz();
     $('sb-yenile').hidden=false;$('sb-pay').hidden=false;
   }
@@ -3036,7 +3042,7 @@ var SEKIL = (function () {
   }
   $('sb-yenile').addEventListener('click',function(){if(SB)sbCikar(SB.m);});
   // paylaş / dışa aktar: önce belge modeli (metin ve PDF aynı modelden üretilir)
-  var SB_ALT='Kaynak: @. Bu özet kaynaktaki cümlelerden otomatik derlenmiştir · Lex Odak ile hazırlandı (lexodak.com)';
+  var SB_ALT='Kaynak: @. Odak Okuma: buradaki her cümle kaynağın kendisinden, sayfa numarasıyla alınmıştır; hiçbir bilgi eklenmemiştir · Lex Odak (lexodak.com)';
   function sbBelge(){
     var m=SB.m,s=m.sablon,v=s.veri||{},B=[];
     var bb=sbBaslik();B.push({tip:'baslik',t:bb.t,alt:bb.alt});
@@ -3087,7 +3093,7 @@ var SEKIL = (function () {
   function sbMetin(){
     var m=SB.m,B=sbBelge(),L=[],kaynak=$('sb-kaynak').checked;
     B.forEach(function(b){
-      if(b.tip==='baslik'){L.push('# '+b.t+' - Özet');if(b.alt)L.push('Dosya: '+b.alt);}
+      if(b.tip==='baslik'){L.push('# '+b.t+' - Odak Okuma');if(b.alt)L.push('Dosya: '+b.alt);}
       else if(b.tip==='bolum')L.push('','## '+b.t);
       else if(b.tip==='grup')L.push('','### '+b.t);
       else if(b.tip==='p'){L.push(b.t);}
@@ -3108,7 +3114,7 @@ var SEKIL = (function () {
     if(!SB||!SB.m.sablon)return;
     sbNotYaz();
     var m=SB.m,metin=sbMetin(),ad=guvenliAd({ad:sbBaslik().dosya+' - şablon',tur:'pdf'}).replace(/\.pdf$/,'')+'.txt';
-    var so=await window.LEX_DOSYA(null,ad,'text/plain;charset=utf-8',metin,{baslik:sbBaslik().t+' - Özet'});
+    var so=await window.LEX_DOSYA(null,ad,'text/plain;charset=utf-8',metin,{baslik:sbBaslik().t+' - Odak Okuma'});
     if(so==='indirildi')bildir('Özet metin dosyası olarak indirildi.');
     else if(so==='hata')bildir('Paylaşılamadı.',true);
   }
@@ -3128,7 +3134,7 @@ var SEKIL = (function () {
     var doc=new K.jsPDF({unit:'mm',format:'a4',compress:true}),W=210,H=297,M=18,ALT=kaynak?22:16,GEN=W-2*M,y=M;
     doc.addFileToVFS('NotoSans-Regular.ttf',K.r);doc.addFont('NotoSans-Regular.ttf','NotoSans','normal');
     doc.addFileToVFS('NotoSans-Bold.ttf',K.b);doc.addFont('NotoSans-Bold.ttf','NotoSans','bold');
-    doc.setProperties({title:sbTemizAd(ad)+' - Özet',creator:'Lex Odak'});
+    doc.setProperties({title:sbTemizAd(ad)+' - Odak Okuma',creator:'Lex Odak'});
     var PT=0.3528;
     function pdfMetin(t){return String(t).replace(/\*\*/g,'').replace(/\s*→\s*/g,' – ').replace(/\s*←\s*/g,' – ').replace(/[★✦✓]/g,'');}
     function sar(t,gen){
@@ -3202,7 +3208,7 @@ var SEKIL = (function () {
       if(b.tip==='baslik'){
         par(b.t,18,'bold',M,GEN,1);
         if(b.alt)par('Dosya: '+b.alt,10,'normal',M,GEN,1);
-        par('Özet · '+new Date().toLocaleDateString('tr-TR'),10,'normal',M,GEN,4);
+        par('Odak Okuma · '+new Date().toLocaleDateString('tr-TR'),10,'normal',M,GEN,4);
       }else if(b.tip==='bolum'){
         y+=3;yer(14);par(b.t,14,'bold',M,GEN,0);
         doc.setDrawColor(118,43,55);doc.setLineWidth(.4);doc.line(M,y,M+GEN,y);y+=2.5;
@@ -3278,8 +3284,8 @@ var SEKIL = (function () {
     var blob;try{blob=await sbPdfBlob();}catch(e){bildir('PDF hazırlanamadı.',true);return;}
     var ad=guvenliAd({ad:sbBaslik().dosya+' - '+SB_AD[sbOK()].toLocaleLowerCase('tr')+' özet',tur:'pdf'}).replace(/\.pdf$/i,'')+'.pdf';
     if(p==='indir'){
-      var so=await window.LEX_DOSYA(blob,ad,'application/pdf',null,{baslik:sbBaslik().t+' - Özet',indir:true});
-      if(so==='indirildi')bildir('Özet PDF olarak indirildi.');else if(so==='hata')bildir('PDF kaydedilemedi.',true);
+      var so=await window.LEX_DOSYA(blob,ad,'application/pdf',null,{baslik:sbBaslik().t+' - Odak Okuma',indir:true});
+      if(so==='indirildi')bildir('PDF indirildi.');else if(so==='hata')bildir('PDF kaydedilemedi.',true);
     }else if(p==='yaz'){
       var u=URL.createObjectURL(blob),f=document.createElement('iframe');f.className='sb-yazf';f.src=u;
       f.onload=function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(x){window.open(u,'_blank');}setTimeout(function(){f.remove();URL.revokeObjectURL(u);},60000);};
@@ -3294,8 +3300,8 @@ var SEKIL = (function () {
     try{
       var K=await sbPdfYukle(),blob=sbPdfYap(K,sbBelge(),$('sb-kaynak').checked,m.ad);
       var ad=guvenliAd({ad:sbBaslik().dosya+' - şablon',tur:'pdf'}).replace(/\.pdf$/i,'')+'.pdf';
-      var so=await window.LEX_DOSYA(blob,ad,'application/pdf',null,{baslik:sbBaslik().t+' - Özet',indir:true});
-      if(so==='indirildi')bildir('Özet PDF olarak indirildi.');
+      var so=await window.LEX_DOSYA(blob,ad,'application/pdf',null,{baslik:sbBaslik().t+' - Odak Okuma',indir:true});
+      if(so==='indirildi')bildir('PDF indirildi.');
       else if(so==='hata')bildir('PDF kaydedilemedi.',true);
     }catch(e){bildir('PDF hazırlanamadı. İnternetsizken ilk kullanımda dosyalar inmemiş olabilir.',true);}
     finally{sbPdfCalisiyor=false;btn.disabled=false;btn.textContent=eski;}

@@ -2755,3 +2755,7 @@ html.mf-gece .sb-oniz{background:#2E1C20;border-color:#5D333A}html.mf-gece .sb-o
 .sb-pdf-m{color:#fff;margin:60px 0;text-align:center}
 .sb-pdfmod .sb-bildir{display:block;text-align:center;margin:4px 0 0}
 html.mf-gece .sb-pdfu{background:#1E1215}html.mf-gece .sb-pdfu-d{background:#2E1C20;color:#F0DADF;border-color:#5D333A}html.mf-gece .sb-pdfu-d.on{background:#DA808F;color:#2A0F14}
+.sb-nedir{margin:4px 8px 8px;padding:8px 12px;border:1px solid #E3C9CE;border-radius:12px;background:#FFFBF7;font-size:13.5px;line-height:1.5;color:#3E2A2E}
+.sb-nedir summary{cursor:pointer;font-weight:700;color:#5E1F2A;min-height:32px;display:flex;align-items:center}
+.sb-nedir p{margin:8px 0}.sb-nedir ul{margin:6px 0 8px;padding-left:20px}.sb-nedir li{margin:3px 0}
+html.mf-gece .sb-nedir{background:#2E1C20;border-color:#5D333A;color:#E8D6DA}html.mf-gece .sb-nedir summary{color:#F0B8C2}

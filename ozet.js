@@ -1255,6 +1255,9 @@ var LEXOZET = (function () {
         var kirinti = !(bykMi(t.charAt(0)) || digitMi(t.charAt(0))) || len < 6 ||
           kz.some(function (w) { return /[0-9]/.test(w) && /[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(w); }) ||
           (kz.length <= 3 && kz.some(function (w) { return /[a-zçğıöşü][A-ZÇĞİÖŞÜ][a-zçğıöşü]/.test(w); }));
+        /* cümle ortasından kopmuş parça: bağlaçla biten ya da tek kelimelik ekli sözcük ("Topraklarında da", "Devrimine") */
+        if (!kirinti && (/\s(da|de|ve|ile|ki|ya|veya|ama|fakat|için|gibi)$/i.test(t) ||
+            (kz.length === 1 && !hepBuyukMu(t) && /(ına|ine|una|üne|nda|nde|ndan|nden|nın|nin|nun|nün)$/i.test(t)))) { kirinti = true; }
         if (!kirinti) { return { kind: 'font', lv: 0 }; }
       }
       var onceki = i > 0 ? L[i - 1] : null;

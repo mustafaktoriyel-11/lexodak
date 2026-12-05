@@ -19,7 +19,7 @@ def isaretle(png,tsv):
             if y1>=y+sh/2>=y0:
                 a=max(x,w['x']); b=min(x+sw,w['x']+w['w'])
                 if b>a: kap[a-w['x']:b-w['x']]=True
-        w['c']=kap.mean()>=0.4
+        w['c']=kap.mean()>=0.3
     # satır sırası
     W.sort(key=lambda w:(w['k'],w['x']))
     # satır içinde 2 kelimeye kadar boşlukları doldur

@@ -1281,6 +1281,8 @@ var LEXOZET = (function () {
         var nn = parseInt(m[1], 10);
         var sonrakiListe = sonraki && /^\(?(\d{1,2})[.)]\s*\S/.test(sonraki.t) && parseInt(RegExp.$1, 10) === nn + 1;
         var oncekiLead = onceki && /:$/.test(onceki.t);
+        /* "...belirtmektedir:" ardından gelen "1. Başlık" — önünde ve arkasında paragraf boşluğu varsa liste değil başlıktır */
+        if (oncekiLead && ln.b && sonraki && (sonraki.b || (sonraki.t.length >= 50 && bykMi(sonraki.t.charAt(0)))) && !sonrakiListe && len <= 80 && !/[.,;:]$/.test(t)) { oncekiLead = false; }
         if (!sonrakiListe && !oncekiLead) { return { kind: 'sayi', lv: 3 }; }
       }
       /* a) Alt baslik (bos satirdan sonra, noktalamasiz) */

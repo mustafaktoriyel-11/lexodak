@@ -1,6 +1,7 @@
 // Özet motoru deneme koşusu: tesseract TSV (sayfa başına) -> sbOcrOgeler -> pdfjsSatirlar -> LEXOZET.sablon
 // kullanım: node kosu.js <tsv-klasörü> <sayfaSayısı> <olcek> [oran]
 const fs=require('fs');
+globalThis.OZ_AYAR=process.env.AYAR?JSON.parse(process.env.AYAR):null;
 const OZ=require('/home/claude/lexodak/ozet.js');
 const src=fs.readFileSync('/home/claude/lexodak/js/12-kutuphane.js','utf8');
 function kes(a,b){const i=src.indexOf(a),j=src.indexOf(b,i);return src.slice(i,j);}

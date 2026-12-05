@@ -3,6 +3,7 @@
 import fs from 'fs'; import {createRequire} from 'module';
 const require=createRequire(import.meta.url);
 const pdfjs=await import('/home/claude/tjs/node_modules/pdfjs-dist/legacy/build/pdf.mjs');
+globalThis.OZ_AYAR=process.env.AYAR?JSON.parse(process.env.AYAR):null;
 const OZ=require('/home/claude/lexodak/ozet.js');const olc=require('/home/claude/ozet-test/olc.js');
 const src=fs.readFileSync('/home/claude/lexodak/js/12-kutuphane.js','utf8');
 const a=src.indexOf('  function sbPuan(t)'),b=src.indexOf('  /* OCR satırları');

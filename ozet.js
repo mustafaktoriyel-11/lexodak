@@ -2119,6 +2119,8 @@ var LEXOZET = (function () {
     if (oran <= 0.3) { return Math.round(54 + (oran - 0.2) * 480); }
     return 102 + Math.round((oran - 0.3) * 400);
   }
+  /* deneme ayarları (ölçüm düzeneği için; uygulamada boş) */
+  function AY(k, v) { try { var a = (typeof globalThis !== 'undefined' && globalThis.OZ_AYAR) || null; return a && a[k] !== undefined ? a[k] : v; } catch (e) { return v; } }
   function ozetle(units, heads, opts, qaModu) {
     var oran = typeof opts.oran === 'number' ? opts.oran : 0.2;
     var cand = [], i, j;
@@ -2159,22 +2161,36 @@ var LEXOZET = (function () {
       if (secIlk[us.sec] === undefined && !us.aside && !us.ornekPara && us.kaynak === 'para') { secIlk[us.sec] = cand[i]; }
     }
 
+    /* bölüm ve belge ağırlık merkezleri: cümlenin bölümünü/belgeyi ne kadar temsil ettiği */
+    var wMer = AY('wMerkez', 1.0), wGen = AY('wGenel', 0), merk = {}, gen = {};
+    if (wMer || wGen) {
+      for (i = 0; i < N; i++) {
+        var ux = units[cand[i]], mk = merk[ux.sec] || (merk[ux.sec] = {});
+        for (j = 0; j < ux.vid.length; j++) { mk[ux.vid[j]] = (mk[ux.vid[j]] || 0) + ux.vw[j]; gen[ux.vid[j]] = (gen[ux.vid[j]] || 0) + ux.vw[j]; }
+      }
+      var nrm = function (m) { var t = 0, q; for (q in m) { if (m.hasOwnProperty(q)) { t += m[q] * m[q]; } } t = Math.sqrt(t) || 1; for (q in m) { if (m.hasOwnProperty(q)) { m[q] /= t; } } };
+      for (var mkk in merk) { if (merk.hasOwnProperty(mkk)) { nrm(merk[mkk]); } }
+      nrm(gen);
+    }
+    var mSim = function (u, m) { var t = 0; for (var z = 0; z < u.vid.length; z++) { t += (m[u.vid[z]] || 0) * u.vw[z]; } return t; };
     for (i = 0; i < N; i++) {
       var x = units[cand[i]];
       var f = x.f;
-      var sc = 0.55 * (pr[i] / prMax) + 0.25 * Math.min(1, x.tis / tiRef);
+      var sc = AY('wPr', 0.55) * (pr[i] / prMax) + AY('wTi', 0.25) * Math.min(1, x.tis / tiRef);
       var tur = [];
-      if (f.tanim) { sc += 0.45; tur.push('tanim'); }
-      if (f.sart) { sc += 0.30; tur.push('sart'); }
+      if (f.tanim) { sc += AY('tanim', 0.45); tur.push('tanim'); }
+      if (f.sart) { sc += AY('sart', 0.30); tur.push('sart'); }
       if (f.istisna) { sc += (x.istisnaGuc === 2 ? 0.15 : 0.05); tur.push('istisna'); }
-      if (f.karar) { sc += 0.20; tur.push('karar'); }
-      if (f.gorus) { sc += 0.10; tur.push('gorus'); }
+      if (f.karar) { sc += AY('karar', 0); tur.push('karar'); }
+      if (f.gorus) { sc += AY('gorus', 0); tur.push('gorus'); }
       if (x.atifVar) { sc += 0.06; }
-      if (secIlk[x.sec] === cand[i]) { sc += 0.25; tur.push('ilk'); }
+      if (secIlk[x.sec] === cand[i]) { sc += AY('ilk', 0.25); tur.push('ilk'); }
+      if (wMer) { sc += wMer * mSim(x, merk[x.sec]); }
+      if (wGen) { sc += wGen * mSim(x, gen); }
       if (x.sec >= 0) {
         var hm2 = hKok[x.sec], hit = 0, hn = 0, kk;
         for (kk in hm2) { if (hm2.hasOwnProperty(kk)) { hn++; if (x.tf[kk]) { hit++; } } }
-        if (hn) { sc += 0.12 * (hit / hn); }
+        if (hn) { sc += AY('baslikKok', 0.5) * (hit / hn); }
       }
       var wc = x.wc;
       if (wc < 6) { sc -= 0.45; } else if (wc < 9) { sc -= 0.12; }
@@ -2211,7 +2227,7 @@ var LEXOZET = (function () {
       var n = arr.length, q;
       ham[key] = oran * n;
       q = Math.floor(ham[key]);
-      var enAz = n >= 2 ? 1 : 0;
+      var enAz = n >= AY('enAzN', 2) ? 1 : 0;
       if (qaModu && n >= 6 && oran >= 0.3) { enAz = 2; }
       if (oran <= 0.15 && n >= 2) { enAz = 0; }
       if (n === 1) {

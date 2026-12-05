@@ -2684,7 +2684,7 @@ var SEKIL = (function () {
       baslik:r.baslik||'',altBaslik:r.altBaslik||'',dosya:sbTemizAd(m.ad),
       sinavNotlari:sade(r.sinavNotlari,['t','sayfa','baslik','maddeler']),
       ekBilgi:sade(r.ekBilgi,['t','sayfa','baslik','maddeler','ad']),
-      tablolar:sade(r.tablolar,['baslik','sayfa','sutunlar','satirlar','sema']),
+      tablolar:sade((r.semalar||[]).map(function(x){return {baslik:x.baslik,sayfa:x.sayfa,sutunlar:x.sutunlar,satirlar:x.satirlar,sema:true};}).concat(r.tablolar||[]),['baslik','sayfa','sutunlar','satirlar','sema']),
       testler:sade(r.testler,['t','secenekler','sayfa','no','deneme','cevap','aciklama']),
       klasikSorular:sade(r.klasikSorular,['t','no','puan','deneme','sayfa','cevapNoktalari']),
       ozet:{k:oz3(rk.ozet),o:oz3(r.ozet),u:oz3(ru.ozet)},

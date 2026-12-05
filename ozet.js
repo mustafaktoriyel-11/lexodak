@@ -2991,6 +2991,161 @@ var LEXOZET = (function () {
   /* ------------------------------------------------------------------ */
   /* ANA GIRIS                                                            */
   /* ------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------ */
+  /* Şemalar: kardeş bölümlerden karşılaştırma tablosu                    */
+  /*  A) üst başlıkları aynı alt başlıkları taşıyan bölümler (Fail, Fiil, İçtima...) */
+  /*  B) düz başlık dizisinde "X yetki" / "X yetki uyuşmazlıkları" gibi önek eşleşmesi */
+  /* ------------------------------------------------------------------ */
+  function semaUret(units, heads) {
+    var NH = heads.length, i, j, k;
+    if (NH < 4) { return []; }
+    function sade(t) {
+      return bosluk(String(t).replace(/^\s*[§$]?\s*(\d+(\.\d+)*[.)]?|[IVXLC]+\s*[.)]|[A-ZÇĞİÖŞÜa-zçğıöşü]{1,3}\s*[.)]|\d+\/[a-zçğıöşü]\))\s+/, '').replace(/\s*[:.]\s*$/, ''));
+    }
+    var SDUR = { 've': 1, 'ile': 1, 'veya': 1, 'ya': 1, 'da': 1, 'de': 1, 'bir': 1, 'olan': 1, 'için': 1, 'gibi': 1 };
+    function anahtar(t) {
+      var w = lc(String(t).replace(/\([^)]*\)/g, ' ').replace(/_/g, ' ')).match(/[a-zçğıöşüâîû]+/g) || [], o = [];
+      for (var q = 0; q < w.length; q++) { if (w[q].length >= 2 && !SDUR[w[q]]) { o.push(w[q].length > 5 ? w[q].substr(0, 5) : w[q]); } }
+      return o;
+    }
+    /* OCR yazım farkına dayanıklı kök eşitliği ("vönün"/"yönün", "kisi"/"kişi") */
+    function kat(x) { return x.replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ç/g, 'c').replace(/ö/g, 'o').replace(/ü/g, 'u'); }
+    function esK(x, y) { if (x === y) { return true; } x = kat(x); y = kat(y); return x === y || (x.length >= 4 && y.length >= 4 && harfFark(x, y, 1) <= 1); }
+    function onekMi(a, b) { if (b.length <= a.length) { return false; } for (var q = 0; q < a.length; q++) { if (!esK(a[q], b[q])) { return false; } } return true; }
+    /* her başlığın kapsadığı birimler (alt başlıklar dahil) */
+    var bitis = [];
+    for (i = 0; i < NH; i++) {
+      for (j = i + 1; j < NH && heads[j].seviye > heads[i].seviye; j++) { }
+      bitis[i] = j;   /* [i, bitis) başlık aralığı */
+    }
+    var secBirim = {};
+    for (i = 0; i < units.length; i++) { var u0 = units[i]; if (u0.sec >= 0) { (secBirim[u0.sec] = secBirim[u0.sec] || []).push(u0); } }
+    function kisalt(t, n) { t = bosluk(t); return t.length <= n ? t : t.substr(0, n).replace(/\s+\S*$/, '') + '…'; }
+    function hucre(hi, sadeceKendi, adK) {
+      var son = sadeceKendi ? hi + 1 : bitis[hi], aday = [];
+      for (var q = hi; q < son; q++) {
+        (secBirim[q] || []).forEach(function (u) {
+          var tt = u.t;
+          if (u.test || u.kucuk || u.aside || u.fn || u.wc < 6 || u.wc > 70 || u.f.ornekBas || u.ornekPara) { return; }
+          if (!bykMi(tt.charAt(0)) && !digitMi(tt.charAt(0))) { return; }                 /* cümle ortasından başlayan parça */
+          if ((tt.match(/\b(s|sh|vd|bkz|dn)\.\s*\d|\d{4}[,/]\s*\d|[A-ZÇĞİÖŞÜ][a-zçğıöşü]+\s*\//g) || []).length >= 2) { return; }   /* dipnot/atıf */
+          if (/^["“'(]/.test(tt)) { return; }
+          aday.push(u);
+        });
+      }
+      if (!aday.length) { return ''; }
+      /* tanım sütunu: kategorinin adını taşıyan ilk cümle (hukuk kitabında bölüm tanımla açılır) */
+      if (adK) {
+        for (var y = 0; y < aday.length && y < 5; y++) {
+          var ak2 = anahtar(aday[y].t), tut = 0;
+          adK.forEach(function (x) { if (ak2.some(function (w) { return esK(w, x); })) { tut++; } });
+          if (tut >= Math.max(1, adK.length - 1)) { return kisalt(aday[y].t, 200); }
+        }
+      }
+      var en = null, enS = -1e9;
+      for (var z = 0; z < aday.length && z < 10; z++) {
+        var au = aday[z], ps = (typeof au.skor === 'number' ? au.skor : 0) + (au.f.tanim ? 0.6 : 0) + (au.f.sart ? 0.3 : 0) - z * 0.04;
+        if (ps > enS) { enS = ps; en = au; }
+      }
+      return kisalt(en.t, 200);
+    }
+    function ebeveyn(i0) { for (var q = i0 - 1; q >= 0; q--) { if (heads[q].seviye < heads[i0].seviye) { return q; } } return -1; }
+    var cikti = [], kullanildi = {};
+    /* OCR yazım düzeltme: başlıklardaki kelimenin en sık (eşitse en uzun) yazılışı ("vönünden" -> "yönünden") */
+    var kelSay = {};
+    heads.forEach(function (h) { (String(h.t).match(/[A-Za-zÇĞİÖŞÜçğıöşüâîû]+/g) || []).forEach(function (w) { kelSay[w] = (kelSay[w] || 0) + 1; }); });
+    var kelL = Object.keys(kelSay);
+    function duzelt(t) {
+      return String(t).replace(/[A-Za-zÇĞİÖŞÜçğıöşüâîû]+/g, function (w) {
+        if (w.length < 4) { return w; }
+        var en = w, es = kelSay[w] || 0, lw = kat(lc(w));
+        kelL.forEach(function (v) { var lv = kat(lc(v)); if (v !== w && Math.abs(v.length - w.length) <= 1 && harfFark(lv, lw, 1) <= 1 && (kelSay[v] > es || (kelSay[v] === es && v.length > en.length))) { en = v; es = kelSay[v]; } });
+        return en;
+      });
+    }
+
+    /* A) ortak alt başlıklar */
+    var gruplar = {};
+    for (i = 0; i < NH; i++) { var gk = ebeveyn(i) + '|' + heads[i].seviye; (gruplar[gk] = gruplar[gk] || []).push(i); }
+    Object.keys(gruplar).forEach(function (gk) {
+      var ust = gruplar[gk];
+      if (ust.length < 2) { return; }
+      var say = {}, etiket = {}, sira = [], harita = {};
+      ust.forEach(function (pi) {
+        var gor = {};
+        for (var c = pi + 1; c < bitis[pi]; c++) {
+          var ak = anahtar(sade(heads[c].t)).slice(0, 3).join(' ');
+          if (!ak) { continue; }
+          if (gor[ak]) { harita[pi + '#yutma'] = 1; continue; }   /* aynı alt başlık iki kez: kardeş bölüm başlığı kaçmış, satır güvenilmez */
+          gor[ak] = 1; say[ak] = (say[ak] || 0) + 1;
+          if (!etiket[ak]) { etiket[ak] = sade(heads[c].t); sira.push(ak); }
+          harita[pi + '#' + ak] = c;
+        }
+      });
+      var sut = sira.filter(function (ak) { return say[ak] >= 2; }).slice(0, 6);
+      if (sut.length < 2) { return; }
+      var satir = [], dolu = 0;
+      ust.forEach(function (pi) {
+        if (harita[pi + '#yutma']) { return; }
+        var r = [duzelt(sade(heads[pi].t))], n = 0;
+        sut.forEach(function (ak) { var c = harita[pi + '#' + ak]; var h = c !== undefined ? hucre(c) : ''; if (h) { n++; } r.push(h); });
+        if (n >= 1) { satir.push(r); dolu += n; kullanildi[pi] = 1; }
+      });
+      if (satir.length < 2 || dolu < 3) { return; }
+      var ep = ebeveyn(ust[0]);
+      cikti.push({ baslik: ep >= 0 ? sade(heads[ep].t) : 'Karşılaştırma', sayfa: heads[ust[0]].sayfa,
+        sutunlar: [''].concat(sut.map(function (ak) { return duzelt(etiket[ak]); })), satirlar: satir });
+    });
+
+    /* B) önek eşleşmesi: "Yer yönünden yetki" -> "Yer yönünden yetki uyuşmazlıkları" */
+    Object.keys(gruplar).forEach(function (gk) {
+      var g = gruplar[gk];
+      if (g.length < 4) { return; }
+      var A = g.map(function (hi) { return { hi: hi, k: anahtar(sade(heads[hi].t)), ham: sade(heads[hi].t).split(/\s+/) }; });
+      var kats = A.filter(function (a) {
+        if (a.k.length < 2 || a.k.length > 5) { return false; }
+        return A.some(function (b) { return b !== a && onekMi(a.k, b.k); });
+      });
+      if (kats.length < 2) { return; }
+      /* uzantısı olmayan kardeşler de kategori: aynı son kelime ("Ulusal yetki", "Görev yönünden yetki") */
+      var sonK = kats[0].k[kats[0].k.length - 1];
+      if (kats.every(function (a) { return esK(a.k[a.k.length - 1], sonK); })) {
+        A.forEach(function (a) { if (kats.indexOf(a) < 0 && a.k.length >= 2 && a.k.length <= 4 && esK(a.k[a.k.length - 1], sonK) && a.ham.length <= 5) { kats.push(a); } });
+        kats.sort(function (x, y) { return x.hi - y.hi; });
+      }
+      /* kategorilerin kendisi başka kategorinin uzantısı olmasın */
+      var KT = kats.filter(function (a) { return !kats.some(function (b) { return b !== a && onekMi(b.k, a.k); }); });
+      var sutSay = {}, sutEt = {}, sutSira = [], hucreH = {};
+      KT.forEach(function (a) {
+        A.forEach(function (b) {
+          if (b === a || !onekMi(a.k, b.k)) { return; }
+          var kalan = b.k.slice(a.k.length), son = lc(a.ham[a.ham.length - 1]), esW = 0, w;
+          /* etiket: kategori adından sonraki kelimeler (son kelime değiştiyse o da: "yetkisizlik iddiası") */
+          for (w = 0; w < b.ham.length && esW < a.k.length; w++) { if (anahtar(b.ham[w]).length) { esW++; } }
+          var bas = w; if (bas > 0 && lc(b.ham[bas - 1]) !== son) { bas--; }
+          var et = b.ham.slice(bas).join(' ');
+          var key = kat(kalan.slice(0, 2).join(' '));
+          var etB = et;
+          if (!sutSay[key]) { sutSay[key] = 0; sutEt[key] = etB; sutSira.push(key); } else if (etB.length > sutEt[key].length) { sutEt[key] = etB; }
+          sutSay[key]++; hucreH[a.hi + '#' + key] = b.hi;
+        });
+      });
+      var sut = sutSira.filter(function (k0) { return sutSay[k0] >= 2; }).slice(0, 5);
+      var satir = [];
+      KT.forEach(function (a) {
+        var r = [duzelt(sade(heads[a.hi].t)), hucre(a.hi, true, a.k)];
+        sut.forEach(function (k0) { var c = hucreH[a.hi + '#' + k0]; r.push(c !== undefined ? hucre(c, true) : ''); });
+        satir.push(r);
+      });
+      if (satir.length < 2) { return; }
+      var ortak = (function () { var s0 = KT[0].k[KT[0].k.length - 1]; return KT.every(function (a) { return esK(a.k[a.k.length - 1], s0); }) ? lc(duzelt(KT[KT.length > 1 ? 1 : 0].ham[KT[KT.length > 1 ? 1 : 0].ham.length - 1])) : ''; })();
+      var ep2 = ebeveyn(g[0]);
+      cikti.push({ baslik: ortak ? (ortak.charAt(0).toLocaleUpperCase('tr') + ortak.substr(1) + ' türleri') : (ep2 >= 0 ? sade(heads[ep2].t) : 'Karşılaştırma'),
+        sayfa: heads[KT[0].hi].sayfa, sutunlar: ['', 'Tanım'].concat(sut.map(function (k0) { var e0 = duzelt(sutEt[k0]); return e0.charAt(0).toLocaleUpperCase('tr') + e0.substr(1); })), satirlar: satir });
+    });
+    return cikti.slice(0, 6);
+  }
+
   function sablon(pages, opts) {
     opts = opts || {};
     var t0 = (typeof Date !== 'undefined') ? new Date().getTime() : 0;
@@ -3220,6 +3375,7 @@ var LEXOZET = (function () {
     if (sun) { R.ozet = []; sunumUygula(R, SK, units, heads, typeof opts.oran === 'number' ? opts.oran : 0.2); ekBolumDuzenle(R); }
     else { R.ozet = R.mod === 'iskelet' ? iskeletOzet(units, heads, opts, R) : ozetle(units, heads, opts, bl.qaModu); }
     cikisDuzelt(R);
+    try { R.semalar = sun ? [] : semaUret(units, heads); } catch (e) { R.semalar = []; }
     var sg = sg0;
     R.istatistik.sinyal = sg;
     R.istatistik.ozetCumle = R.ozet.length;

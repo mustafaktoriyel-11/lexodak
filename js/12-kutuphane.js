@@ -2487,7 +2487,8 @@ var SEKIL = (function () {
     var hs=satir.filter(function(l){return l.t&&l.t.length>=40&&l.h>0;}).map(function(l){return l.h;}).sort(function(a,b){return a-b;});
     if(hs.length<5)return satir;
     var med=hs[hs.length>>1],es=hs.filter(function(h){return Math.abs(h-med)/med<.03;}).length/hs.length;
-    if(es>=.6)return satir;
+    /* düzgün sayfa: oranları koruyarak gövdeyi 10'a ölçekle (taranmış kitapta bir sayfa düzgün çıkarsa ötekilerle aynı ölçekte kalsın) */
+    if(es>=.6){satir.forEach(function(l){if(l.h>0)l.h=+(10*l.h/med).toFixed(2);});return satir;}
     satir.forEach(function(l){if(!(l.h>0))return;var o=l.h/med,kel=String(l.t).split(/\s+/).length;
       var buyuk=o>=1.6&&kel<=6&&!/[-–,]$/.test(l.t);l.h=+(10*(buyuk||o<=.72?o:1)).toFixed(2);});
     satir.ocrKatman=true;

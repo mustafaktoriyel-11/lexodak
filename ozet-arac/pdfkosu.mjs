@@ -17,7 +17,7 @@ for(const f of process.argv.slice(2)){
 console.log('sayfa',sayfalar.length,'kalite<0.88:',kal.filter(k=>k<.88).length,'min',Math.min(...kal));
 if(!process.env.HECESIZ)console.log('hece',ortam.hece(sayfalar));
 const r=OZ.sablon(sayfalar,{oran:.2,ad:'kitap.pdf'});
-fs.writeFileSync('/home/claude/ozet-test/pdfkosu.json',JSON.stringify({mod:r.mod,basliklar:r.basliklar.map(x=>'  '.repeat(x.seviye||0)+'s'+x.sayfa+' '+x.t),ozet:r.ozet.map(o=>'s'+o.sayfa+' ['+(o.baslik||'').slice(0,40)+'] '+o.t),tanimlar:r.tanimlar.map(o=>o.t),sartlar:(r.sartlar||[]).map(o=>o.t)},null,1));
+fs.writeFileSync('/home/claude/ozet-test/pdfkosu.json',JSON.stringify({mod:r.mod,basliklar:r.basliklar.map(x=>'  '.repeat(x.seviye||0)+'s'+x.sayfa+' ['+(x.kind||x.tur||'')+'] '+x.t),ozet:r.ozet.map(o=>'s'+o.sayfa+' ['+(o.baslik||'').slice(0,40)+'] '+o.t),tanimlar:r.tanimlar.map(o=>o.t),sartlar:(r.sartlar||[]).map(o=>o.t)},null,1));
 console.log('mod',r.mod,'baslik',r.basliklar.length,'ozet',r.ozet.length,'tanim',r.tanimlar.length,'sart',(r.sartlar||[]).length,'atif',r.atiflar.length);
 if(process.env.REF){let ref=fs.readFileSync(process.env.REF,'utf8').split('\n');if(process.env.KES){const i=ref.findIndex(x=>x.startsWith('# --- KİTAP KESİTİ'));if(i>=0)ref=ref.slice(0,i);}
   ref=ref.filter(x=>x.trim()&&!x.startsWith('#'));

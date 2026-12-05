@@ -1184,7 +1184,7 @@ var LEXOZET = (function () {
     var fnCur = null, fnBekle = [];
     var aside = false;
     var lastNum = 0, lastHarf = '';
-    var sonNo = [];
+    var sonNo = [], sonParaBas = 0;
 
     function numParcalar(t) {
       var m = /^(\d{1,2}(?:\.\d{1,2})*)\.?\s+\S/.exec(t);
@@ -1263,6 +1263,9 @@ var LEXOZET = (function () {
       var onceki = i > 0 ? L[i - 1] : null;
       var sonraki = i + 1 < N ? L[i + 1] : null;
       var oncekiBitti = !onceki || ln.b || onceki.p !== ln.p || cumleSonu(onceki.t, ln.t) || onceki.baslik;
+      /* numara/harfle başlayan uzun satır + küçük harfle süren alt satır = paragrafın ilk satırı ("A) Asliye ceza mahkemesinin madde yönünden yetkisi kanunlarda ayrıca g-") */
+      if (len >= 35 && sonraki && !sonraki.gap && kckMi(sonraki.t.charAt(0)) && !ikiNoktaBaslik &&
+          /^([IVX]{1,5}\s*[.)]|[A-ZÇĞİÖŞÜa-zçğıöşü]{1,3}\)|\d{1,2}\.)\s/.test(t)) { return null; }
       /* roma */
       if (/^[IVX]{1,5}\s*[.)]$/.test(t) && sonraki && !sonraki.gap && sonraki.t.length <= 130 && bykMi(sonraki.t.charAt(0))) { return { kind: 'roma', lv: 1 }; }   /* "V." tek başına satırda, başlık alt satırda */
       m = /^([IVX]{1,5})\s*[.)-]\s*(\S.*)$/.exec(t);
@@ -1373,8 +1376,24 @@ var LEXOZET = (function () {
         aside = false; continue;
       }
 
+      /* paragraf başı başlık: "47. Madde yönünden yetkinin özellikleri: Madde yönünden yetki ..." (numara 10–999, iki noktadan önce kısa ad) */
+      var tpb = t.replace(/^[*•>xk!|]\s+(?=\d{2,3}\.\s)/, ''), pbEk = 0;
+      if (/^\d{2,3}\.\s+[A-ZÇĞİÖŞÜ][^:]{2,70}$/.test(tpb) && i + 1 < N && /^[^:.;]{1,60}:/.test(L[i + 1].t)) { tpb += ' ' + L[i + 1].t; pbEk = 1; }   /* başlık alt satıra taşmış */
+      var pb = /^(\d{2,3})\.\s+([A-ZÇĞİÖŞÜ][^:.;]{2,90}?)\s*:\s*(.*)$/.exec(tpb);
+      if (pb && kelimeSay(pb[2]) <= 12 && (ln.b || i === 0 || cumleSonu(L[i - 1].t, tpb))) {
+        var pnum = parseInt(pb[1], 10);
+        if (!sonParaBas || pnum === sonParaBas + 1 || pnum === sonParaBas || (pnum > sonParaBas && pnum - sonParaBas <= 3)) {
+          flush();
+          blocks.push({ tur: 'baslik', kind: 'parabas', lv: 3, t: pb[1] + '. ' + pb[2], p: ln.p, h: ln.h, x: ln.x });
+          sonParaBas = pnum; sonNo = []; aside = false; lastNum = 0; lastHarf = '';
+          L[i].baslik = true;
+          i += pbEk;
+          if (!pb[3]) { continue; }
+          ln = { t: pb[3], p: ln.p, h: ln.h, x: ln.x, b: true }; t = pb[3]; L[i] = ln;
+        }
+      }
       /* baslik? */
-      var bt = baslikTuru(i);
+      var bt = /^(\d{2,3})\.\s+[A-ZÇĞİÖŞÜ][^:]{2,90}:\s+\S/.test(t) && sonParaBas ? null : baslikTuru(i);
       if (bt && (bt.kind === 'sayi' || bt.kind === 'noktali')) {
         var NP = numParcalar(t);
         if (NP && !hiyerarsiUygun(NP) && !(bt.kind === 'sayi' && NP.length === 1 && NP[0] === 1 && /:$/.test(t))) { bt = null; }   /* "1. ...:" yeni numaralamayı başlatır (üst başlık kaçmış olabilir) */

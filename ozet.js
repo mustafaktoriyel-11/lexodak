@@ -2450,6 +2450,7 @@ var LEXOZET = (function () {
     var kaynak = 0;
     for (i = 0; i < units.length; i++) { if (!units[i].test) { kaynak += units[i].t.length; } }
     var butce = kaynak * (oran <= 0.15 ? 0.12 : (oran >= 0.3 ? 0.36 : 0.22));
+    var adetTavan = oran <= 0.15 ? 45 : (oran >= 0.3 ? 160 : 90);   /* çok bölümlü notta başlık kalabalığı da uzunluktur */
     function uzun(e) { return (e.t || '').length + (e.maddeler ? e.maddeler.join(' ').length : 0); }
     function kes(ent, cap) {
       if (ent.length <= cap) { return ent; }
@@ -2461,17 +2462,22 @@ var LEXOZET = (function () {
     while (true) {
       secili = bolumler.map(function (ent) { return kes(ent, cap); });
       var top = 0; secili.forEach(function (ent) { ent.forEach(function (e) { top += uzun(e); }); });
-      if (top <= butce || cap <= 1) { break; }
+      var adet = 0; secili.forEach(function (ent) { adet += ent.length; });
+      if ((top <= butce && adet <= adetTavan) || cap <= 1) { break; }
       cap--;
     }
     /* bölüm başına 1 öğe bile bütçeyi aşıyorsa: en düşük öncelikli (sonra en uzun) öğeler düşer */
     var duz = [];
     secili.forEach(function (ent, bi) { ent.forEach(function (e, ix) { duz.push({ e: e, bi: bi, ix: ix }); }); });
     var toplam = 0; duz.forEach(function (x) { toplam += uzun(x.e); });
-    if (toplam > butce) {
+    if (toplam > butce || duz.length > adetTavan) {
       var aday = duz.slice().sort(function (a, b) { return (a.e._o - b.e._o) || (uzun(b.e) - uzun(a.e)); });
       var at = {};
-      for (i = 0; i < aday.length && toplam > butce; i++) { at[aday[i].bi + '#' + aday[i].ix] = 1; toplam -= uzun(aday[i].e); }
+      var kalanAdet = duz.length;
+      for (i = 0; i < aday.length && toplam > butce; i++) { at[aday[i].bi + '#' + aday[i].ix] = 1; toplam -= uzun(aday[i].e); kalanAdet--; }
+      /* sayı fazlası: düşük öncelikli ve kısa (bilgisi az) öğeler düşer */
+      var aday2 = duz.filter(function (x) { return !at[x.bi + '#' + x.ix]; }).sort(function (a, b) { return (a.e._o - b.e._o) || (uzun(a.e) - uzun(b.e)); });
+      for (i = 0; i < aday2.length && kalanAdet > adetTavan; i++) { at[aday2[i].bi + '#' + aday2[i].ix] = 1; kalanAdet--; }
       duz = duz.filter(function (x) { return !at[x.bi + '#' + x.ix]; });
     }
     for (j = 0; j < duz.length; j++) {
@@ -3516,6 +3522,57 @@ var LEXOZET = (function () {
       }
       out.push(ol);
     }
+    return sutunAyir(out);
+  }
+
+  /* Yan yana kutular / iki sütunlu tablo blokları ("OLUMLU YÜKÜMLÜLÜKLER | OLUMSUZ YÜKÜMLÜLÜKLER"):
+     satır satır okununca iki kutunun cümleleri birbirine karışır. Aynı x'te başlayan ikinci hücresi olan
+     ardışık satırlar bulunur; blok önce sol sütun, sonra sağ sütun olarak yeniden dizilir. */
+  function sutunAyir(L) {
+    if (L.length < 6) { return L; }
+    var say = {}, i, j;
+    for (i = 0; i < L.length; i++) {
+      var c = L[i].c; if (!c) { continue; }
+      for (j = 1; j < c.length; j++) { var bx = Math.round(c[j].x / 8); say[bx] = (say[bx] || 0) + 1; }
+    }
+    var en = null, enS = 0;
+    for (var k in say) { if (say.hasOwnProperty(k) && say[k] > enS) { enS = say[k]; en = parseInt(k, 10); } }
+    if (en === null || enS < 4) { return L; }
+    var X = en * 8, tol = 14;
+    function bolum(l) {   /* satırı X'e göre ikiye ayır; X'i kesen tek parça satır -> null */
+      if (l.c) {
+        var sol = [], sag = [];
+        for (var q = 0; q < l.c.length; q++) { (l.c[q].x < X - tol ? sol : sag).push(l.c[q]); }
+        if (sol.length && sag.length && Math.abs(sag[0].x - X) > tol * 1.5) { return null; }
+        return { sol: sol, sag: sag };
+      }
+      if ((l.x2 || 0) < X - 4) { return { sol: [{ x: l.x, x2: l.x2, t: l.t }], sag: [] }; }
+      if (l.x >= X - tol) { return { sol: [], sag: [{ x: l.x, x2: l.x2, t: l.t }] }; }
+      return null;
+    }
+    var out = [], blok = [];
+    function bitir() {
+      if (!blok.length) { return; }
+      var bol = 0, sT = 0, gT = 0, sN = 0, gN = 0;
+      blok.forEach(function (b) { if (b.p.sol.length && b.p.sag.length) { bol++; } b.p.sol.forEach(function (x) { sT += x.t.length; sN++; }); b.p.sag.forEach(function (x) { gT += x.t.length; gN++; }); });
+      var gercek = bol >= 3 && blok.length >= 4 && sN && gN && sT / sN >= 10 && gT / gN >= 10;
+      if (!gercek) { blok.forEach(function (b) { out.push(b.l); }); blok = []; return; }
+      var yap = function (l, parca) {
+        var t = parca.map(function (x) { return x.t; }).join(' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
+        return { t: t, h: l.h, y: l.y, x: parca[0].x, x2: parca[parca.length - 1].x2 };
+      };
+      blok.forEach(function (b) { if (b.p.sol.length) { out.push(yap(b.l, b.p.sol)); } });
+      blok.forEach(function (b) { if (b.p.sag.length) { out.push(yap(b.l, b.p.sag)); } });
+      blok = [];
+    }
+    for (i = 0; i < L.length; i++) {
+      var p = bolum(L[i]);
+      if (!p || (!p.sol.length && !p.sag.length)) { bitir(); out.push(L[i]); continue; }
+      /* blok yalnızca bölünmüş bir satırla başlar */
+      if (!blok.length && !(p.sol.length && p.sag.length)) { out.push(L[i]); continue; }
+      blok.push({ l: L[i], p: p });
+    }
+    bitir();
     return out;
   }
 

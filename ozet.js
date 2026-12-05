@@ -938,7 +938,7 @@ var LEXOZET = (function () {
     }
 
     /* tekrarlayan ust/alt bilgi */
-    var say = {};
+    var say = {}, sayHer = {};
     for (pi = 0; pi < np; pi++) {
       var seen = {};
       var cp = P[pi];
@@ -946,6 +946,11 @@ var LEXOZET = (function () {
         if (li < 3 || li >= cp.length - 3) {
           var key = ustKey(cp[li].t);
           if (key && !seen[key]) { seen[key] = 1; say[key] = (say[key] || 0) + 1; }
+        }
+        /* OCR katmanında üst bilgi sayfa ortasına düşebilir: kısa satırları her yerde say */
+        if (cp[li].t.length <= 60) {
+          var kh = ustKey(cp[li].t);
+          if (kh && !seen['*' + kh]) { seen['*' + kh] = 1; sayHer[kh] = (sayHer[kh] || 0) + 1; }
         }
       }
     }
@@ -957,6 +962,7 @@ var LEXOZET = (function () {
         var edge2 = (li < 2 || li >= cp2.length - 2);
         var k2 = ustKey(cp2[li].t);
         if (edge && np >= 3 && k2 && say[k2] >= esik) { continue; }
+        if (np >= 6 && k2 && cp2[li].t.length <= 60 && sayHer[k2] >= Math.max(4, Math.ceil(0.35 * np))) { continue; }
         if (edge2 && sayfaNoMu(cp2[li].t)) { continue; }
         yeni.push(cp2[li]);
       }

@@ -409,7 +409,7 @@
     $('pm-seviye').style.setProperty('--p',sv+'%');$('ses-yuzde').textContent='%'+sv;
     $('pm-seviye').closest('.ses-sev-s').classList.toggle('pasif',!v);
     var ad='Kapalı';SES_K.forEach(function(x){if(x[0]===v)ad=x[2];});
-    $('ses-durum').textContent=v?(ad+' · %'+sv):'Kapalı';sesKunye();
+    sesKunye();
     $('pm-muzik').classList.toggle('on',!!v);$('pm-muzik').setAttribute('aria-label','Arka plan sesi: '+ad);
   }
   var sp=$('pm-ses-p');

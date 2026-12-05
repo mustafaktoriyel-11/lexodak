@@ -186,6 +186,28 @@
       });
     }catch(e){}
   }
+  // raftan kitap tutma sesi — parmakların cilde değdiği yumuşak tok ses + karton sürtünmesi + yandaki kitaba hafif tık
+  function tutSes(){
+    try{
+      var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+      if(!KAC)KAC=new C();
+      var ac=KAC;if(ac.state==='suspended'&&ac.resume)ac.resume();
+      var t=ac.currentTime+.015,m=ac.createGain();m.gain.value=.28;m.connect(ac.destination);
+      if(!KNOISE){var n=Math.floor(ac.sampleRate*.6),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0),i;for(i=0;i<n;i++)d[i]=Math.random()*2-1;KNOISE=b;}
+      function gur(g,a,tb,tz,pk){g.gain.setValueAtTime(.0001,tb);g.gain.exponentialRampToValueAtTime(pk,tb+a);g.gain.exponentialRampToValueAtTime(.0001,tz);}
+      // 1) parmak cilde değer: kısa, boğuk tok ses
+      var o=ac.createOscillator(),g1=ac.createGain();o.type='sine';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(85,t+.09);
+      gur(g1,.006,t,t+.11,.55);o.connect(g1);g1.connect(m);o.start(t);o.stop(t+.13);
+      // 2) cilt rafta/komşu kitapta sürtünür: alçak geçiren gürültü, aşağı kayan süzgeç
+      var s=ac.createBufferSource();s.buffer=KNOISE;var f=ac.createBiquadFilter(),g2=ac.createGain();
+      f.type='lowpass';f.Q.value=1.2;f.frequency.setValueAtTime(1800,t+.03);f.frequency.exponentialRampToValueAtTime(700,t+.2);
+      gur(g2,.03,t+.03,t+.22,.32);s.connect(f);f.connect(g2);g2.connect(m);s.start(t+.03,.2);s.stop(t+.24);
+      // 3) yandaki kitaba hafif tık
+      var s3=ac.createBufferSource();s3.buffer=KNOISE;var f3=ac.createBiquadFilter(),g3=ac.createGain();
+      f3.type='bandpass';f3.Q.value=3;f3.frequency.value=2600;
+      gur(g3,.003,t+.07,t+.11,.18);s3.connect(f3);f3.connect(g3);g3.connect(m);s3.start(t+.07,.4);s3.stop(t+.12);
+    }catch(e){}
+  }
   var KMESGUL=false;
   window.LEX_KITAP_AC=function(btn,git){
     if(KMESGUL||!btn)return;
@@ -215,9 +237,55 @@
     var l=[];try{l=JSON.parse(localStorage.getItem('lex-dersler')||'[]');}catch(e){}
     return Array.isArray(l)?l.filter(function(x){return typeof x==='string'&&x&&x!==DIGER;}):[];
   }
+  // ---------- kapak simgeleri (48x48, tek renk ince çizgi) ----------
+  // Her ders için sade, ayırt edilir bir çizim; anahtar ders adıdır (aynı çizim birden çok ada bağlanabilir)
+  var IK_TERAZI='<path d="M24 7v32M14 41h20M8 13h32M24 7v0"/><path d="M8 13 3 27h10zM40 13l-5 14h10z"/><path d="M3 27a5 4.5 0 0 0 10 0M35 27a5 4.5 0 0 0 10 0"/>';
+  var IK_KILIC='<path d="M24 3l3.5 6V31h-7V9z"/><path d="M15 31h18M24 31v9M20 42h8"/>';
+  var IK_KITAP='<path d="M24 12c-4-3-10-4-17-4v28c7 0 13 1 17 4 4-3 10-4 17-4V8c-7 0-13 1-17 4zM24 12v28"/><path d="M12 16h7M12 22h7M29 16h7M29 22h7"/>';
+  var IK_GLOB='<circle cx="24" cy="24" r="17"/><ellipse cx="24" cy="24" rx="7" ry="17"/><path d="M7 24h34M10 14h28M10 34h28"/>';
+  var IK_SKUL='<path d="M24 5l15 5v12c0 11-7 17-15 21C16 39 9 33 9 22V10z"/><path d="M17 24l5 5 9-10"/>';
+  var IKON={
+    'Anayasa Hukuku':'<path d="M6 17 24 7l18 10zM11 21v16M19 21v16M29 21v16M37 21v16M6 41h36M8 37h32"/>',
+    'Medeni Hukuk':'<circle cx="17" cy="29" r="10"/><circle cx="31" cy="29" r="10"/><path d="M20 12l4-6 4 6-4 4z"/>',
+    'Borçlar Genel':'<path d="M12 5h18l8 8v30H12z"/><path d="M30 5v8h8"/><text x="25" y="35" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor" stroke="none" font-family="Georgia,\'Times New Roman\',serif">§</text>',
+    'Borçlar Hukuku':'<path d="M12 5h18l8 8v30H12z"/><path d="M30 5v8h8"/><text x="25" y="35" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor" stroke="none" font-family="Georgia,\'Times New Roman\',serif">§</text>',
+    'Borçlar Özel':'<path d="M8 17h31M32 10l7 7-7 7M40 31H9M16 24l-7 7 7 7"/>',
+    'Ceza Genel':IK_KILIC,
+    'Ceza Hukuku':IK_KILIC,
+    'Ceza Özel':'<path d="M14 24v-9a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v9"/><circle cx="14" cy="32" r="8"/><circle cx="34" cy="32" r="8"/><path d="M22 32h4"/>',
+    'Ceza Muhakemesi':'<path d="M27 6l11 11-8 8L19 14zM23 22 8 37M24 42h17M31 29l9 9"/>',
+    'İcra ve İflas':'<rect x="10" y="21" width="28" height="21" rx="3"/><path d="M16 21v-6a8 8 0 0 1 16 0v6"/><circle cx="24" cy="30" r="2.6"/><path d="M24 32.6V37"/>',
+    'İş Hukuku':'<path d="M9 33a15 15 0 0 1 30 0zM4 33h40v6H4zM24 15v18M18 17l2 8M30 17l-2 8"/>',
+    'Ticaret Hukuku':'<ellipse cx="24" cy="12" rx="13" ry="5"/><path d="M11 12v9c0 2.8 5.8 5 13 5s13-2.2 13-5v-9M11 21v9c0 2.8 5.8 5 13 5s13-2.2 13-5v-9M11 30v6c0 2.8 5.8 5 13 5s13-2.2 13-5v-6"/>',
+    'Eşya Hukuku':'<path d="M5 23 24 7l19 16M10 19v22h28V19M20 41V30h8v11"/>',
+    'Miras Hukuku':'<path d="M15 6h24v31a5 5 0 0 1-5 5H9a5 5 0 0 0 5-5zM15 6a5 5 0 0 0-5 5v26"/><path d="M21 15h12M21 21h12M21 27h8"/>',
+    'MÖHUK':'<circle cx="24" cy="18" r="12"/><ellipse cx="24" cy="18" rx="5" ry="12"/><path d="M12 18h24M8 40h30M33 35l5 5-5 5"/>',
+    'Milletlerarası Hukuk':IK_GLOB,
+    'İdare Hukuku':'<path d="M7 42h34M9 42V25h30v17M5 25 24 16l19 9M18 42V32h5v10M29 32h4v5h-4M24 16V5M24 5h8v5h-8"/>',
+    'İdari Yargı':IK_TERAZI,
+    'Genel Kamu Hukuku':IK_SKUL.replace('M17 24l5 5 9-10','M24 14l3 6.5 7 .8-5.2 4.7 1.5 7L24 29.5 17.7 33l1.5-7L14 21.3l7-.8z'),
+    'Medeni Usul':'<path d="M13 8h22v34H13zM19 5h10v7H19zM19 21h10M19 28h10M19 35h6"/>',
+    'Roma Hukuku':'<path d="M5 14h38M8 14V9h32v5M8 40h32M10 40V26a4 4 0 0 1 8 0v14M20 40V26a4 4 0 0 1 8 0v14M30 40V26a4 4 0 0 1 8 0v14M5 40h38"/>',
+    'Hukuk Tarihi':'<path d="M12 6h24M12 42h24M15 6c0 10 18 12 18 18s-18 8-18 18M33 6c0 10-18 12-18 18s18 8 18 18"/>',
+    'Hukuk Başlangıcı':IK_KITAP,
+    'Hukuk Felsefesi':'<g transform="translate(-2 0)"><path d="M14 34h18l-2 8H16zM18.5 34v-3h9v3"/><path d="M23 31C26 19 33 10 42 5c-1 9-7 17-16 21M23 31l14-21"/></g>',
+    'İktisat':'<path d="M6 41h36M10 41V31M19 41V24M28 41V28M37 41V14M10 21l10-8 8 6 10-10M32 9h6v6"/>',
+    'Kamu Maliyesi':'<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="12.5" stroke-width="1.2"/><text x="24" y="31" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor" stroke="none" font-family="Georgia,\'Times New Roman\',serif">₺</text>',
+    'Vergi Hukuku':'<circle cx="14" cy="14" r="6"/><circle cx="34" cy="34" r="6"/><path d="M38 9 10 39"/>',
+    'Kıymetli Evrak':'<path d="M4 13h40v22H4z"/><circle cx="24" cy="24" r="5.5"/><path d="M9 18h4M35 30h4"/>',
+    'Deniz Ticareti':'<circle cx="24" cy="9" r="4"/><path d="M24 13v29M16 20h16M7 30c1 8 8 12 17 12s16-4 17-12M7 30l-3 4M41 30l3 4"/>',
+    'Sigorta Hukuku':'<path d="M5 26a19 18 0 0 1 38 0zM24 8V4M24 26v12a4 4 0 0 1-8 0"/>',
+    'Avukatlık Hukuku':'<path d="M5 15h38v25H5zM17 15v-5h14v5M5 27h38M21 27v4h6v-4"/>',
+    'Genel / Diğer':'<path d="M6 21V11a2 2 0 0 1 2-2h9l3 3h14a2 2 0 0 1 2 2v5M6 21h36v19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/>'
+  };
+  var IKON_GEN='<path d="M10 6h24a4 4 0 0 1 4 4v32H14a4 4 0 0 1-4-4zM10 38a4 4 0 0 1 4-4h24M17 14h14M17 20h10"/>';
+  function ikonHtml(d){return '<svg class="kb-lo" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(IKON[d]||IKON_GEN)+'</svg>';}
+  // büyük harf JS'te (CSS text-transform tr yerelini yok sayabiliyor)
+  function kbBuyuk(t){t=String(t==null?'':t);try{return t.toLocaleUpperCase('tr');}catch(x){return t.replace(/i/g,'İ').replace(/ı/g,'I').toUpperCase();}}
+  function renkVar(r){return '--c1:'+r[0]+';--c2:'+r[1];}
   function kitapHtml(d,n){
     var r=renkOf(d), ad=dersAdi(d);
-    return '<div class="kt-hucre"><button type="button" class="kt-bk'+(n?'':' bos')+'" data-ders="'+esc(d)+'" style="--c1:'+r[0]+';--c2:'+r[1]+'" aria-label="'+esc(ad)+', '+(n?n+' dosya':'dosya yok')+'"><span class="kb-sf" aria-hidden="true"><b>'+esc(ad)+'</b></span><span class="kb-kap"><i class="kb-cilt"></i><span class="kb-ic"><i class="kb-sus" aria-hidden="true"></i><b class="kb-ad" lang="tr">'+esc(ad)+'</b><small>'+(n?n+' dosya':'boş')+'</small></span></span></button></div>';
+    return '<div class="kt-hucre"><button type="button" class="kt-bk'+(n?'':' bos')+'" data-ders="'+esc(d)+'" style="'+renkVar(r)+'" aria-label="'+esc(ad)+', '+(n?n+' dosya':'dosya yok')+'"><span class="kb-sf" aria-hidden="true"><b>'+esc(ad)+'</b></span><span class="kb-kap"><i class="kb-cilt"></i><span class="kb-ic">'+ikonHtml(d)+'<b class="kb-ad" lang="tr">'+esc(kbBuyuk(ad))+'</b><small>'+kbBuyuk(n?n+' dosya':'boş')+'</small></span></span></button></div>';
   }
   // raftaki son satırı boş gözlerle tamamla (raf tahtası tam genişlikte görünsün)
   function dolgu(){
@@ -229,19 +297,38 @@
     for(i=0;i<e;i++){var d=document.createElement('div');d.className='kt-hucre bosluk';d.setAttribute('aria-hidden','true');k.appendChild(d);}
   }
   window.LEX_RAF_DOLGU=dolgu;
+  // raftaki kitap sırası: [{d:ders, n:dosya sayısı}] — rafta ve sırt rafında aynı; ders seçilmediyse varsayılan dersler boş kitap olarak durur
+  function rafSira(){
+    var say={}, dolu=[], bos=[], gor={}, out=[], sec=secilenDersler();
+    st.meta.forEach(function(m){var d=dk(m);say[d]=(say[d]||0)+1;});
+    if(!sec.length)sec=VARSAYILAN.slice();
+    sec.forEach(function(d){if(gor[d])return;gor[d]=1;(say[d]?dolu:bos).push(d);});
+    Object.keys(say).forEach(function(d){if(!gor[d]&&d!==DIGER){gor[d]=1;dolu.push(d);}});
+    dolu.forEach(function(d){out.push({d:d,n:say[d]});});
+    if(say[DIGER])out.push({d:DIGER,n:say[DIGER]});
+    bos.forEach(function(d){out.push({d:d,n:0});});
+    return out;
+  }
   function rafCiz(hata){
     var el=$('kt-kitaplar'), bn=$('kt-bosnot');
     if(hata){el.innerHTML=HATA_H;bn.hidden=true;return;}
-    var say={}, dolu=[], bos=[], gor={}, h='';
-    st.meta.forEach(function(m){var d=dk(m);say[d]=(say[d]||0)+1;});
-    secilenDersler().forEach(function(d){if(gor[d])return;gor[d]=1;(say[d]?dolu:bos).push(d);});
-    Object.keys(say).forEach(function(d){if(!gor[d]&&d!==DIGER){gor[d]=1;dolu.push(d);}});
-    dolu.forEach(function(d){h+=kitapHtml(d,say[d]);});
-    if(say[DIGER])h+=kitapHtml(DIGER,say[DIGER]);
-    bos.forEach(function(d){h+=kitapHtml(d,0);});
-    el.innerHTML=h;
+    el.innerHTML=rafSira().map(function(k){return kitapHtml(k.d,k.n);}).join('');
     bn.hidden=!!st.meta.length;
     dolgu();kbSigdir();
+  }
+  // kitap içinde, dosyaların altında öteki kitaplar rafa dikine dizili sırtlar olarak durur; sırta dokununca o kitaba geçilir
+  function sirtHtml(d,n){
+    var r=renkOf(d), ad=dersAdi(d), h=0, i;for(i=0;i<d.length;i++)h=(h*31+d.charCodeAt(i))|0;
+    var boy=88+((h>>>0)%4)*4, // sırt boyları hafif farklı (% olarak), gerçek raf gibi
+        uw=ad.split(/\s+/).reduce(function(m,w){return Math.max(m,w.length);},0); // en uzun kelime: yazı boyu
+    return '<button type="button" class="kt-sr'+(n?'':' bos')+'" data-ders="'+esc(d)+'" style="'+renkVar(r)+';--sb:'+boy+'%;--sf:'+(uw<=5?11:uw<=6?10:uw<=7?9:8)+'px" aria-label="'+esc(ad)+' kitabına geç, '+(n?n+' dosya':'dosya yok')+'">'+
+      '<span class="sr-ic">'+ikonHtml(d)+'<b class="sr-ad" lang="tr">'+esc(kbBuyuk(ad))+'</b><small>'+(n||'')+'</small></span></button>';
+  }
+  function sirtCiz(acik){
+    var el=$('kt-sirtlar'),rf=$('kt-sirt-raf');if(!el||!rf)return;
+    var l=acik?rafSira().filter(function(k){return k.d!==acik;}):[];
+    el.hidden=!l.length;
+    rf.innerHTML=l.map(function(k){return sirtHtml(k.d,k.n);}).join('');
   }
   // ---------- ders görünümü (rafta bir kitap açıkken) ----------
   var rafY=0, pgEl=$('pg-kutuphane');
@@ -295,6 +382,7 @@
     $('kt-serit').hidden=desteksiz||!!st.acik||!yedekGerek();
     rafCiz(desteksiz);
     if(st.acik)listeCiz(desteksiz);else listeEl.innerHTML='';
+    sirtCiz(desteksiz?'':st.acik);
     depoYaz();
   }
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -415,6 +503,20 @@
   $('kt-ekle').addEventListener('click',dosyaSec);
   $('kt-ekle2').addEventListener('click',dosyaSec);
   $('kt-dkapat').addEventListener('click',function(){dersKapat(false);});
+  // sırttan başka kitaba geç: kitap tutulma sesiyle hafifçe aşağı kımıldar, sayfa o kitapla yenilenir (geri tuşu yine rafa döner)
+  $('kt-sirt-raf').addEventListener('click',function(e){
+    var b=e.target.closest('.kt-sr');if(!b||KMESGUL||!st.acik)return;
+    var d=b.getAttribute('data-ders'),az=false;try{az=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);}catch(x){}
+    function gec(){
+      st.acik=d;st.filtre=d;st.sekme='dosya';st.ara='';$('kt-ara').value='';
+      var rn=renkOf(d),kk=$('kt-kart');kk.style.setProperty('--c1',rn[0]);kk.style.setProperty('--c2',rn[1]);
+      ciz();try{window.scrollTo({top:0,behavior:az?'auto':'smooth'});}catch(x){window.scrollTo(0,0);}
+    }
+    tutSes();if(az){gec();return;}
+    // sırt tutulunca hafifçe aşağı kımıldar, sonra kitabın dosyaları gelir
+    KMESGUL=true;b.classList.add('cek');
+    setTimeout(function(){try{gec();}finally{KMESGUL=false;}},260);
+  });
   $('kt-kitaplar').addEventListener('click',function(e){
     var b=e.target.closest('.kt-bk');if(!b)return;
     var d=b.getAttribute('data-ders');

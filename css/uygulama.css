@@ -2497,6 +2497,111 @@ html.mf-gece .kb-sf{background:#F1EAE0}
 .kt-bk.yak.ac .kb-kap{box-shadow:-6px 6px 14px rgba(40,18,10,.35)}
 @media (prefers-reduced-motion:reduce){.kt-bk.yak{transform:none}}
 
+
+/* ===== v215: MF Odak'tan taşınan klasik deri cilt kitaplar + "Öteki kitapların" sırt rafı; arka pano taba deri ===== */
+.kb-lo{display:block;flex:none;width:54%;max-width:66px;height:auto;aspect-ratio:1}
+/* v273: kitap içinde öteki kitaplar — rafa dikine dizili sırtlar (dosyaların altında) */
+#kt-kart .kt-sirtlar{margin:18px 0 8px}
+#kt-kart .kt-sirtlar[hidden]{display:none}
+.kt-sirt-bas{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#8A6A5A}
+.kt-sirt-raf{position:relative;display:flex;align-items:flex-end;gap:4px;height:178px;padding:14px 10px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;border-radius:12px 12px 0 0;background:linear-gradient(180deg,rgba(94,31,42,.05),rgba(60,50,30,.08));
+  border-bottom:12px solid #CDB080;box-shadow:inset 0 -1px 0 #F3E6CC, 0 3px 4px -2px rgba(70,35,12,.35)}
+.kt-sirt-raf::-webkit-scrollbar{display:none}
+.kt-sr{position:relative;flex:1 0 38px;max-width:52px;height:var(--sb,92%);padding:0;border:0;border-radius:3px 3px 1px 1px;cursor:pointer;font:inherit;color:#FFF8EC;
+  background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.14) 30%,rgba(255,255,255,0) 55%,rgba(0,0,0,.2)),linear-gradient(180deg,var(--c1),var(--c2));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),1px 0 2px rgba(40,18,10,.25);transition:transform .2s cubic-bezier(.2,.75,.3,1);-webkit-tap-highlight-color:transparent}
+.kt-sr::before,.kt-sr::after{content:"";position:absolute;left:3px;right:3px;top:10px;height:2px;background:#E9C877;opacity:.75;box-shadow:0 4px 0 #E9C877}
+.kt-sr::after{top:auto;bottom:14px}
+.kt-sr.bos{filter:none;opacity:1}
+.kt-sr:active{transform:translateY(2px)}
+.kt-sr.cek{animation:srTut .26s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes srTut{0%{transform:none}45%{transform:translateY(7px) rotate(-1.5deg)}100%{transform:translateY(5px) rotate(-.8deg)}}
+.kt-sr:focus-visible{outline:3px solid #C9962B;outline-offset:2px}
+@media (hover:hover){.kt-sr:hover{transform:translateY(-6px)}}
+.sr-ic{position:absolute;inset:20px 0 22px;display:flex;flex-direction:column;align-items:center;gap:5px;overflow:hidden}
+.sr-ic .kb-lo{width:22px;max-width:22px;flex:none}
+.sr-ad{flex:1 1 auto;min-height:0;writing-mode:vertical-rl;font-size:12.5px;font-weight:800;letter-spacing:.3px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.sr-ic small{flex:none;font-size:10.5px;font-weight:700;line-height:1;opacity:.92}
+html.mf-gece .kt-sirt-bas{color:#C9B79A}
+html.mf-gece .kt-sirt-raf{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.25));border-bottom-color:#43301D;box-shadow:inset 0 -1px 0 #7A5636,0 3px 4px -2px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:reduce){.kt-sr{transition:none}.kt-sr:active,.kt-sr:hover{transform:none}.kt-sr.cek{animation:none}}
+/* ===== Kitaplık: deri klasik cilt (yaldızlı, kabartmalı, ceviz raf) =====
+   Renk değişkenleri (renkVar): --c1/--c2 kapak, --c3 iki renkli temada ikinci renk, --c5 yaldız yazı rengi.
+   Başlık/etiket yazıları HER ZAMAN koyu deri plaka (--pl) üstünde, açık yaldızla (--gt); okunurluk her temada >= 4,5:1. */
+.kt-raf,.kt-sirt-raf{--gr:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwAgMAAAAqbBEUAAAADFBMVEUAAAAAAAAAAAAAAAA16TeWAAAABHRSTlMAECI4IAU7VAAAAnJJREFUeNoFwWtIU1EcAPD/Offc7c7tzrPt+mgudD5goslGM0QDr3q1gRaZBgZF11pgUCBhIWQyRUNDwsLI0mCGqKHCTLAPRU17KWm+khRULI3WF7mBvZhz/X5A8iChZhILYp4mGkpoVHOxoZYirPJCOoj7yx8iACxqATjnkfYo7ROKZv2gumnOT3dGHKCfbQhhEh+34aC9ZaGXp6AWzMKonhCxzEfBlkIOJaoIEJHVQWNMCtBUYBbBAAhOai+4szTBrpS0QpBIdZQosRKn+BxgeZAAOLaThySSDZel4x6LhLUAbgq6CgjE5g+xS8ZkFljCe+aoTDomTQDV9og6pwjTNswlAyfPo+5IaO3gqIkZquuqJH/Ietby5iI0vAWBaFAeQ335kIgqqexTWltsRMUw1z8GlhXZH9b3B3Fymvrazug5WqpMDIPrKhQREAqQVzjKhMYsWzU/VPwXgZ8nZ3f0S33be+vhn1Pt4ItwE6ArSGhRY4QzDN/MroaYzOFjgOvtr78rp9Vfw5GZY2QlwB5U2627464hHgChBXTH4XV5ECDhNvSE5u6+yRnZ9jO7M+Gae1bzoPK+womDol06YX2VILTVBRlN8c7EB/VUvHFW+w6MyChkFFRuWavQY9SL5WjnpK6wH4VH8MajeoccyI2zng/nwsB9dSGAlORN5URmr+3GuGnbsvy3qMQCAmHbpVtcIzKYDSjddkm2mg57fuu7N0HM7lEkujYguUsMMCfCvlIB0SYHh4BHF8s7m529hHoRzhl89mvtBTpTpfNvkrJPdmZmtmmVC/QB88cbs766ML2lhP7pEd4juivhp7zmeUPbf9PMytWwXX/kAAAAAElFTkSuQmCC")}
+.kt-bk,.kt-sr{--d:52%;--k1:color-mix(in srgb,var(--c1) var(--d),#120A05);--k2:color-mix(in srgb,var(--c2) var(--d),#120A05);--g:var(--c3,#E9C877);--gt:var(--c5,#E9C877);--pl:color-mix(in srgb,var(--c2) 26%,#0F0804)}
+/* iki renkli temalarda gerçek tema renkleri korunur (karartma yok); yazı yine koyu plakada */
+.kt-raf .kb-kap{isolation:isolate}
+.kt-raf .kb-ic{z-index:1}
+.kt-raf .kt-hucre::after{z-index:0}
+.kt-raf .kt-bk{z-index:1}
+.kt-raf .kt-bk.bos{filter:none;opacity:1}
+.kt-raf .kt-bk.bos .kb-kap{filter:none}
+
+/* raf: taba deri arka pano (ince deri gren dokusu), ceviz/deri tonlu raf tahtası, pirinç/yaldız kenar — Lex: tema rengine bağlı değil (bordo kitaplar bordo lakede kayboluyordu) */
+.kt-raf,.kt-sirt-raf{--rl:#6E4326;--rd:#3B2314;--rb:#8B5A34}
+/* iki renkli temalarda kitaplar zaten temanın iki rengini taşıdığı için raf renksiz abanoz: kitaplarla karışmasın */
+.kt-raf{margin:10px 0 26px;padding:6px 0 14px;border-radius:16px;
+  background:var(--gr),radial-gradient(125% 85% at 50% 38%,transparent 42%,rgba(0,0,0,.5)),linear-gradient(180deg,color-mix(in srgb,var(--rb) 82%,#fff) 0,var(--rb) 16%,var(--rl) 72%,var(--rd));
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08),inset 0 10px 14px -8px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.5)}
+.kt-raf .kt-hucre{padding:22px 9px 9px}
+.kt-raf .kt-hucre::before{height:46%;background:linear-gradient(0deg,rgba(0,0,0,.4),transparent)}
+.kt-raf .kt-hucre::after{bottom:-17px;height:26px;
+  background:radial-gradient(ellipse 54% 5px at 50% 1px,rgba(0,0,0,.75),transparent),
+  linear-gradient(180deg,color-mix(in srgb,var(--rl) 86%,#fff) 0,var(--rl) 8px,#F0D68C 8px,#F0D68C 9px,#B8913A 9px,#7E5F22 10px,color-mix(in srgb,var(--rl) 62%,#fff) 10px,color-mix(in srgb,var(--rl) 78%,#fff) 11px,var(--rl) 14px,var(--rd) 17px,rgba(0,0,0,.5) 17px,transparent 26px)}
+/* sayfa kesiti (yaldız kenarlı) */
+.kt-raf .kt-bk::before{top:4px;bottom:-1px;left:10px;right:-4px;border-radius:0 3px 3px 0;
+  background:linear-gradient(0deg,#7A5A1E 0 1.5px,transparent 1.5px),linear-gradient(90deg,transparent 30%,rgba(60,35,5,.4)),repeating-linear-gradient(180deg,#F2D78F 0 .8px,#C99E46 .8px 1.6px);
+  box-shadow:1px 2px 3px rgba(0,0,0,.5)}
+.kt-raf .kt-bk .kb-kap{border-radius:3px 6px 6px 3px;
+  background:var(--gr),linear-gradient(180deg,rgba(255,255,255,.16) 0 1px,transparent 1px),radial-gradient(130% 70% at 22% 0,rgba(255,255,255,.15),transparent 55%),linear-gradient(200deg,rgba(0,0,0,.28),transparent 50%),linear-gradient(160deg,var(--k1),var(--k2));
+  box-shadow:1px 2px 3px rgba(0,0,0,.55),2px 4px 6px rgba(0,0,0,.22)}
+.kt-raf .kt-bk .kb-cilt{width:13%;
+  background:linear-gradient(rgba(255,255,255,.2),rgba(0,0,0,.4)) 0 24%/100% 4px no-repeat,linear-gradient(rgba(255,255,255,.2),rgba(0,0,0,.4)) 0 38%/100% 4px no-repeat,linear-gradient(rgba(255,255,255,.2),rgba(0,0,0,.4)) 0 62%/100% 4px no-repeat,linear-gradient(rgba(255,255,255,.2),rgba(0,0,0,.4)) 0 76%/100% 4px no-repeat,
+  linear-gradient(90deg,rgba(0,0,0,.42),rgba(255,255,255,.12) 46%,rgba(0,0,0,.28));
+  box-shadow:inset -1px 0 0 rgba(0,0,0,.5),inset -2px 0 0 rgba(255,255,255,.12)}
+.kt-raf .kt-bk .kb-cilt::before,.kt-raf .kt-bk .kb-cilt::after{left:2px;right:3px;height:1px;border-top:1px solid var(--g);border-bottom:1px solid var(--g);background:none;box-shadow:none;opacity:.85;top:9px}
+.kt-raf .kt-bk .kb-cilt::after{top:auto;bottom:9px}
+/* yaldızlı bantlar: üstte ve altta çift çizgi; ortada kabartma çerçeve */
+.kt-raf .kt-bk .kb-kap::before{top:10px;bottom:10px;left:calc(13% + 7px);right:9px;border:0;border-radius:0;opacity:.9;
+  background:linear-gradient(var(--g),var(--g)) 0 0/100% 1px no-repeat,linear-gradient(var(--g),var(--g)) 0 4px/100% 1px no-repeat,linear-gradient(var(--g),var(--g)) 0 100%/100% 1px no-repeat,linear-gradient(var(--g),var(--g)) 0 calc(100% - 4px)/100% 1px no-repeat}
+.kt-raf .kt-bk .kb-kap::after{content:"";position:absolute;top:19px;bottom:19px;left:calc(13% + 11px);right:13px;height:auto;border:1px solid rgba(0,0,0,.34);border-radius:2px;background:none;box-shadow:0 1px 0 rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.08)}
+.kt-raf .kt-bk .kb-ic{left:13%;padding:24px 19px 22px 15px;gap:9px;color:var(--gt);bottom:0}
+/* simge: koyu madalyon içinde yaldız */
+.kt-raf .kt-bk .kb-lo{box-sizing:content-box;width:28%;max-width:34px;padding:5px;color:var(--gt);opacity:1;stroke-width:1.5;filter:none;border-radius:50%;background:var(--pl);box-shadow:0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px color-mix(in srgb,var(--gt) 45%,transparent),inset 0 1px 3px rgba(0,0,0,.5)}
+.kt-raf .kt-bk .kb-ad{position:relative;z-index:0;margin:3px 0;font:700 10.5px/1.25 Georgia,"Noto Serif","Times New Roman",serif;letter-spacing:.1em;color:var(--gt);text-shadow:none}
+.kt-raf .kt-bk .kb-ad::before{content:"";position:absolute;z-index:-1;inset:-7px -4px;border-radius:2px;background:var(--pl);box-shadow:0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px color-mix(in srgb,var(--gt) 55%,transparent),inset 0 1px 3px rgba(0,0,0,.45)}
+.kt-raf .kt-bk .kb-ic small{margin-top:5px;padding:3px 6px 3px 8px;border-radius:2px;background:var(--pl);box-shadow:0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px color-mix(in srgb,var(--gt) 35%,transparent);font:700 8px/1 Roboto,sans-serif;letter-spacing:.14em;white-space:nowrap;color:var(--gt);text-shadow:none;opacity:1}
+.kt-raf .kt-bk.yak .kb-kap{box-shadow:4px 10px 20px rgba(0,0,0,.5)}
+.kt-raf .kt-bk.ac .kb-kap{box-shadow:-6px 6px 14px rgba(0,0,0,.45)}
+
+/* ---------- sırtlar ---------- */
+.kt-sirt-raf{background:var(--gr),radial-gradient(125% 90% at 50% 40%,transparent 42%,rgba(0,0,0,.5)),linear-gradient(180deg,color-mix(in srgb,var(--rb) 82%,#fff) 0,var(--rb) 18%,var(--rl) 72%,var(--rd));
+  border-bottom:0;padding-bottom:17px;height:182px;box-shadow:inset 0 10px 14px -8px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.45)}
+.kt-sirt-raf::after{content:"";position:absolute;left:0;right:0;bottom:0;height:17px;background:linear-gradient(180deg,color-mix(in srgb,var(--rl) 86%,#fff) 0,color-mix(in srgb,var(--rl) 86%,#fff) 1px,#F0D68C 1px,#F0D68C 2px,#B8913A 2px,#7E5F22 3px,color-mix(in srgb,var(--rl) 62%,#fff) 3px,color-mix(in srgb,var(--rl) 78%,#fff) 4px,var(--rl) 7px,var(--rd) 17px);pointer-events:none}
+.kt-sirt-raf button.kt-sr{z-index:1;margin-bottom:-1px;border-radius:2px 2px 0 0;color:var(--gt);
+  background:linear-gradient(90deg,rgba(0,0,0,.4),rgba(255,255,255,.15) 24%,rgba(255,255,255,0) 50%,rgba(0,0,0,.32)),linear-gradient(180deg,var(--k1),var(--k2));
+  box-shadow:1px 0 2px rgba(0,0,0,.55),-1px 0 1px rgba(0,0,0,.3)}
+.kt-sirt-raf .kt-sr.bos{filter:none;opacity:1}
+/* baş bandı (headband) */
+.kt-sirt-raf .kt-sr::before{left:2px;right:2px;top:0;bottom:auto;height:5px;opacity:1;border-radius:2px 2px 1px 1px;
+  background:repeating-linear-gradient(90deg,var(--g) 0 2px,var(--k2) 2px 4px),linear-gradient(rgba(255,255,255,.35),rgba(0,0,0,.4));box-shadow:0 1px 0 rgba(0,0,0,.5)}
+.kt-sirt-raf .kt-sr::after{left:0;right:0;top:0;bottom:0;height:auto;opacity:.9;box-shadow:none;
+  background:linear-gradient(var(--g),var(--g)) 3px 12px/calc(100% - 6px) 1px no-repeat,linear-gradient(var(--g),var(--g)) 3px 15px/calc(100% - 6px) 1px no-repeat,linear-gradient(var(--g),var(--g)) 3px calc(100% - 28px)/calc(100% - 6px) 1px no-repeat,linear-gradient(var(--g),var(--g)) 3px calc(100% - 25px)/calc(100% - 6px) 1px no-repeat,linear-gradient(rgba(255,255,255,.18),rgba(0,0,0,.4)) 0 20px/100% 3px no-repeat,linear-gradient(rgba(255,255,255,.18),rgba(0,0,0,.4)) 0 calc(100% - 36px)/100% 3px no-repeat}
+.kt-sirt-raf .sr-ic{inset:26px 4px 38px;overflow:visible;gap:0;align-items:stretch}
+.kt-sirt-raf .sr-ic .kb-lo{display:none}
+.kt-sirt-raf .sr-ad{align-self:center;box-sizing:border-box;padding:6px 3px;white-space:normal;text-align:center;font:700 var(--sf,10px)/1.2 Georgia,"Noto Serif",serif;letter-spacing:.08em;color:var(--gt);text-shadow:none;
+  background:var(--pl);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gt) 55%,transparent),0 1px 0 rgba(255,255,255,.12)}
+.kt-sirt-raf .sr-ic small{position:absolute;bottom:-27px;left:50%;transform:translateX(-50%);min-width:18px;padding:3px 3px 2px;border-radius:2px;background:var(--pl);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gt) 35%,transparent);text-align:center;font:700 8.5px/1 Roboto,sans-serif;letter-spacing:.06em;color:var(--gt);opacity:1;text-shadow:none}
+
+/* ---------- gece: raf malzemeleri kararır ---------- */
+html.mf-gece .kt-raf,html.mf-gece .kt-sirt-raf{--rl:#43291A;--rd:#22140B;--rb:#55361F;background:var(--gr),radial-gradient(125% 85% at 50% 38%,transparent 42%,rgba(0,0,0,.5)),linear-gradient(180deg,color-mix(in srgb,var(--rb) 82%,#fff) 0,var(--rb) 16%,var(--rl) 72%,var(--rd));box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 10px 14px -8px rgba(0,0,0,.8)}
+html.mf-gece .kt-raf .kt-hucre::before{background:linear-gradient(0deg,rgba(0,0,0,.55),transparent)}
+html.mf-gece .kt-raf .kt-hucre::after{background:radial-gradient(ellipse 54% 5px at 50% 1px,rgba(0,0,0,.75),transparent),
+  linear-gradient(180deg,color-mix(in srgb,var(--rl) 86%,#fff) 0,var(--rl) 8px,#F0D68C 8px,#F0D68C 9px,#B8913A 9px,#7E5F22 10px,color-mix(in srgb,var(--rl) 62%,#fff) 10px,color-mix(in srgb,var(--rl) 78%,#fff) 11px,var(--rl) 14px,var(--rd) 17px,rgba(0,0,0,.5) 17px,transparent 26px)}
+html.mf-gece .kt-sirt-raf::after{background:linear-gradient(180deg,color-mix(in srgb,var(--rl) 86%,#fff) 0,color-mix(in srgb,var(--rl) 86%,#fff) 1px,#F0D68C 1px,#F0D68C 2px,#B8913A 2px,#7E5F22 3px,color-mix(in srgb,var(--rl) 62%,#fff) 3px,color-mix(in srgb,var(--rl) 78%,#fff) 4px,var(--rl) 7px,var(--rd) 17px)}
+@media (prefers-reduced-motion:reduce){.kt-sr{transition:none}.kt-sr:active,.kt-sr:hover{transform:none}.kt-sr.cek{animation:none}}
+
 /* ---- Odak: sol altta maskot + konuşma balonu ---- */
 .oe-maskot .om-i{visibility:hidden!important}   /* eski alt-orta maskot: yeni sol-alt balonlu maskot yerine geçti; kapanırken de görünmesin */
 .oe-mk2{position:fixed;left:calc(var(--m2L,0px) + 8px + env(safe-area-inset-left));bottom:calc(var(--m2B,0px) + 8px);z-index:40;display:flex;align-items:flex-end;gap:10px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}

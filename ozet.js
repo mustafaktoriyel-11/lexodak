@@ -382,7 +382,11 @@ var LEXOZET = (function () {
       /^[-–—]\s*\d+\s*[-–—]$/.test(t);
   }
   function ustKey(t) {
-    return lc(t).replace(/\d+/g, '#').replace(/[^a-zçğıöşü#]+/g, '');
+    /* taranmis kitaplarda OCR ayni ust bilgiyi farkli harflerle okur (Ilişkileri / llişkilerı / İlişkileri):
+       karistirilan harfler katlanir, sayi ve isaretler atilir, ilk 24 harf anahtar olur */
+    var k = lc(t).replace(/\d+/g, '').replace(/[ıil1|!]/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ç/g, 'c')
+      .replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/[âà]/g, 'a').replace(/[îì]/g, 'i').replace(/[ûù]/g, 'u').replace(/[^a-z]+/g, '');
+    return k.length >= 6 ? k.substr(0, 24) : '';
   }
 
   /* ------------------------------------------------------------------ */
@@ -1204,12 +1208,30 @@ var LEXOZET = (function () {
 
     function baslikTuru(i) {
       var ln = L[i], t = ln.t, len = t.length, m;
+      /* kitap stili: "a) Zenginleşme kavramı:" / "2. Bu zenginleşme ... olmalıdır:" — iki noktayla biten kısa başlık;
+         ardından paragraf numarası (2656.) ya da büyük harfle başlayan yeni paragraf gelir */
+      var ikiNoktaBaslik = /:$/.test(t) && len <= 120 && kelimeSay(t) <= 15 && (function () {
+        var sn = i + 1 < N ? L[i + 1] : null;
+        return !!sn && (/^\d{3,5}\.\s/.test(sn.t) || bykMi(sn.t.charAt(0)) || /^[a-zçğıöşü]{1,3}\)\s/.test(sn.t));
+      })();
       if (ln.gap || len > 170) { return null; }
-      if (bodyH && ln.h >= bodyH * 1.15 && len <= 160) { return { kind: 'font', lv: 0 }; }
+      /* dipnot/atıf satırı asla başlık değildir: "Von Tuhr/Peter, sh. 514 vd." */
+      if (/(^|[\s(])(sh|vd|s|a\.g\.e|age)\.\s*\d/i.test(t) || /\bvd\.(\s|$|[:;,)])/.test(t) ||
+          /[A-ZÇĞİÖŞÜ][a-zçğıöşü]+\s*\/\s*[A-ZÇĞİÖŞÜ][a-zçğıöşü]+/.test(t)) { return null; }
+      /* yazı boyuyla başlık: OCR/el yazısı kırıntısını ele ("sebefi", "T3K", "BunuBen say") */
+      var fontAday = bodyH && ln.h >= bodyH * 1.15 && len <= 160;
+      if (fontAday) {
+        var kz = t.split(/\s+/);
+        var kirinti = !(bykMi(t.charAt(0)) || digitMi(t.charAt(0))) || len < 6 ||
+          kz.some(function (w) { return /[0-9]/.test(w) && /[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(w); }) ||
+          (kz.length <= 3 && kz.some(function (w) { return /[a-zçğıöşü][A-ZÇĞİÖŞÜ][a-zçğıöşü]/.test(w); }));
+        if (!kirinti) { return { kind: 'font', lv: 0 }; }
+      }
       var onceki = i > 0 ? L[i - 1] : null;
       var sonraki = i + 1 < N ? L[i + 1] : null;
       var oncekiBitti = !onceki || ln.b || onceki.p !== ln.p || cumleSonu(onceki.t, ln.t) || onceki.baslik;
       /* roma */
+      if (/^[IVX]{1,5}\s*[.)]$/.test(t) && sonraki && !sonraki.gap && sonraki.t.length <= 130 && bykMi(sonraki.t.charAt(0))) { return { kind: 'roma', lv: 1 }; }   /* "V." tek başına satırda, başlık alt satırda */
       m = /^([IVX]{1,5})\s*[.)-]\s*(\S.*)$/.exec(t);
       if (m && bykMi(m[2].charAt(0)) && len <= 130 && !/[,;]$/.test(t)) { return { kind: 'roma', lv: 1 }; }
       /* 1.1 / 1.1.1 */
@@ -1220,18 +1242,21 @@ var LEXOZET = (function () {
       /* A. Baslik */
       m = new RegExp('^([' + BUYUK + '])\\s*\\.\\s+([' + BUYUK + '].*)$').exec(t);
       if (m && len <= 110 && !/[.,;:]$/.test(t) && oncekiBitti && baslikHarfOrani(t) >= 0.4) { return { kind: 'harf', lv: 2 }; }
+      /* "B) Başlık" (büyük harf + parantez) */
+      m = new RegExp('^([' + BUYUK + '])\\)\\s+([' + BUYUK + '].*)$').exec(t);
+      if (m && len <= 120 && (!/[.,;]$/.test(t)) && (ikiNoktaBaslik || !/:$/.test(t)) && oncekiBitti) { return { kind: 'harf', lv: 2 }; }
       /* 1. Baslik */
       m = /^(\d{1,2})\s*\.\s+([A-ZÇĞİÖŞÜ].*)$/.exec(t);
-      if (m && len <= 95 && !/[.,;:?!]$/.test(t) && t.indexOf(':') < 0 && oncekiBitti && kelimeSay(t) <= 11) {
+      if (m && ((len <= 95 && !/[.,;:?!]$/.test(t) && t.indexOf(':') < 0 && kelimeSay(t) <= 11) || (ikiNoktaBaslik && t.indexOf(':') === len - 1)) && oncekiBitti) {
         var nn = parseInt(m[1], 10);
         var sonrakiListe = sonraki && /^\(?(\d{1,2})[.)]\s*\S/.test(sonraki.t) && parseInt(RegExp.$1, 10) === nn + 1;
         var oncekiLead = onceki && /:$/.test(onceki.t);
         if (!sonrakiListe && !oncekiLead) { return { kind: 'sayi', lv: 3 }; }
       }
       /* a) Alt baslik (bos satirdan sonra, noktalamasiz) */
-      m = /^([a-zçğıöşü])\)\s+([A-ZÇĞİÖŞÜ].*)$/.exec(t);
+      m = /^(?:([a-zçğıöşü])\1{0,2}|\d\/[a-zçğıöşü])\)\s+([A-ZÇĞİÖŞÜ].*)$/.exec(t);   /* a) / aa) / aaa) / 1/a) */
       var parAc = (t.match(/\(/g) || []).length > (t.match(/\)/g) || []).length && sonraki && /^[^()]{1,50}\)$/.test(sonraki.t);
-      if (m && len <= 130 && (!/[.,;:?!]$/.test(t) || parAc) && (ln.b || !onceki || onceki.p !== ln.p) && kelimeSay(t) <= 16) {
+      if (m && len <= 130 && (!/[.,;:?!]$/.test(t) || parAc || ikiNoktaBaslik) && (ln.b || !onceki || onceki.p !== ln.p || ikiNoktaBaslik) && kelimeSay(t) <= 16) {
         var sn2 = sonraki && /^[a-zçğıöşü]\)\s/.test(sonraki.t);
         if (!sn2 || (sonraki && sonraki.t.length > 60)) { return { kind: 'harfalt', lv: 5 }; }
       }
@@ -1317,7 +1342,7 @@ var LEXOZET = (function () {
       var bt = baslikTuru(i);
       if (bt && (bt.kind === 'sayi' || bt.kind === 'noktali')) {
         var NP = numParcalar(t);
-        if (NP && !hiyerarsiUygun(NP)) { bt = null; }
+        if (NP && !hiyerarsiUygun(NP) && !(bt.kind === 'sayi' && NP.length === 1 && NP[0] === 1 && /:$/.test(t))) { bt = null; }   /* "1. ...:" yeni numaralamayı başlatır (üst başlık kaçmış olabilir) */
         else if (NP && bt.kind === 'sayi' && !sonNo.length && lastNum > 0 && NP[0] === lastNum + 1) { bt = null; }
       }
       if (bt) {
@@ -1329,6 +1354,7 @@ var LEXOZET = (function () {
           if (nx.b || nx.gap || nx.fn || nx.ph || qa[hj + 1]) { break; }
           if (/^\d{1,2}(\.\d{1,2})+\.?\s+[A-ZÇĞİÖŞÜ]/.test(nx.t)) { break; }
           var devam = false;
+          if (/^[IVX]{1,5}\s*[.)]$/.test(ht)) { devam = true; }
           var onNoktasiz = !/[.:;?!]$/.test(ht);
           if (bt.kind === 'caps' && hepBuyukMu(nx.t) && nx.t.length <= 170 && !/^(GİRİŞ|SONUÇ|ÖZET|GİRİŞ)$/.test(nx.t) &&
             !(capsSay[nx.t] >= 3 && kelimeSay(nx.t) >= 3) && (ht.length >= 36 || BAGLAC_SON.test(ht) || /[,]$/.test(ht)) && ht.length + nx.t.length < 230 &&
@@ -1355,7 +1381,7 @@ var LEXOZET = (function () {
         }
         blocks.push({ tur: 'baslik', kind: bt.kind, lv: bt.lv, t: ht, p: ln.p, h: hh, x: ln.x });
         var NP2 = numParcalar(ht);
-        if (NP2) { sonNo = NP2; } else if (bt.kind === 'font' || bt.kind === 'caps') { sonNo = []; }
+        if (NP2) { sonNo = NP2; } else if (bt.kind === 'font' || bt.kind === 'caps' || bt.kind === 'roma' || bt.kind === 'harf') { sonNo = []; }
         aside = false; lastNum = 0; lastHarf = '';
         L[i].baslik = true;
         continue;

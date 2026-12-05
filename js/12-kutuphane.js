@@ -2465,18 +2465,33 @@ var SEKIL = (function () {
   function sbPuan(t){return String(t||'').replace(/\s+/g,'').length;}
   /* metin katmanı kalitesi (0..1): düzgün Türkçe sözcük, sayı, madde/kısaltma karakterlerinin tüm karakterlere oranı.
      Temiz dijital metin ~0,96+, fotoğrafa gömülü kötü OCR 0,01–0,84 (test: kitap fotoğrafları; tesseract tur ile ~0,93+). */
-  var SB_KALITE=.9,SB_HARF='A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû',SB_SES=/[aeıioöuüâîûAEIİOÖUÜ]/,
+  var SB_KALITE=.88,SB_HARF='A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû',SB_SES=/[aeıioöuüâîûAEIİOÖUÜ]/,
     SB_RE_S=new RegExp('^[(\\["“‘«]*['+SB_HARF+']{2,}(?:[\'’]['+SB_HARF+']+)?[.,;:!?)"”’»\\]]*$'),
     SB_RE_KAR=/[a-zçğıöşü][A-ZÇĞİÖŞÜ]/,
-    SB_RE_N=new RegExp('^[(\\[]*\\d+(?:[.,/\\-]\\d+)*(?:[\\-/]?['+SB_HARF+'])?[.,;:)\\]]*$'),
-    SB_RE_K=/^[(\[]*(?:m|md|mad|bkz|vb|vs|s|f|b|bnd|krş|vd|E|K|T|No|HD|CD|HGK|CGK|İBK|YİBK|§)\.?[),;:\]]*$/,
+    SB_RE_N=new RegExp('^[(\\[]*\\d+(?:[.,/\\-]\\d+)*(?:[\\-/]?['+SB_HARF+']|[\'’°][a-zçğıöşü]+)?[.,;:)\\]]*$'),
+    SB_RE_K=/^[(\[]*(?:m|md|mad|bkz|Bkz|vb|vs|s|S|sh|Sa|f|b|bnd|krş|Karş|vd|v|yd|N|C|Art|Abs|E|K|T|No|HD|CD|HGK|CGK|İBK|YİBK|§)\.?\d*[),;:\]]*$/,
+    SB_RE_T=/^[(\[]*(?:[A-ZÇĞİÖŞÜ](?:['’][a-zçğıöşü]+)?|[IVX]{1,4}(?:\/\d)?)[.,;:)\]]*$/,   // tek büyük harf (A, B'nin) ve Roma rakamı (I, II/2): örnek ve kaynak gösterimi
+    SB_RE_A=new RegExp('^[(\\[]*['+SB_HARF+']{2,}(?:[/-]['+SB_HARF+']{2,})+[.,;:)\\]]*$'),   // yazar listeleri: Keller/Schaufelberger,
     SB_RE_B=/^[(\[]*[A-ZÇĞİÖŞÜ]{2,6}(?:['’][a-zçğıöşü]+)?[.,;:)\]]*$/;
   function sbKalite(satir){
     var top=0,iyi=0;
     satir.forEach(function(l){String(l.t||'').split(/\s+/).forEach(function(x){if(!x)return;top+=x.length;
       if(SB_RE_S.test(x)&&SB_SES.test(x)){var c=x.replace(new RegExp('[^'+SB_HARF+']','g'),'');if(!(c.length>2&&SB_RE_KAR.test(c)))iyi+=x.length;}
-      else if(SB_RE_N.test(x)||SB_RE_K.test(x)||SB_RE_B.test(x))iyi+=x.length;});});
+      else if(SB_RE_N.test(x)||SB_RE_K.test(x)||SB_RE_B.test(x)||SB_RE_T.test(x)||SB_RE_A.test(x))iyi+=x.length;});});
     return top?iyi/top:0;
+  }
+  /* Taranıp üstüne OCR metni eklenmiş PDF (Adobe Scan, tarama uygulamaları): satır yükseklikleri harf kutusundan gelir ve satırdan satıra oynar;
+     dijital PDF'te gövde satırlarının ~%97'si aynı yükseklikte, böyle sayfalarda %10–55. Oynaksa gövde yüksekliği sabitlenir ki
+     sıradan satırlar başlık/dipnot sanılmasın (başlıklar numaralarından tanınır). */
+  function sbYukseklikDuzelt(satir){
+    var hs=satir.filter(function(l){return l.t&&l.t.length>=40&&l.h>0;}).map(function(l){return l.h;}).sort(function(a,b){return a-b;});
+    if(hs.length<5)return satir;
+    var med=hs[hs.length>>1],es=hs.filter(function(h){return Math.abs(h-med)/med<.03;}).length/hs.length;
+    if(es>=.6)return satir;
+    satir.forEach(function(l){if(!(l.h>0))return;var o=l.h/med,kel=String(l.t).split(/\s+/).length;
+      var buyuk=o>=1.6&&kel<=6&&!/[-–,]$/.test(l.t);l.h=+(10*(buyuk||o<=.72?o:1)).toFixed(2);});
+    satir.ocrKatman=true;
+    return satir;
   }
   /* OCR satırları -> PDF.js textContent öğeleri (pdfjsSatirlar ile aynı satır kurucudan geçsin diye; birim: PDF noktası, y aşağıdan).
      Gürültü satırları (kalitesi düşük, tek-iki karakterlik kırıntılar) atılır; gövde satırlarının yüksekliği sayfa ortancasına oturtulur
@@ -2556,7 +2571,7 @@ var SEKIL = (function () {
         if(SB!==S){try{pdf.destroy();}catch(e){}return;}
         ilerle('Sayfa '+i+'/'+n+' okunuyor…',i/n*.5);
         var pg=await pdf.getPage(i), tc=await pg.getTextContent();
-        var satir=oz.pdfjsSatirlar(tc.items), say=0;
+        var satir=sbYukseklikDuzelt(oz.pdfjsSatirlar(tc.items)), say=0;
         try{var vp=pg.getViewport({scale:1});satir.w=vp.width;satir.h=vp.height;}catch(e){}
         satir.forEach(function(l){say+=sbPuan(l.t);});
         var kal=say>=40?sbKalite(satir):0;

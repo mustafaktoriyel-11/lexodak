@@ -7,7 +7,8 @@
 (function(){
   'use strict';
   var ANAHTAR='lex-ufuk-muzik',KLASOR='ses/ufuk/',SES=0.6,DONGU=6675108/44100;   /* yol-ezgi döngü uzunluğu: 151,363 sn */
-  var CUE={'yol':'yol-ezgi','tapinak':'tapinak'};   /* cue -> dosya (ses/ufuk/<ad>.m4a) */
+  var CUE={'yol':'yol-ezgi','tapinak':'tapinak'};
+  var UZUN={'yol-ezgi':DONGU,'tapinak':3247364/44100};   /* döngülerin belgedeki uzunluğu (sn): AAC başlatma boşluğu kırpılır, dikiş tıklamaz */   /* cue -> dosya (ses/ufuk/<ad>.m4a) */
   var GECIS=5,MAXBUF=2,UZUN_DURAK=45000;
   function az(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
   var AC=window.AudioContext||window.webkitAudioContext;
@@ -36,10 +37,10 @@
   /* en çok n çözülmüş tampon kalsın: çalanlar (guvende) silinmez, en eskiden başlanır */
   function sigdir(n){n=n===undefined?MAXBUF:n;while(sira.length>n){var s=-1;for(var i=0;i<sira.length;i++)if(!guvende(sira[i])){s=i;break;}if(s<0)break;delete tampon[sira[s]];sira.splice(s,1);}}
   function yerVar(id){if(tampon[id])return true;sigdir(MAXBUF-1);return sira.length<MAXBUF;}
-  /* AAC başlatma gecikmesi: çözücü bazen başa/sona sessizlik ekler; yol-ezgi için belgedeki uzunluğa göre kırp */
+  /* AAC başlatma gecikmesi: çözücü bazen başa/sona sessizlik ekler; yol-ezgi ve tapinak için belgedeki uzunluğa göre kırp */
   function kirp(id,buf){
-    if(id!=='yol-ezgi')return {b:buf,kirpilan:0,bas:0};
-    var sr=buf.sampleRate,hedef=Math.round(DONGU*sr),fazla=buf.length-hedef;
+    if(!UZUN[id])return {b:buf,kirpilan:0,bas:0};
+    var sr=buf.sampleRate,hedef=Math.round(UZUN[id]*sr),fazla=buf.length-hedef;
     if(fazla<=0||fazla>sr*0.2)return {b:buf,kirpilan:0,bas:0};
     var n=buf.numberOfChannels,d=[],i,c,bas=0;
     for(c=0;c<n;c++)d.push(buf.getChannelData(c));

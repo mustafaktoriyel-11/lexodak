@@ -23,3 +23,9 @@ Betiklerdeki yollar `/home/claude/muzik/` altını varsayar (vsco/, indeks.json,
 Düzen (74 ölçü, 3/4, 88 BPM): 0–3 giriş (çello/kontrbas, harp) · 4–19 flüt teması · 20–35 korno + çello spiccato + el davulu ·
 36–51 obua sakin ara · 52–67 tutti doruk (keman+korno, timpani, zil, gong) · 68–73 flütle başa dönüş.
 Pes katman: bölüm girişlerinde, B/D'de her 4 ölçüde bir ve 60–67 boyunca kontrbas D1–G1 + bas davulu (telefon hoparlörü için çello bir oktav üstte).
+
+## Tapınak müziği (ses/ufuk/tapinak.m4a)
+`python3 tapinak.py çıktı.wav` (ortak sampler `_ortak_tap.py`, yol_orkestra.py'nin baş kısmından türetildi; ek olarak `"/Percussion/BellTree_*"` indir).
+Yol ezgisinin (4–19. ölçüler) yarı hızda çeşitlemesi: çello ezgi, ikinci turda kısık kemanlar oktav üstte; org gibi viyola/keman pedi,
+sürekli kontrbas D1 (+ çello D2), tek tük harp, gong/çan ağacı/timpani rulosu; ~4,5 sn salon yankısı. 18 yavaş ölçü = 3247364 örnek
+(js/25-muzik.js UZUN.tapinak ile aynı). Düzey: yol müziğinden ~1,5 dB kısık (mono RMS -22 dBFS).

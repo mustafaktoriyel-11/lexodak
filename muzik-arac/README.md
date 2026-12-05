@@ -29,3 +29,9 @@ Pes katman: bölüm girişlerinde, B/D'de her 4 ölçüde bir ve 60–67 boyunca
 Yol ezgisinin (4–19. ölçüler) yarı hızda çeşitlemesi: çello ezgi, ikinci turda kısık kemanlar oktav üstte; org gibi viyola/keman pedi,
 sürekli kontrbas D1 (+ çello D2), tek tük harp, gong/çan ağacı/timpani rulosu; ~4,5 sn salon yankısı. 18 yavaş ölçü = 3247364 örnek
 (js/25-muzik.js UZUN.tapinak ile aynı). Düzey: yol müziğinden ~1,5 dB kısık (mono RMS -22 dBFS).
+
+## Rütbe töreni fanfarı (ses/ufuk/toren.m4a)
+`python3 toren.py çıktı.wav` (ek indirme: `"/Brass/Trumpet/sus/" "/Brass/Tenor Trombone/sus/" "/Strings/Violin Section/Trem/"`, sonra indeks'e tp/tbn/vln_trem eklenir).
+22 sn, bir kez çalar: 1,25 sn timpani rulosu → trompet+korno fanfarı (Re–La–Re çağrısı, yol temasının Sol–La–Si yükselişi), trombon akorları,
+keman tremolo, çello itişi, akor değişimlerinde timpani → 12. vuruşta Re majör tutti (Dorian'dan pikardi), gong, bas davulu, zil kabarması,
+harp glisandosu; son 3 sn sönüm. Düzey: mono RMS ≈ -19 dBFS (ilk 16 sn).

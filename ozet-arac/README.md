@@ -9,3 +9,4 @@ Kitap sayfaları ve kullanıcının el yazısı özetleri telif/kişisel içerik
 - `ozet_e2e.py`: tarayıcıda uçtan uca test (Playwright; tesseract.js yerel kopyaya yönlendirilir). `python3 -m http.server 8121` ile depo kökü sunulmalı.
 
 Yolları (pdfjs-dist, ozet.js, 12-kutuphane.js konumu) çalıştırmadan önce kontrol et.
+- `alticizili.py` + `cizgibul.py`: altı çizili kitap taramasından referans üretir. Sayfaları `pdftoppm -r 150 -png kitap.pdf c`, kelime kutularını `tesseract c-NN.png t-NN -l tur tsv` ile hazırla; `python3 alticizili.py <klasör> > referans.txt`. Kalem çizgisi = ince, uzun yatay koşu (morfolojik açma); bir cümlenin %35'i çizili ise referans noktası olur.

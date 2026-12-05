@@ -387,7 +387,22 @@ var LEXOZET = (function () {
     var k = lc(t).replace(/\d+/g, '').replace(/[ıil1|!]/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ç/g, 'c')
       .replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/[âà]/g, 'a').replace(/[îì]/g, 'i').replace(/[ûù]/g, 'u').replace(/[^a-z]+/g, '');
     return k.length >= 6 ? k.substr(0, 24) : '';
+  }  /* sınırlı Levenshtein: sinir aşılınca sinir+1 döner */
+  function harfFark(a, b, sinir) {
+    var m = a.length, n = b.length, onc = [], i, j;
+    for (j = 0; j <= n; j++) { onc[j] = j; }
+    for (i = 1; i <= m; i++) {
+      var cur = [i], enAz = i;
+      for (j = 1; j <= n; j++) {
+        cur[j] = Math.min(onc[j] + 1, cur[j - 1] + 1, onc[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+        if (cur[j] < enAz) { enAz = cur[j]; }
+      }
+      if (enAz > sinir) { return sinir + 1; }
+      onc = cur;
+    }
+    return onc[n];
   }
+
 
   /* ------------------------------------------------------------------ */
   /* Kapak, sinav bolumu, vurgulu kutu, tablo ayiklama                    */
@@ -938,7 +953,7 @@ var LEXOZET = (function () {
     }
 
     /* tekrarlayan ust/alt bilgi */
-    var say = {}, sayHer = {};
+    var say = {}, sayHer = {}, herKey = [];
     for (pi = 0; pi < np; pi++) {
       var seen = {};
       var cp = P[pi];
@@ -948,13 +963,22 @@ var LEXOZET = (function () {
           if (key && !seen[key]) { seen[key] = 1; say[key] = (say[key] || 0) + 1; }
         }
         /* OCR katmanında üst bilgi sayfa ortasına düşebilir: kısa satırları her yerde say */
-        if (cp[li].t.length <= 60) {
+        if (cp[li].t.length <= 80) {
           var kh = ustKey(cp[li].t);
-          if (kh && !seen['*' + kh]) { seen['*' + kh] = 1; sayHer[kh] = (sayHer[kh] || 0) + 1; }
+          if (kh && !seen['*' + kh]) { seen['*' + kh] = 1; herKey.push({ p: pi, k: kh }); }
         }
       }
     }
     var esik = Math.max(3, Math.ceil(0.3 * np));
+    /* OCR yazım farklarına dayanıklı sayım: anahtarı en çok 3 harf farklı olanlar aynı satır sayılır */
+    if (np >= 6 && herKey.length <= 4000) {
+      herKey.forEach(function (a) {
+        if (sayHer[a.k] !== undefined) { return; }
+        var sayfalar = {};
+        herKey.forEach(function (b) { if (!sayfalar[b.p] && Math.abs(a.k.length - b.k.length) <= 3 && harfFark(a.k, b.k, 3) <= 3) { sayfalar[b.p] = 1; } });
+        sayHer[a.k] = Object.keys(sayfalar).length;
+      });
+    }
     for (pi = 0; pi < np; pi++) {
       var cp2 = P[pi], yeni = [];
       for (li = 0; li < cp2.length; li++) {
@@ -962,7 +986,7 @@ var LEXOZET = (function () {
         var edge2 = (li < 2 || li >= cp2.length - 2);
         var k2 = ustKey(cp2[li].t);
         if (edge && np >= 3 && k2 && say[k2] >= esik) { continue; }
-        if (np >= 6 && k2 && cp2[li].t.length <= 60 && sayHer[k2] >= Math.max(4, Math.ceil(0.35 * np))) { continue; }
+        if (np >= 6 && k2 && cp2[li].t.length <= 80 && sayHer[k2] >= Math.max(4, Math.ceil(0.35 * np))) { continue; }
         if (edge2 && sayfaNoMu(cp2[li].t)) { continue; }
         yeni.push(cp2[li]);
       }

@@ -2377,7 +2377,7 @@ var LEXOZET = (function () {
     var capG = oran <= 0.15 ? 4 : (oran >= 0.3 ? 16 : 8);
     var capM = oran <= 0.15 ? 3 : (oran >= 0.3 ? 12 : 6);
     var capP = oran <= 0.15 ? 0 : (oran >= 0.3 ? 600 : 260);
-    var out = [], i, j, gorulen = {};
+    var out = [], i, j, gorulen = {}, bolumler = [];
     var grupSec = {}, secSira = [];
     for (i = 0; i < units.length; i++) {
       var u0 = units[i];
@@ -2444,12 +2444,40 @@ var LEXOZET = (function () {
         if (al) { girisEkle(ent, u, u.t, u.tur || [], null, onc); }
       }
       grupBitir();
-      if (ent.length > capG) {
-        var sirali = ent.map(function (e, ix) { return { e: e, ix: ix }; }).sort(function (a, b) { return (b.e._o - a.e._o) || (a.ix - b.ix); }).slice(0, capG);
-        sirali.sort(function (a, b) { return a.ix - b.ix; });
-        ent = sirali.map(function (x) { return x.e; });
-      }
-      for (j = 0; j < ent.length; j++) { delete ent[j]._o; out.push(ent[j]); }
+      bolumler.push(ent);
+    }
+    /* uzunluk bütçesi: not zaten özet olsa da Kısa/Orta/Uzun gerçekten kısalmalı (85 sayfalık notta Kısa 40 sayfa olmasın) */
+    var kaynak = 0;
+    for (i = 0; i < units.length; i++) { if (!units[i].test) { kaynak += units[i].t.length; } }
+    var butce = kaynak * (oran <= 0.15 ? 0.12 : (oran >= 0.3 ? 0.36 : 0.22));
+    function uzun(e) { return (e.t || '').length + (e.maddeler ? e.maddeler.join(' ').length : 0); }
+    function kes(ent, cap) {
+      if (ent.length <= cap) { return ent; }
+      var sirali = ent.map(function (e, ix) { return { e: e, ix: ix }; }).sort(function (a, b) { return (b.e._o - a.e._o) || (a.ix - b.ix); }).slice(0, cap);
+      sirali.sort(function (a, b) { return a.ix - b.ix; });
+      return sirali.map(function (x) { return x.e; });
+    }
+    var cap = capG, secili;
+    while (true) {
+      secili = bolumler.map(function (ent) { return kes(ent, cap); });
+      var top = 0; secili.forEach(function (ent) { ent.forEach(function (e) { top += uzun(e); }); });
+      if (top <= butce || cap <= 1) { break; }
+      cap--;
+    }
+    /* bölüm başına 1 öğe bile bütçeyi aşıyorsa: en düşük öncelikli (sonra en uzun) öğeler düşer */
+    var duz = [];
+    secili.forEach(function (ent, bi) { ent.forEach(function (e, ix) { duz.push({ e: e, bi: bi, ix: ix }); }); });
+    var toplam = 0; duz.forEach(function (x) { toplam += uzun(x.e); });
+    if (toplam > butce) {
+      var aday = duz.slice().sort(function (a, b) { return (a.e._o - b.e._o) || (uzun(b.e) - uzun(a.e)); });
+      var at = {};
+      for (i = 0; i < aday.length && toplam > butce; i++) { at[aday[i].bi + '#' + aday[i].ix] = 1; toplam -= uzun(aday[i].e); }
+      duz = duz.filter(function (x) { return !at[x.bi + '#' + x.ix]; });
+    }
+    for (j = 0; j < duz.length; j++) {
+      var ee = duz[j].e;
+      if (ee.maddeler && oran <= 0.15 && ee.maddeler.length > 3) { ee.daha = (ee.daha || 0) + ee.maddeler.length - 3; ee.maddeler = ee.maddeler.slice(0, 3); }
+      delete ee._o; out.push(ee);
     }
     return out;
   }

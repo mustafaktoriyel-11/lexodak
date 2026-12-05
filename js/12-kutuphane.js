@@ -2463,6 +2463,63 @@ var SEKIL = (function () {
   }
   function sbBekle(){return new Promise(function(r){setTimeout(r,0);});}
   function sbPuan(t){return String(t||'').replace(/\s+/g,'').length;}
+  /* metin katmanı kalitesi (0..1): düzgün Türkçe sözcük, sayı, madde/kısaltma karakterlerinin tüm karakterlere oranı.
+     Temiz dijital metin ~0,96+, fotoğrafa gömülü kötü OCR 0,01–0,84 (test: kitap fotoğrafları; tesseract tur ile ~0,93+). */
+  var SB_KALITE=.9,SB_HARF='A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû',SB_SES=/[aeıioöuüâîûAEIİOÖUÜ]/,
+    SB_RE_S=new RegExp('^[(\\["“‘«]*['+SB_HARF+']{2,}(?:[\'’]['+SB_HARF+']+)?[.,;:!?)"”’»\\]]*$'),
+    SB_RE_KAR=/[a-zçğıöşü][A-ZÇĞİÖŞÜ]/,
+    SB_RE_N=new RegExp('^[(\\[]*\\d+(?:[.,/\\-]\\d+)*(?:[\\-/]?['+SB_HARF+'])?[.,;:)\\]]*$'),
+    SB_RE_K=/^[(\[]*(?:m|md|mad|bkz|vb|vs|s|f|b|bnd|krş|vd|E|K|T|No|HD|CD|HGK|CGK|İBK|YİBK|§)\.?[),;:\]]*$/,
+    SB_RE_B=/^[(\[]*[A-ZÇĞİÖŞÜ]{2,6}(?:['’][a-zçğıöşü]+)?[.,;:)\]]*$/;
+  function sbKalite(satir){
+    var top=0,iyi=0;
+    satir.forEach(function(l){String(l.t||'').split(/\s+/).forEach(function(x){if(!x)return;top+=x.length;
+      if(SB_RE_S.test(x)&&SB_SES.test(x)){var c=x.replace(new RegExp('[^'+SB_HARF+']','g'),'');if(!(c.length>2&&SB_RE_KAR.test(c)))iyi+=x.length;}
+      else if(SB_RE_N.test(x)||SB_RE_K.test(x)||SB_RE_B.test(x))iyi+=x.length;});});
+    return top?iyi/top:0;
+  }
+  /* OCR satırları -> PDF.js textContent öğeleri (pdfjsSatirlar ile aynı satır kurucudan geçsin diye; birim: PDF noktası, y aşağıdan).
+     Gürültü satırları (kalitesi düşük, tek-iki karakterlik kırıntılar) atılır; gövde satırlarının yüksekliği sayfa ortancasına oturtulur
+     (OCR kutu yüksekliği harf biçimine göre oynar; aksi halde sıradan satırlar başlık/dipnot sanılır). */
+  function sbOcrSatirlar(satirlar,olcek,H){
+    var L=[];
+    satirlar.forEach(function(l){
+      var ws=(l.words||[]).filter(function(x){return x&&x.text&&x.bbox&&String(x.text).trim()&&(x.confidence==null||x.confidence>=30);});if(!ws.length)return;
+      ws.sort(function(a,b){return a.bbox.x0-b.bbox.x0;});
+      var t=ws.map(function(x){return String(x.text).trim();}).join(' ');
+      if(t.replace(/\s+/g,'').length<3)return;
+      if(sbKalite([{t:t}])<.7)return;
+      var y0=1e9,y1=-1e9;ws.forEach(function(x){y0=Math.min(y0,x.bbox.y0);y1=Math.max(y1,x.bbox.y1);});
+      L.push({t:t,y0:y0,y1:y1,yuk:y1-y0,x:ws[0].bbox.x0,x2:ws[ws.length-1].bbox.x1});
+    });
+    L=L.filter(function(a){return !((a.y1<H*.075||a.y0>H*.95)&&a.t.length<=60);});   // kitap fotoğrafında üst/alt bilgi (sayfa no, bölüm adı)
+    if(!L.length)return [];
+    var hs=L.map(function(a){return a.yuk;}).sort(function(a,b){return a-b;}),med=hs[Math.floor(hs.length/2)]||1;
+    L.sort(function(a,b){return a.y0-b.y0;});
+    return L.map(function(a){
+      var o=a.yuk/med,kel=a.t.split(' ').length,
+        buyuk=o>=1.6&&kel<=6&&!/[-–,]$/.test(a.t),       // fotoğrafta kutu yüksekliği eğimle şişer: yalnız çok belirgin büyük kısa satır büyük kalır; başlıklar numaralarından tanınır
+        yuk=10*(buyuk||o<=.72?o:1);                       // gövde her sayfada 10 nk (fotoğrafların yakınlığı sayfadan sayfaya değişir); büyük/küçük oranıyla
+      return {t:a.t,h:+yuk.toFixed(2),y:+((H-a.y1)/olcek).toFixed(2),x:+(a.x/olcek).toFixed(2),x2:+(a.x2/olcek).toFixed(2)};
+    });
+  }
+  /* fotoğraf/taranmış sayfa: sayfayı çiz, Tesseract (tur) ile oku, sözcükleri PDF.js öğelerine çevirip aynı satır kurucudan geçir */
+  async function sbOcrSayfa(pdf,no,oz){
+    var w=await ocrIsci();
+    var page=await pdf.getPage(no),v1=page.getViewport({scale:1});
+    var olcek=Math.min(3,1800/Math.max(1,v1.width)),vp=page.getViewport({scale:olcek});
+    var c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);
+    var ctx=c.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+    await page.render({canvasContext:ctx,viewport:vp}).promise;page.cleanup();
+    try{arkaDuzelt(c);}catch(e){}
+    var r=await w.recognize(c),d=r&&r.data,H=c.height;
+    c.width=c.height=0;
+    var satirlar=(d&&d.lines)||[];
+    if(!satirlar.length&&d&&d.blocks)d.blocks.forEach(function(bl){(bl.paragraphs||[]).forEach(function(p){(p.lines||[]).forEach(function(l){satirlar.push(l);});});});
+    var s=sbOcrSatirlar(satirlar,olcek,H),say=0;s.w=v1.width;s.h=v1.height;
+    s.forEach(function(l){say+=sbPuan(l.t);});
+    return {s:s,say:say,k:say>=40?sbKalite(s):0};
+  }
   async function sbCikar(m){
     if(!sbAcikMi()||SB.m!==m)sbPanelAc(m);
     var S=SB, onceki=m.sablon||null;
@@ -2485,25 +2542,43 @@ var SEKIL = (function () {
       };
       pdf=await gorev.promise;
     }catch(e){if(SB===S)sbMesaj('<b>PDF okunamadı</b>Dosya şifreli ya da bozuk olabilir.');return;}
-    var n=pdf.numPages, sayfalar=[], metinli=0, tarama=0;
+    var n=pdf.numPages, sayfalar=[], metinli=0, tarama=0, ocrSay=0, okunamayan=0, kuyruk=[], eski={};
     try{
       for(i=1;i<=n;i++){
         if(SB!==S){try{pdf.destroy();}catch(e){}return;}
-        ilerle('Sayfa '+i+'/'+n+' okunuyor…',i/n*.85);
+        ilerle('Sayfa '+i+'/'+n+' okunuyor…',i/n*.5);
         var pg=await pdf.getPage(i), tc=await pg.getTextContent();
         var satir=oz.pdfjsSatirlar(tc.items), say=0;
         try{var vp=pg.getViewport({scale:1});satir.w=vp.width;satir.h=vp.height;}catch(e){}
         satir.forEach(function(l){say+=sbPuan(l.t);});
-        if(say>=40)metinli++;else{tarama++;}
-        sayfalar.push(say>=40?satir:[]);
+        var kal=say>=40?sbKalite(satir):0;
+        // metin katmanı yok ya da bozuk (fotoğraf + kötü tarama uygulaması OCR'ı): sayfa sonra yeniden okunur
+        if(say>=40&&kal>=SB_KALITE){metinli++;sayfalar.push(satir);}
+        else{kuyruk.push(i);eski[i]={s:satir,k:kal,say:say};sayfalar.push([]);}
         pg.cleanup();
         await sbBekle();
+      }
+      if(kuyruk.length){
+        var ilkOcr=!window.Tesseract;
+        for(var q=0;q<kuyruk.length;q++){
+          if(SB!==S){try{pdf.destroy();}catch(e){}return;}
+          var no=kuyruk[q],E=eski[no],oc=null;
+          ilerle((ilkOcr&&!q?'Okuma motoru indiriliyor… ':'')+'Fotoğraf sayfası okunuyor '+(q+1)+'/'+kuyruk.length+' (s.'+no+')',.5+.4*q/kuyruk.length);
+          try{oc=await sbOcrSayfa(pdf,no,oz);}catch(e){oc=null;if(!q&&!window.Tesseract)break;}   // motor inmediyse (çevrimdışı) kalan sayfaları deneme
+          var ok_=oc&&oc.say>=40?oc.k:0;
+          if(oc&&oc.say>=40&&ok_>=Math.max(.6,E.k)){sayfalar[no-1]=oc.s;ocrSay++;metinli++;}
+          else if(E.say>=40&&E.k>=.6){sayfalar[no-1]=E.s;metinli++;}
+          else{okunamayan++;if(E.say<40)tarama++;}
+          await sbBekle();
+        }
+        // OCR hiç çalışamadıysa: makul kalitedeki eski katmanları yine de kullan
+        for(var r2=0;r2<kuyruk.length;r2++){var nn=kuyruk[r2],EE=eski[nn];if(!sayfalar[nn-1].length&&EE.say>=40&&EE.k>=.6&&!ocrSay){sayfalar[nn-1]=EE.s;metinli++;}}
       }
     }catch(e){try{pdf.destroy();}catch(x){}if(SB===S)sbMesaj('<b>PDF okunamadı</b>Okuma sırasında bir sorun çıktı. Tekrar dene.');return;}
     try{pdf.destroy();}catch(e){}
     if(SB!==S)return;
     if(!metinli){
-      sbMesaj('<b>Bu not taranmış görünüyor</b>Sayfalar resim olarak kaydedilmiş; şimdilik yalnızca metni seçilebilen PDF’lerden şablon çıkarabiliyorum. Taranmış notlar için okuma desteği sonra gelecek.');
+      sbMesaj(kuyruk.length&&!window.Tesseract?'<b>Okuma motoru indirilemedi</b>Bu notun sayfaları fotoğraf. Fotoğrafları okumak için gereken motor ilk kullanımda internetten bir kez iner (~5 MB). İnternete bağlanıp tekrar dene.':'<b>Sayfalar okunamadı</b>Fotoğraflar çok bulanık ya da el yazısı olabilir. Sayfaları düz, tam karşıdan ve iyi ışıkta yeniden çekip dene.');
       return;
     }
     var r,rk,ru;
@@ -2535,7 +2610,7 @@ var SEKIL = (function () {
       gorusler:sade(r.gorusler,['t','sayfa','tur','p','baglam']),
       ornekler:sade(r.ornekler,['t','sayfa','baslik','p','baglam'])
     };
-    m.sablon={v:1,tarih:Date.now(),oran:onceki?onceki.oran:.1,kaldirilan:onceki?onceki.kaldirilan:[],not:onceki?onceki.not:'',sayfa:n,taranmis:tarama,veri:veri};
+    m.sablon={v:1,tarih:Date.now(),oran:onceki?onceki.oran:.1,kaldirilan:onceki?onceki.kaldirilan:[],not:onceki?onceki.not:'',sayfa:n,taranmis:tarama,ocr:ocrSay,okunamayan:okunamayan,veri:veri};
     try{await metaYaz(m);}catch(e){bildir(hataMesaji(e),true);}
     if(SB!==S)return;
     sbCiz();

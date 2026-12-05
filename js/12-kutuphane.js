@@ -2697,7 +2697,7 @@ var SEKIL = (function () {
       gorusler:sade(r.gorusler,['t','sayfa','tur','p','baglam']),
       ornekler:sade(r.ornekler,['t','sayfa','baslik','p','baglam'])
     };
-    m.sablon={v:1,tarih:Date.now(),oran:onceki?onceki.oran:.1,kaldirilan:onceki?onceki.kaldirilan:[],not:onceki?onceki.not:'',sayfa:n,taranmis:tarama,ocr:ocrSay,okunamayan:okunamayan,veri:veri};
+    m.sablon={v:1,tarih:Date.now(),oran:onceki?onceki.oran:.1,kaldirilan:[],not:onceki?onceki.not:'',sayfa:n,taranmis:tarama,ocr:ocrSay,okunamayan:okunamayan,veri:veri};
     try{await metaYaz(m);}catch(e){bildir(hataMesaji(e),true);}
     if(SB!==S)return;
     sbCiz();
@@ -2731,13 +2731,13 @@ var SEKIL = (function () {
     return d||[];
   }
   function sbListe(k){
-    var s=SB.m.sablon,kl=s.kaldirilan||[],l=[];
+    var kl=[],l=[];
     sbDizi(k).forEach(function(o){var id=sbId(k,o);if(kl.indexOf(id)<0)l.push({o:o,id:id});});
     return l;
   }
   var SB_TAVAN={k:4,o:7,u:15}, SB_TAVAN_TABLO={k:2,o:4,u:8};
   function sbOzetAnahtarlari(){
-    var v=SB.m.sablon.veri||{},d=(v.ozet||{})[sbOK()]||[],kl=SB.m.sablon.kaldirilan||[],a=[];
+    var v=SB.m.sablon.veri||{},d=(v.ozet||{})[sbOK()]||[],kl=[],a=[];
     d.forEach(function(o){if(kl.indexOf(sbId('z',o))<0)a.push(sbNorm((o.t||'')+' '+((o.maddeler||[]).join(' '))));});
     return '|'+a.join('|')+'|';
   }
@@ -2769,7 +2769,7 @@ var SEKIL = (function () {
     return n;
   }
   function sbOzetSayOran(a){
-    var s=SB.m.sablon,kl=s.kaldirilan||[],v=s.veri||{},l=[];
+    var s=SB.m.sablon,kl=[],v=s.veri||{},l=[];
     ((v.ozet||{})[a]||[]).forEach(function(o){if(kl.indexOf(sbId('z',o))<0)l.push({o:o});});
     return sbOzetSay(l);
   }
@@ -2816,7 +2816,8 @@ var SEKIL = (function () {
     if(sf.length>3)h+='<span class="sb-daha-sf">+'+(sf.length-3)+'</span>';
     return h;
   }
-  var SB_X='<button type="button" class="sb-x" data-x="@" aria-label="Özetten kaldır">×</button>';
+  // Özet uygulamanın verdiği bitmiş üründür: öğe kaldırma yok (uzunluk Kısa/Orta/Uzun ile seçilir)
+  var SB_X='';
   function sbAlt(o){
     var ek='';
     if(o.maddeler&&o.maddeler.length){
@@ -2917,7 +2918,6 @@ var SEKIL = (function () {
     var uy='';
     if(sb.taranmis>0)uy='<div class="sb-uyari">Bu notun '+sb.taranmis+' sayfası taranmış (resim) görünüyor; o sayfalar atlandı. Taranmış notlar için okuma desteği ileride eklenecek.</div>';
     var gr='';
-    if((sb.kaldirilan||[]).length)gr='<button type="button" class="sb-geri-al" id="sb-geri-al">'+sb.kaldirilan.length+' öğe kaldırıldı · Geri getir</button>';
     sbMsg.hidden=true;sbIc.hidden=false;
     sbIc.className='sb-ic iki';
     var v=sb.veri||{},ok=sbOK(),bl='Özet geri bildirimi: '+sbBaslik().t,

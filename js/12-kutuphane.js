@@ -2522,21 +2522,22 @@ var SEKIL = (function () {
   /* OCR satırları -> PDF.js textContent öğeleri (pdfjsSatirlar ile aynı satır kurucudan geçsin diye; birim: PDF noktası, y aşağıdan).
      Gürültü satırları (kalitesi düşük, tek-iki karakterlik kırıntılar) atılır; gövde satırlarının yüksekliği sayfa ortancasına oturtulur
      (OCR kutu yüksekliği harf biçimine göre oynar; aksi halde sıradan satırlar başlık/dipnot sanılır). */
-  function sbOcrSatirlar(satirlar,olcek,H){
+  function sbOcrSatirlar(satirlar,olcek,H,kaynak){
     var L=[],tumG=[];
     satirlar.forEach(function(l){(l.words||[]).forEach(function(x){if(x&&x.text&&String(x.text).trim()&&x.confidence!=null)tumG.push(x.confidence);});});
     tumG.sort(function(a,b){return a-b;});
     var guven=tumG.length?tumG[Math.floor(tumG.length/2)]:100;
     /* el yazısı ve bulanık fotoğraf: OCR Türkçeye benzeyen anlamsız sözcükler üretir, kalite ölçüsü bunu ayırt edemez;
        Tesseract sözcük güveninin ortancası ayırır (basılı sayfa 84–96, el yazısı ~31, bulanık ~25) */
-    if(guven<60){var bos=[];bos.guven=guven;return bos;}
+    /* ML Kit güveni farklı ölçeklenir (basılıda 85–100); el yazısı/bulanıkta belirgin düşer: daha gevşek eşik, kalite süzgeci ayrıca çalışır */
+    if(guven<(kaynak==='ml'?50:60)){var bos=[];bos.guven=guven;return bos;}
     satirlar.forEach(function(l){
       var ws=(l.words||[]).filter(function(x){return x&&x.text&&x.bbox&&String(x.text).trim()&&(x.confidence==null||x.confidence>=30);});if(!ws.length)return;
       ws.sort(function(a,b){return a.bbox.x0-b.bbox.x0;});
       var t=ws.map(function(x){return String(x.text).trim();}).join(' ');
       if(t.replace(/\s+/g,'').length<3)return;
       if(sbKalite([{t:t}])<.7)return;
-      var gs=ws.map(function(x){return x.confidence==null?100:x.confidence;}).sort(function(a,b){return a-b;});if(gs[Math.floor(gs.length/2)]<50)return;
+      var gs=ws.map(function(x){return x.confidence==null?100:x.confidence;}).sort(function(a,b){return a-b;});if(gs[Math.floor(gs.length/2)]<(kaynak==='ml'?40:50))return;
       var y0=1e9,y1=-1e9;ws.forEach(function(x){y0=Math.min(y0,x.bbox.y0);y1=Math.max(y1,x.bbox.y1);});
       L.push({t:t,y0:y0,y1:y1,yuk:y1-y0,x:ws[0].bbox.x0,x2:ws[ws.length-1].bbox.x1});
     });
@@ -2553,7 +2554,42 @@ var SEKIL = (function () {
     return out;
   }
   /* fotoğraf/taranmış sayfa: sayfayı çiz, Tesseract (tur) ile oku, sözcükleri PDF.js öğelerine çevirip aynı satır kurucudan geçir */
+  /* Android uygulamasında cihaz içi ML Kit metin tanıma (MetinTanima eklentisi): Tesseract'tan çok daha hızlı, internetsiz */
+  var sbMlk;
+  function sbMlKit(){
+    if(sbMlk!==undefined)return sbMlk;sbMlk=null;
+    try{var C=window.Capacitor;
+      if(C&&C.isNativePlatform&&C.isNativePlatform()){
+        var p=null;try{if(C.registerPlugin)p=C.registerPlugin('MetinTanima');}catch(e1){}
+        if(!p&&C.Plugins)p=C.Plugins.MetinTanima;
+        if(p&&typeof p.oku==='function')sbMlk=p;
+      }
+    }catch(e){sbMlk=null;}
+    return sbMlk;
+  }
+  /* ML Kit çıktısı -> Tesseract satır biçimi (sbOcrSatirlar aynı kalır) */
+  function sbMlSatirlar(r){
+    return ((r&&r.satirlar)||[]).map(function(l){
+      var ws=(l.w&&l.w.length?l.w:[{t:l.t,x0:l.x0,y0:l.y0,x1:l.x1,y1:l.y1,g:l.g}]).filter(function(x){return x&&x.t&&x.x1!=null;});
+      return {words:ws.map(function(x){return {text:x.t,bbox:{x0:x.x0,y0:x.y0,x1:x.x1,y1:x.y1},confidence:x.g==null?null:x.g};})};
+    });
+  }
   async function sbOcrSayfa(pdf,no,oz){
+    var ml=sbMlKit();
+    if(ml){
+      try{
+        var pg=await pdf.getPage(no),u1=pg.getViewport({scale:1});
+        var ol=Math.min(3,2000/Math.max(1,u1.width)),vpm=pg.getViewport({scale:ol});
+        var cm=document.createElement('canvas');cm.width=Math.floor(vpm.width);cm.height=Math.floor(vpm.height);
+        var cx=cm.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cm.width,cm.height);
+        await pg.render({canvasContext:cx,viewport:vpm}).promise;pg.cleanup();
+        var HM=cm.height,veri=cm.toDataURL('image/jpeg',.9);cm.width=cm.height=0;
+        var rm=await ml.oku({resim:veri});
+        var sm=sbOcrSatirlar(sbMlSatirlar(rm),ol,HM,'ml'),sy=0;sm.w=u1.width;sm.h=u1.height;
+        sm.forEach(function(l){sy+=sbPuan(l.t);});
+        return {s:sm,say:sy,k:sy>=40?sbKalite(sm):0,ml:true};
+      }catch(e){/* eklenti hata verirse Tesseract'a düş */}
+    }
     var w=await ocrIsci();
     var page=await pdf.getPage(no),v1=page.getViewport({scale:1});
     var olcek=Math.min(3,1800/Math.max(1,v1.width)),vp=page.getViewport({scale:olcek});
@@ -2608,12 +2644,12 @@ var SEKIL = (function () {
         await sbBekle();
       }
       if(kuyruk.length){
-        var ilkOcr=!window.Tesseract;
+        var ilkOcr=!window.Tesseract&&!sbMlKit();
         for(var q=0;q<kuyruk.length;q++){
           if(SB!==S){try{pdf.destroy();}catch(e){}return;}
           var no=kuyruk[q],E=eski[no],oc=null;
-          ilerle((ilkOcr&&!q?'Okuma motoru indiriliyor… ':'')+'Fotoğraf sayfası okunuyor '+(q+1)+'/'+kuyruk.length+' (s.'+no+')',.5+.4*q/kuyruk.length);
-          try{oc=await sbOcrSayfa(pdf,no,oz);}catch(e){oc=null;if(!q&&!window.Tesseract)break;}   // motor inmediyse (çevrimdışı) kalan sayfaları deneme
+          ilerle((ilkOcr&&!q&&!sbMlKit()?'Okuma motoru indiriliyor… ':'')+'Fotoğraf sayfası okunuyor '+(q+1)+'/'+kuyruk.length+' (s.'+no+')',.5+.4*q/kuyruk.length);
+          try{oc=await sbOcrSayfa(pdf,no,oz);}catch(e){oc=null;if(!q&&!window.Tesseract&&!sbMlKit())break;}   // motor inmediyse (çevrimdışı) kalan sayfaları deneme
           var ok_=oc&&oc.say>=40?oc.k:0;
           if(oc&&oc.say>=40&&ok_>=Math.max(.6,E.k)){sayfalar[no-1]=oc.s;ocrSay++;metinli++;}
           else if(E.say>=40&&E.k>=.6){sayfalar[no-1]=E.s;metinli++;}

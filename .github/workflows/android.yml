@@ -122,6 +122,8 @@ jobs:
           D=$(dirname "$F")
           # Sıkı mod: ekranın kapanması ile uygulamadan çıkışı ayırt eden yerel eklenti (izin gerektirmez)
           cp android-ayar/EkranDurumPlugin.java "$D/EkranDurumPlugin.java"
+          # Özet motoru: cihaz içi metin tanıma (ML Kit, model APK içinde; internet gerekmez)
+          cp android-ayar/MetinTanimaPlugin.java "$D/MetinTanimaPlugin.java"
           cat > "$F" <<'JAVA'
           package com.lexodak.app;
 
@@ -138,6 +140,7 @@ jobs:
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   registerPlugin(EkranDurumPlugin.class);
+                  registerPlugin(MetinTanimaPlugin.class);
                   super.onCreate(savedInstanceState);
                   View web = getBridge().getWebView();
                   View kap = (View) web.getParent();
@@ -161,6 +164,11 @@ jobs:
           echo "LEX_SURUM_KODU=$((SURUM * 100 + GITHUB_RUN_ATTEMPT))" >> $GITHUB_ENV
           echo "LEX_SURUM_ADI=1.0.$SURUM" >> $GITHUB_ENV
           cat >> android/app/build.gradle <<'GRADLE'
+
+          // ---- Lex Odak: cihaz içi metin tanıma (özet motoru, taranmış sayfalar) ----
+          dependencies {
+              implementation 'com.google.mlkit:text-recognition:16.0.1'
+          }
 
           // ---- Lex Odak: sürüm numarası ve Play yükleme imzası (CI ortam değişkenlerinden) ----
           android {

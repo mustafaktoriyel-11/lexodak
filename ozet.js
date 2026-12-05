@@ -971,12 +971,22 @@ var LEXOZET = (function () {
     }
     var esik = Math.max(3, Math.ceil(0.3 * np));
     /* OCR yazım farklarına dayanıklı sayım: anahtarı en çok 3 harf farklı olanlar aynı satır sayılır */
-    if (np >= 6 && herKey.length <= 4000) {
-      herKey.forEach(function (a) {
-        if (sayHer[a.k] !== undefined) { return; }
-        var sayfalar = {};
-        herKey.forEach(function (b) { if (!sayfalar[b.p] && Math.abs(a.k.length - b.k.length) <= 3 && harfFark(a.k, b.k, 3) <= 3) { sayfalar[b.p] = 1; } });
-        sayHer[a.k] = Object.keys(sayfalar).length;
+    if (np >= 6) {
+      /* hız: önce birebir sayım; bulanık karşılaştırma yalnızca birden çok sayfada geçen anahtarlara karşı
+         (85 sayfalık notta tüm çiftleri karşılaştırmak saniyeler sürüyordu) */
+      var tamSay = {}, tamSayfa = {};
+      herKey.forEach(function (a) { if (!tamSayfa[a.k]) { tamSayfa[a.k] = {}; } if (!tamSayfa[a.k][a.p]) { tamSayfa[a.k][a.p] = 1; tamSay[a.k] = (tamSay[a.k] || 0) + 1; } });
+      /* karşılaştırma adayları: sayfa kenarında (ilk/son 3 satır) görülen anahtarlar + birden çok sayfada geçenler */
+      var aday = Object.keys(tamSay).filter(function (k) { return say[k] || tamSay[k] >= 2; });
+      if (aday.length > 600) { aday.sort(function (x, y) { return (say[y] || 0) + tamSay[y] - (say[x] || 0) - tamSay[x]; }); aday = aday.slice(0, 600); }
+      Object.keys(tamSay).forEach(function (k) {
+        var sayfalar = {}, q;
+        for (q in tamSayfa[k]) { if (tamSayfa[k].hasOwnProperty(q)) { sayfalar[q] = 1; } }
+        aday.forEach(function (pk) {
+          if (pk === k || Math.abs(pk.length - k.length) > 3 || harfFark(pk, k, 3) > 3) { return; }
+          for (var q2 in tamSayfa[pk]) { if (tamSayfa[pk].hasOwnProperty(q2)) { sayfalar[q2] = 1; } }
+        });
+        sayHer[k] = Object.keys(sayfalar).length;
       });
     }
     for (pi = 0; pi < np; pi++) {
@@ -3089,13 +3099,20 @@ var LEXOZET = (function () {
     var kelSay = {};
     heads.forEach(function (h) { (String(h.t).match(/[A-Za-zÇĞİÖŞÜçğıöşüâîû]+/g) || []).forEach(function (w) { kelSay[w] = (kelSay[w] || 0) + 1; }); });
     var kelL = Object.keys(kelSay);
+    var duzBel = {};
     function duzelt(t) {
       return String(t).replace(/[A-Za-zÇĞİÖŞÜçğıöşüâîû]+/g, function (w) {
         if (w.length < 4) { return w; }
-        var en = w, es = kelSay[w] || 0, lw = kat(lc(w));
-        kelL.forEach(function (v) { var lv = kat(lc(v)); if (v !== w && Math.abs(v.length - w.length) <= 1 && harfFark(lv, lw, 1) <= 1 && (kelSay[v] > es || (kelSay[v] === es && v.length > en.length))) { en = v; es = kelSay[v]; } });
-        return en;
+        if (duzBel.hasOwnProperty(w)) { return duzBel[w]; }
+        duzBel[w] = duzelt1(w); return duzBel[w];
       });
+    }
+    function duzelt1(w) {
+      return (function () {
+        var en = w, es = kelSay[w] || 0, lw = kat(lc(w));
+        kelL.forEach(function (v) { if (v === w || Math.abs(v.length - w.length) > 1) { return; } var lv = kat(lc(v)); if (harfFark(lv, lw, 1) <= 1 && (kelSay[v] > es || (kelSay[v] === es && v.length > en.length))) { en = v; es = kelSay[v]; } });
+        return en;
+      })();
     }
 
     /* A) ortak alt başlıklar */

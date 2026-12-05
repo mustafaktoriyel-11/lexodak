@@ -2852,9 +2852,9 @@ var SEKIL = (function () {
     var ek='';
     if(o.maddeler&&o.maddeler.length){
       ek='<ul>'+o.maddeler.map(function(t){return '<li>'+esc(t)+'</li>';}).join('');
-      if(o.daha>0)ek+='<li class="sb-daha">…ve '+o.daha+' madde daha</li>';
+
       ek+='</ul>';
-    }else if(o.daha>0)ek='<ul><li class="sb-daha">…ve '+o.daha+' madde daha</li></ul>';
+    }
     return ek;
   }
   function sbOge(k,x){
@@ -3052,7 +3052,7 @@ var SEKIL = (function () {
         l.forEach(function(x){
           var o=x.o,bs=o.baslik||'';
           if(bs!==on){if(bs)B.push({tip:'grup',t:sbKes(bs,100)});on=bs;}
-          var alt=(o.maddeler||[]).slice();if(o.daha>0)alt.push('…ve '+o.daha+' madde daha');
+          var alt=(o.maddeler||[]).slice();
           if(o.t)B.push({tip:'madde',t:o.t,sayfa:o.sayfa,alt:alt});
           else alt.forEach(function(t,i){B.push({tip:'madde',t:t,sayfa:i===0?o.sayfa:0});});
         });
@@ -3077,7 +3077,7 @@ var SEKIL = (function () {
         });
       }else{
         l.forEach(function(x){
-          var alt=(x.o.maddeler||[]).slice();if(x.o.daha>0)alt.push('…ve '+x.o.daha+' madde daha');
+          var alt=(x.o.maddeler||[]).slice();
           B.push({tip:'madde',t:(k==='y'&&x.o.ad?x.o.ad+': ':'')+(x.o.t||''),sayfa:x.o.sayfa,alt:alt});
         });
       }

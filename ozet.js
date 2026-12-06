@@ -3677,6 +3677,21 @@ var LEXOZET = (function () {
     });
     return out;
   }
+  /* sayfanın tamamı şema/kavram haritası mı (fotoğraflanmış ders şeması, akış diyagramı)? Metni cümle değil, sayfaya
+     yayılmış kısa parçalar: cümle gibi satır çok az, satırlar en az 3 ayrı sütunda başlıyor. Böyle sayfa cümlelere
+     bölünürse anlamsız parçalar çıkar; sayfa resim olarak alınır. */
+  function semaSayfasiMi(satir, sw) {
+    var L = (satir || []).filter(function (l) { return /[A-Za-zÇĞİÖŞÜçğıöşü]{3,}/.test(l.t); });
+    if (L.length < 12) { return false; }
+    var cumle = 0, kel = [];
+    L.forEach(function (l) { var k = kelimeSay(l.t); kel.push(k); if (k >= 7 && /[.!?:;]["”)]?$/.test(l.t)) { cumle++; } });
+    var ort = kel.reduce(function (a, b) { return a + b; }, 0) / kel.length, tire = L.filter(function (l) { return /[a-zçğıöşü]-$/.test(l.t); }).length;
+    if (cumle / L.length >= 0.2 || ort > 3.3 || medyan(kel) > 3 || tire > 1) { return false; }   /* düzyazı satırı ortalama 4-7 kelime */
+    var W = sw || Math.max.apply(null, L.map(function (l) { return l.x2 || l.x || 0; })) || 600, bant = {};
+    L.forEach(function (l) { var b = Math.min(5, Math.floor((l.x || 0) / W * 6)); bant[b] = (bant[b] || 0) + 1; });
+    var dolu = Object.keys(bant).filter(function (b) { return bant[b] >= 3; }).length;
+    return dolu >= 3;
+  }
   function tabloBolgeleri(ol, OPS, sw, sh, satirlar, vurgular) {
     var ctm = [1, 0, 0, 1, 0, 0], yig = [], kutular = [], i, dolgu = '#000000', dyig = [];
     for (i = 0; i < ol.fnArray.length; i++) {
@@ -4179,7 +4194,7 @@ var LEXOZET = (function () {
   }
 
   return {
-    sablon: sablon, sikistir: sikistir, tabloBolgeleri: tabloBolgeleri, vurguMetinleri: vurguMetinleri,
+    sablon: sablon, sikistir: sikistir, tabloBolgeleri: tabloBolgeleri, vurguMetinleri: vurguMetinleri, semaSayfasiMi: semaSayfasiMi,
     metindenSayfalar: metindenSayfalar,
     pdfjsSatirlar: pdfjsSatirlar,
     cumleBol: bol,

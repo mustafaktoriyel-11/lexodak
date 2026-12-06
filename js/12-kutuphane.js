@@ -2646,7 +2646,7 @@ var SEKIL = (function () {
       };
       pdf=await gorev.promise;
     }catch(e){if(SB===S)sbMesaj('<b>PDF okunamadı</b>Dosya şifreli ya da bozuk olabilir.');return;}
-    var gorsel=[],fosfor=[];
+    var gorsel=[],fosfor=[],semaSay=0;
     var n=pdf.numPages, sayfalar=[], metinli=0, tarama=0, ocrSay=0, okunamayan=0, kuyruk=[], eski={};
     try{
       for(i=1;i<=n;i++){
@@ -2678,7 +2678,7 @@ var SEKIL = (function () {
               // uyarı kutusu resim olmaz (kitapta yüzlerce olabilir): metni saklanır, özete giren cümlesi kutunun tamamıyla gösterilir
               var src=TB.tur==="tablo"?await sbBolgeResim(pg,TB,ph):null;if(TB.tur==="tablo"&&!src)continue;
               var icT=satir.filter(function(l){var x=(l.x+(l.x2||l.x))/2;return l.y>=TB.y0-1&&l.y<=TB.y1+1&&x>=TB.x0&&x<=TB.x1;});
-              gorsel.push({s:i,tur:TB.tur,yo:+(1-TB.y1/ph).toFixed(3),gm:+((TB.x1-TB.x0+8)*.3528).toFixed(1),hm:+((TB.y1-TB.y0+8)*.3528).toFixed(1),src:src||undefined,metin:icT.map(function(l){return l.t;}).join(' ').slice(0,600)});
+              gorsel.push({s:i,tur:TB.tur,sema:TB.sema?1:undefined,yo:+(1-TB.y1/ph).toFixed(3),gm:+((TB.x1-TB.x0+8)*.3528).toFixed(1),hm:+((TB.y1-TB.y0+8)*.3528).toFixed(1),src:src||undefined,metin:icT.map(function(l){return l.t;}).join(' ').slice(0,600)});
               if(TB.tur==="tablo"){var icS=icT,w0=satir.w,h0=satir.h;satir=satir.filter(function(l){return icS.indexOf(l)<0;});satir.w=w0;satir.h=h0;}
             }
           }catch(e){}}
@@ -2704,15 +2704,28 @@ var SEKIL = (function () {
         // OCR hiç çalışamadıysa: makul kalitedeki eski katmanları yine de kullan
         for(var r2=0;r2<kuyruk.length;r2++){var nn=kuyruk[r2],EE=eski[nn];if(!sayfalar[nn-1].length&&EE.say>=40&&EE.k>=.6&&!ocrSay){sayfalar[nn-1]=EE.s;metinli++;}}
       }
+      // sayfanın tamamı şema/kavram haritası (fotoğraflanmış ders şeması): cümleye bölünürse anlamsız parçalar çıkar, sayfa resim olarak alınır
+      if(oz.semaSayfasiMi){
+        for(var si=0;si<sayfalar.length;si++){
+          var SP=sayfalar[si];if(!SP||!SP.length||!oz.semaSayfasiMi(SP,SP.w))continue;
+          if(gorsel.filter(function(g){return g.src;}).length>=SB_RESIM_TAVAN)break;
+          try{
+            var pgS=await pdf.getPage(si+1),vpS=pgS.getViewport({scale:1}),srcS=await sbBolgeResim(pgS,{x0:0,y0:0,x1:vpS.width,y1:vpS.height},vpS.height);
+            if(srcS){gorsel.push({s:si+1,tur:'tablo',sema:1,tam:1,yo:0,gm:+(vpS.width*.3528).toFixed(1),hm:+(vpS.height*.3528).toFixed(1),src:srcS,metin:''});sayfalar[si]=[];metinli--;semaSay++;}
+            pgS.cleanup();
+          }catch(e){}
+        }
+      }
     }catch(e){try{pdf.destroy();}catch(x){}if(SB===S)sbMesaj('<b>PDF okunamadı</b>Okuma sırasında bir sorun çıktı. Tekrar dene.');return;}
     try{pdf.destroy();}catch(e){}
     if(SB!==S)return;
-    if(!metinli){
+    if(!metinli&&!semaSay){
       sbMesaj(kuyruk.length&&!window.Tesseract?'<b>Okuma motoru indirilemedi</b>Bu notun sayfaları fotoğraf. Fotoğrafları okumak için gereken motor ilk kullanımda internetten bir kez iner (~5 MB). İnternete bağlanıp tekrar dene.':'<b>Sayfalar okunamadı</b>Fotoğraflar çok bulanık ya da el yazısı olabilir. Sayfaları düz, tam karşıdan ve iyi ışıkta yeniden çekip dene.');
       return;
     }
     var r,rk,ru;
-    try{
+    if(!metinli){var bosR={mod:'ozet',ozet:[],tanimlar:[],sartlar:[],istisnalar:[],atiflar:[],kanunlar:[],kararlar:[],gorusler:[],ornekler:[],sinavNotlari:[],ekBilgi:[],tablolar:[]};r=rk=ru=bosR;}
+    else try{
       // aşamalar: sayfa okuma %0-45, fotoğraf okuma %45-75, özetler %75-97 (ayrı iş parçacığında: arayüz donmaz, çubuk akıcı ilerler)
       var b0=kuyruk.length?.75:.5;
       ilerle('Metin düzenleniyor…',b0);await sbBoya();
@@ -3095,14 +3108,14 @@ var SEKIL = (function () {
     if(s.not&&s.not.trim()){B.push({tip:'bolum',t:'Notum'});B.push({tip:'p',t:s.not.trim()});}
     SB_BOL.forEach(function(b){
       var k=b[0];if(k==='q')return;
-      var l=sbGorunur(k);if(!l.length)return;
+      var l=sbGorunur(k);if(!l.length&&!(k==='z'&&(SB_GORSEL.l||[]).some(function(g){return g.src;})))return;
       B.push({tip:'bolum',t:b[1]});
       if(k==='y')B.push({tip:'etiket',t:'Notu derleyen eklemiş; hocanın ifadesi değildir.'});
       if(k==='z'){
         if(sbIskelet())B.push({tip:'etiket',t:'Bu not zaten özet niteliğinde; kısaltmak yerine yapısı gösteriliyor.'});
         var on=null,G=(SB_GORSEL.l||[]).filter(function(g){return g.tur==='tablo'&&g.src;}).slice().sort(function(a,b){return a.s-b.s||a.yo-b.yo;}),gi=0;
         var KT=(SB_GORSEL.l||[]).filter(function(g){return g.tur==='kutu'&&g.metin;}).map(function(g){var t=String(g.metin).replace(/([a-zçğıöşüâîû])- ([a-zçğıöşüâîû])/g,'$1$2');return {s:g.s,n:sbNormAd(t).replace(/ /g,''),t:t,bas:false};});
-        var gorselBas=function(sinir){while(gi<G.length&&(sinir===null||G[gi].s<sinir)){var g=G[gi++];B.push({tip:'resim',src:g.src,gm:g.gm,hm:g.hm,sayfa:g.s,tur:g.tur});}};
+        var gorselBas=function(sinir){while(gi<G.length&&(sinir===null||G[gi].s<sinir)){var g=G[gi++];B.push({tip:'resim',src:g.src,gm:g.gm,hm:g.hm,sayfa:g.s,tur:g.tur,sema:g.sema,tam:g.tam});}};
         l.forEach(function(x){
           var o=x.o,bs=o.baslik||'';
           gorselBas(o.sayfa||0);
@@ -3311,7 +3324,7 @@ var SEKIL = (function () {
         yer(hm+7);y+=1;
         try{doc.addImage(b.src,'JPEG',M+(GEN-gm)/2,y,gm,hm,undefined,'FAST');}catch(e){}
         y+=hm+.8;yaz('normal',8.5);doc.setTextColor(120,104,108);
-        doc.text((b.tur==='kutu'?'Kaynaktaki uyarı kutusu':'Kaynaktaki tablo')+' (s. '+b.sayfa+')',M+(GEN+gm)/2,y+8.5*PT*.82,{align:'right'});
+        doc.text((b.tam?'Kaynaktaki şema sayfası':b.sema?'Kaynaktaki şema':b.tur==='kutu'?'Kaynaktaki uyarı kutusu':'Kaynaktaki tablo')+' (s. '+b.sayfa+')',M+(GEN+gm)/2,y+8.5*PT*.82,{align:'right'});
         doc.setTextColor(0,0,0);y+=sat(8.5)+2.5;
       }
     });

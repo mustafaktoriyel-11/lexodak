@@ -1364,7 +1364,25 @@ var LEXOZET = (function () {
       return false;
     }
 
+    /* numarasız büyük harfli/iri satırın hiçbir kelimesi metnin başka yerinde geçmiyorsa: kenar karalaması, damga, OCR
+       gürültüsü ("VURUR SOON") — başlık değil */
+    var SOZL = null;
+    function sozSay(w) {
+      if (!SOZL) {
+        SOZL = {};
+        for (var q = 0; q < L.length; q++) { String(L[q].t).split(/[^A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+/).forEach(function (x) { if (x.length >= 4) { var k = lc(x).slice(0, 5); SOZL[k] = (SOZL[k] || 0) + 1; } }); }
+      }
+      return SOZL[lc(w).slice(0, 5)] || 0;
+    }
     function baslikTuru(i) {
+      var r = baslikTuru0(i);
+      if (r && (r.kind === 'caps' || r.kind === 'font') && L.length >= 60) {
+        var ks = String(L[i].t).split(/[^A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+/).filter(function (x) { return x.length >= 4; });
+        if (ks.length && ks.every(function (x) { return sozSay(x) <= 1; })) { return null; }
+      }
+      return r;
+    }
+    function baslikTuru0(i) {
       var ln = L[i], t = ln.t, len = t.length, m;
       /* kitap stili: "a) Zenginleşme kavramı:" / "2. Bu zenginleşme ... olmalıdır:" — iki noktayla biten kısa başlık;
          ardından paragraf numarası (2656.) ya da büyük harfle başlayan yeni paragraf gelir */
@@ -3607,7 +3625,9 @@ var LEXOZET = (function () {
       y.sutunlar = tut.map(function (c2) { return bas[c2]; });
       y.satirlar = sat.map(function (rr) { return tut.map(function (c2) { return rr[c2] || ''; }); })
         .filter(function (rr) { return rr.join('').length > 0; });
-      if (y.satirlar.length) { out.push(y); }
+      /* tek satırlık ya da başlıkları kısa/numara olan "tablo" ("7. | Hafta"): sayfa düzeni yanılgısı */
+      var basAnlam = y.sutunlar.filter(function (h) { return /[A-Za-zÇĞİÖŞÜçğıöşü]{3,}/.test(h) && !/^\d{1,2}\.?$/.test(h); }).length;
+      if (y.satirlar.length >= 2 && basAnlam >= 1) { out.push(y); }
     });
     return out;
   }

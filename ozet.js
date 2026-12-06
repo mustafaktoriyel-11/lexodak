@@ -3075,6 +3075,45 @@ var LEXOZET = (function () {
   }
 
   /* cikti: baslik gosterimi (Title Case) ve tum metinlerde son temizlik */
+  /* Cümle sıkıştırma: yalnızca SİLER (kelime eklemez, sırayı bozmaz). Silinebilenler kapalı listedir:
+     cümle başı konuşma dolguları, sondaki onay ekleri ("…, değil mi?", "… diyoruz"), birebir vurgu tekrarı
+     ("sadece ve sadece"), iki noktadan önceki bilgi taşımayan çerçeve ("Bir daha vurgulayacak olursam:").
+     Olumsuzluk, şart, sayı, tırnak ve parantez içine dokunulmaz; şüphede cümlenin aslı kalır. */
+  var SK_BAS = /^(?:(?:şimdi|peki|tamam|bakınız|bakın|evet|hatırlayın lütfen|hatırlayın|hani|yani|o halde|dolayısıyla|gelelim)\s*[,:]?\s+|(?:şimdi\s+)?baktığımız zaman(?:\s+burada)?\s+|(?:bir daha vurgulayacak olursam|tekrar edecek olursam|bir kez daha söyleyeyim|şunu da söyleyeyim|hüküm de şöyle|hükmün kendisi şöyle)\s*:\s*)/i;
+  var SK_SON = /(?:,\s*değil mi\s*\?|\s+(?:diyoruz|diyebiliriz|diyorum)\s*[.]|,\s*(?:değil mi|öyle değil mi)\s*[.])$/i;
+  function kelimeler(t) { return lc(t).replace(/[^a-zçğıöşüâîû0-9\s]/g, ' ').split(/\s+/).filter(Boolean); }
+  function sikistir(t) {
+    if (!t || t.length < 25) { return t; }
+    var asil = t, y = t, d = 0, m;
+    if (!/^["“«(]/.test(y)) {
+      while (d++ < 3 && (m = SK_BAS.exec(y))) {
+        var kalan = y.slice(m[0].length);
+        if (!kalan || kelimeSay(kalan) < 5) { break; }
+        y = kalan;
+      }
+    }
+    if (SK_SON.test(y) && !/["”»]\s*[.?]?$/.test(y)) { y = y.replace(SK_SON, '.'); }
+    /* birebir vurgu tekrarı: "sadece ve sadece", "mutlaka ve mutlaka" (tırnak dışında) */
+    if (!/["“”«»]/.test(y)) {
+      y = y.replace(/(^|\s)([A-Za-zÇĞİÖŞÜçğıöşü]{3,}) ve ([A-Za-zÇĞİÖŞÜçğıöşü]{3,})(?=[\s,.;:])/g, function (h, o, x1, x2) { return lc(x1) === lc(x2) ? o + x1 : h; });
+      /* cümle içi dolgu: ", değil mi," / ", yani," / " acaba " */
+      y = y.replace(/,\s*değil mi\s*,/gi, ',').replace(/,\s*yani\s*,/gi, ',').replace(/(\S)\s+acaba\s+(?=\S)/gi, '$1 ');
+    }
+    if (y === asil) { return asil; }
+    /* güvenlik: silinen her kelime izinli listede olmalı; olumsuzluk/şart kelimesi silinmemeli */
+    var IZIN = { 'şimdi': 1, 'peki': 1, 'tamam': 1, 'bakınız': 1, 'bakın': 1, 'evet': 1, 'hatırlayın': 1, 'lütfen': 1, 'hani': 1, 'yani': 1, 'o': 1, 'halde': 1, 'dolayısıyla': 1, 'gelelim': 1, 'baktığımız': 1, 'zaman': 1, 'burada': 1, 'bir': 1, 'daha': 1, 'vurgulayacak': 1, 'olursam': 1, 'tekrar': 1, 'edecek': 1, 'kez': 1, 'söyleyeyim': 1, 'şunu': 1, 'da': 1, 'de': 1, 'hüküm': 1, 'şöyle': 1, 'hükmün': 1, 'kendisi': 1, 'değil': 1, 'mi': 1, 'öyle': 1, 'diyoruz': 1, 'diyebiliriz': 1, 'diyorum': 1, 've': 1, 'acaba': 1 };
+    var say = {}, a = kelimeler(asil), b = kelimeler(y), k;
+    a.forEach(function (w) { say[w] = (say[w] || 0) + 1; });
+    b.forEach(function (w) { say[w] = (say[w] || 0) - 1; });
+    for (k in say) {
+      if (!say.hasOwnProperty(k) || say[k] <= 0) { continue; }
+      if (!IZIN[k] && !(say[k] === 1 && a.indexOf(k) >= 0 && b.indexOf(k) >= 0)) { return asil; }   /* tekrar silme: kelime cümlede kalıyor */
+    }
+    if (/değil mi/i.test(asil) && /\bdeğil\b/i.test(asil.replace(/,?\s*değil mi\s*[?.]?\s*$/i, '')) !== /\bdeğil\b/i.test(y)) { return asil; }
+    if (kelimeSay(y) < 4 || !/[.!?…"”)]$/.test(y)) { return asil; }
+    return y.charAt(0).toLocaleUpperCase('tr-TR') + y.slice(1);
+  }
+
   function cikisDuzelt(R) {
     var bgm = {};
     function bg(t) { if (!t) { return t; } if (bgm[t] === undefined) { bgm[t] = sonTemizle(baslikBicim(t)); } return bgm[t]; }
@@ -3084,10 +3123,10 @@ var LEXOZET = (function () {
       for (j = 0; j < R[K[i]].length; j++) {
         x = R[K[i]][j];
         if (x.baslik) { x.baslik = bg(x.baslik); }
-        if (x.t) { x.t = sonTemizle(x.t); }
+        if (x.t) { x.t = sikistir(sonTemizle(x.t)); }
         if (x.terim) { x.terim = sonTemizle(x.terim); }
         if (x.etiket) { x.etiket = sonTemizle(x.etiket); }
-        if (x.maddeler) { x.maddeler = x.maddeler.map(sonTemizle); }
+        if (x.maddeler) { x.maddeler = x.maddeler.map(function (mm) { return sikistir(sonTemizle(mm)); }); }
       }
     }
     for (i = 0; i < R.basliklar.length; i++) { R.basliklar[i].t = bg(R.basliklar[i].t); }
@@ -3763,7 +3802,7 @@ var LEXOZET = (function () {
   }
 
   return {
-    sablon: sablon,
+    sablon: sablon, sikistir: sikistir,
     metindenSayfalar: metindenSayfalar,
     pdfjsSatirlar: pdfjsSatirlar,
     cumleBol: bol,

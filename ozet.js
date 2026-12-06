@@ -2336,6 +2336,21 @@ var LEXOZET = (function () {
   function vurguNorm(x) { return lc(String(x || '')).replace(/([a-zçğıöşüâîû])- ([a-zçğıöşüâîû])/g, '$1$2').replace(/[^a-z0-9çğıöşüâîû]+/g, ''); }
   function ozetle(units, heads, opts, qaModu) {
     var VURGU = ((opts && opts.vurgu) || []).map(function (v) { return { s: v.s, n: vurguNorm(v.t) }; });
+    /* okurun kalemle altını çizdiği satırlar (taranmış/fotoğraf kitap): sayfa → 12 harflik parçalar; cümlenin ne kadarı çizili */
+    var CIZ = {}, cizVar = false;
+    ((opts && opts.cizgi) || []).forEach(function (v) {
+      var n = vurguNorm(v.t); if (n.length < 10) { return; }
+      var L = CIZ[v.s] = CIZ[v.s] || [];
+      for (var q = 0; q + 12 <= n.length; q += 12) { L.push(n.slice(q, q + 12)); }
+      cizVar = true;
+    });
+    function cizOran(t, sayfa) {
+      if (!cizVar || !sayfa) { return 0; }
+      var n = vurguNorm(t); if (n.length < 20) { return 0; }
+      var bul = 0, gor = {};
+      [sayfa - 1, sayfa, sayfa + 1].forEach(function (sy) { (CIZ[sy] || []).forEach(function (c) { if (!gor[c] && n.indexOf(c) >= 0) { gor[c] = 1; bul += 12; } }); });
+      return Math.min(1, bul / n.length);
+    }
     var oran = typeof opts.oran === 'number' ? opts.oran : 0.2;
     var cand = [], i, j;
     for (i = 0; i < units.length; i++) {
@@ -2427,6 +2442,8 @@ var LEXOZET = (function () {
         var vn = vurguNorm(x.t).slice(0, 50);
         if (vn.length > 20) { for (var vz = 0; vz < VURGU.length; vz++) { if (Math.abs(VURGU[vz].s - x.sayfa) <= 1 && VURGU[vz].n.indexOf(vn) >= 0) { sc += AY('kutuBonus', 0.5); break; } } }
       }
+      /* altı çizili: okurun "burası önemli" işareti */
+      if (cizVar && x.sayfa) { var co = cizOran(x.t, x.sayfa); if (co >= 0.5) { sc += AY('cizgiBonus', 0.55); } else if (co >= 0.25) { sc += AY('cizgiYari', 0.3); } }
       if (/\?["”]?$/.test(x.t)) { sc -= AY('soru', 0.4); }
       /* uzun kanun/karar alıntısı ("…şöyle düzenlenmiştir: “(1) … (2) …”"): metnin çoğu tırnak içindeyse kitabın kendi anlatımı değildir */
       var tirIc = 0, tm, reT = /[“"«]([^”"»]{20,})[”"»]?/g;

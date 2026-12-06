@@ -1,11 +1,19 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 6 Aralık 2026 · Son web/APK sürümü: **v261**
+Tarih: 6 Aralık 2026 · Son web/APK sürümü: **v265**
 
 ## Durum özeti
 - Repo: `mustafaktoriyel-11/lexodak` (public). Web sürümü kökte (lexodak.com), Android sürümü Capacitor 8.6 kabuğu.
 - Odak Okuma (özet motoru `ozet.js` + `ozet-isci.js`) bitmiş kabul edildi. **Motor iyileştirmesi durduruldu.** Yalnız kullanıcıdan gelen gerçek hata raporlarıyla dokunulacak.
 - Son eklenenler (v261): Odak Okuma'da iki parmakla yakınlaştırma (panelde açınca tam ekran o yakınlıkta açılır, tam ekranda %100–300), gece okuma düğmesi (ay/güneş; sayfalar koyu zemin, tercih saklanır).
+
+## 6 Aralık akşamı yapılanlar (v262–v265) — yeni oturum buradan devam eder
+- **v262** Odak Okuma: İndir düğmesi durum gösterir (dönen halka → yeşil tik / kırmızı), panel açıkken `bildir()` mesajı panel üstünde `lex-tost` olarak çıkar (eskiden alttaki sayfada kalıp görünmüyordu). Hazırlanırken yükleme ekranı dikey ortada, altında cübbeli aslan (`#mf-aslan`) konuşma balonuyla sırayla cümle söyler (`SB_ASK_S`).
+- **v263** `LEX_DOSYA_KAYDET`: Android 11+ önceki kurulumdan kalan aynı adlı dosyanın üzerine yazmıyor → dolu adda `ad (2).pdf`… dener; hepsi reddedilirse paylaşım penceresi, hata nedeni gösterilir. **Mustafa telefonda denemedi; ikinci indirmenin "(2)" ile kaydolduğu teyit edilmeli.**
+- **v264** Motor son temizliği (`sonTemiz`/`yarimMi`, `sablon` → `sablon0` sarmalayıcı): yarım parça (virgül/;/:/noktasız biten) özetten çıkar, kenar paragraf no ("2621.") ve sona yapışık dipnot no ("…dır 2673.") atılır; m. 125, tarih, "sayılı" korunur.
+- **v265** Kalemle altı çizili satırlar önem işareti: `sbCizgiBul` (koyu <200, dikey 1–2 px genişletme, ≥30·s px yatay koşu, kalınlık ≤12·s, s=W/1075), `sbCizgiSatir` (satır altı bandı, kapsama ≥%30). OCR sayfalarında (ML Kit/Tesseract) aynı tuvalden; metin katmanlı taranmış sayfalarda `sbCizgiKatman` sayfayı ~1400 px çizer (ilk 3 taranmış sayfada çizgi yoksa gerisine bakılmaz). Motor: `opts.cizgi` → `cizOran` (12 harflik parçalar), ≥%50 → +0.55 (`cizgiBonus`), ≥%25 → +0.3. Test: kullanıcının borçlar hukuku taraması s.4'te 12 çizili satır bulundu (107 ms, 2000 px). **Telefonda denenmedi**; Mustafa'dan aynı PDF'le Kısa/Orta çıktısını göndermesi istenmeli. Test PDF'i depoda değil (kural).
+- Kalem çizgisini silip yeniden OCR denendi: kazanç çok küçük, uygulanmadı.
+- APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 
 ## Derleme düzeni (hazır)
 - `.github/workflows/android.yml`: commit mesajında `[apk]` varsa, elle başlatılınca ya da her gece çalışır.

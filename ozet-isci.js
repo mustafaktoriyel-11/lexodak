@@ -6,7 +6,7 @@ self.onmessage = function (e) {
   try {
     var sonuc = {};
     (d.oranlar || [0.2, 0.1, 0.3]).forEach(function (o, i) {
-      sonuc[o] = LEXOZET.sablon(d.sayfalar, { oran: o, ad: d.ad, vurgu: d.vurgu || [], sayfaBoyutlari: d.boyut || null });
+      sonuc[o] = LEXOZET.sablon(d.sayfalar, { oran: o, ad: d.ad, vurgu: d.vurgu || [], cizgi: d.cizgi || [], sayfaBoyutlari: d.boyut || null });
       self.postMessage({ tur: 'adim', i: i });
     });
     self.postMessage({ tur: 'bitti', sonuc: sonuc });

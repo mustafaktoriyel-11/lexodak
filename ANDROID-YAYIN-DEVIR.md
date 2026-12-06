@@ -1,6 +1,6 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 6 Aralık 2026 · Son web/APK sürümü: **v271**
+Tarih: 6 Aralık 2026 · Son web/APK sürümü: **v272**
 
 ## Durum özeti
 - Repo: `mustafaktoriyel-11/lexodak` (public). Web sürümü kökte (lexodak.com), Android sürümü Capacitor 8.6 kabuğu.
@@ -22,6 +22,7 @@ Tarih: 6 Aralık 2026 · Son web/APK sürümü: **v271**
   - Telefonda denenmeli: son levhada yaklaşma/tırmanış hissi, tapınak kapısına dokunma.
 - **v269** Gündüz sütun bozulmaları: vektör sütunlar ham görseldeki sütunları tam örtmüyordu (başlıklarda merkeze bakan yan yüz kanadı, gövdelerde merkez tarafında 2–4 px taşma). Her sütun başlığına `cl-k` yan yüz çokgeni eklendi, gövde şeritleri merkez tarafında `max(3, .035w)` genişletildi. **v270** tabanlar da düzeltildi: ham görselde torus daha geniş, plintin merkeze bakan yan yüzü var; her sütuna geniş torus dikdörtgeni + `cl-k` plint yan yüzü eklendi, plint dış tarafta `max(2, .022W)` genişletildi.
 - **v271** Gece altın tonu `#E8C77A` (kum/bej kalıyordu) → `#EEC35A` daha doygun altın: sayaç, kayıt sayıları, Odak Okuma başlıkları, Ufuk başlığı.
+- **v272** v270'teki taban düzeltmesi asimetrikti (torus ve plint yan yüzü merkeze kaymış, özellikle sağ öndeki sütunlar çarpık). Yeniden yapıldı: torus kendi merkezine göre simetrik ve görseldeki genişliği örtecek kadar geniş; plint iki yandan `.06W` genişletildi, taban yan yüz çokgeni yok.
 - Kalem çizgisini silip yeniden OCR denendi: kazanç çok küçük, uygulanmadı.
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 

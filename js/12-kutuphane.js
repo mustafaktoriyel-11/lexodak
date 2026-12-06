@@ -3570,7 +3570,14 @@ var SEKIL = (function () {
       var ad=guvenliAd({ad:sbBaslik().dosya+' - Odak Okuma '+SB_AD[sbOK()].toLocaleLowerCase('tr'),tur:'pdf'}).replace(/\.pdf$/i,'')+'.pdf';
       if(sbYerel()&&window.LEX_DOSYA_KAYDET){
         try{var k=await window.LEX_DOSYA_KAYDET(blob,ad);ok=true;bildir('PDF indirildi · '+k.yol);}
-        catch(e){bildir('PDF kaydedilemedi.',true);}
+        catch(e){
+          // Belgeler klasörüne yazılamadı: paylaşım penceresiyle kaydetme yolu açılır (Dosyalarım/Drive'a kaydet)
+          var neden=String(e&&(e.message||e)||'').slice(0,80);
+          var so2=await window.LEX_DOSYA(blob,ad,'application/pdf',null,{baslik:sbBaslik().t+' - Odak Okuma'});
+          if(so2==='paylasildi'){ok=true;bildir('Belgeler klasörüne yazılamadı; paylaşım penceresinden kaydedebilirsin.');}
+          else if(so2==='iptal')ok=null;
+          else bildir('PDF kaydedilemedi'+(neden?' ('+neden+')':'')+'.',true);
+        }
       }else{
         var so=await window.LEX_DOSYA(blob,ad,'application/pdf',null,{baslik:sbBaslik().t+' - Odak Okuma',indir:true});
         if(so==='indirildi'||so==='paylasildi'){ok=true;bildir('PDF indirildi.');}

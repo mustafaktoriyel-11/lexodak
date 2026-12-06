@@ -11,15 +11,23 @@
   // Uygulamada dosyayı telefonun Belgeler/Lex Odak klasörüne kalıcı kaydet (Drive/Dosyalarım paylaşımda arka planda okuyamıyor). Söz: {yol, uri}
   window.LEX_DOSYA_KAYDET=async function(blob,ad){
     var P=window.Capacitor&&window.Capacitor.Plugins,Fs=P&&P.Filesystem;if(!Fs)throw new Error('Dosya sistemi yok');
-    ad=temiz(ad);var yol='Lex Odak/'+ad;
+    ad=temiz(ad);
     try{if(Fs.checkPermissions){var iz=await Fs.checkPermissions();if(iz&&iz.publicStorage&&iz.publicStorage!=='granted'&&Fs.requestPermissions)await Fs.requestPermissions();}}catch(e){}
-    var PARCA=3*1024*1024,w=null;
-    for(var o=0;o<Math.max(1,blob.size);o+=PARCA){
-      var d=await b64(blob.slice(o,o+PARCA));
-      if(o===0)w=await Fs.writeFile({path:yol,data:d,directory:'DOCUMENTS',recursive:true});
-      else await Fs.appendFile({path:yol,data:d,directory:'DOCUMENTS'});
+    var PARCA=3*1024*1024,parca=[];
+    for(var o=0;o<Math.max(1,blob.size);o+=PARCA)parca.push(await b64(blob.slice(o,o+PARCA)));
+    /* Android 11+: aynı adlı dosya uygulamanın önceki bir kurulumundan (ya da başka uygulamadan) kalmışsa üzerine yazılamaz ("izin yok").
+       Bu yüzden ad doluysa ya da yazma reddedilirse "ad (2).pdf", "ad (3).pdf"… denenir. */
+    var nk=ad.lastIndexOf('.'),kok=nk>0?ad.slice(0,nk):ad,uz=nk>0?ad.slice(nk):'',son=null;
+    for(var i=1;i<=30;i++){
+      var dad=i===1?ad:kok+' ('+i+')'+uz,dyol='Lex Odak/'+dad;
+      try{await Fs.stat({path:dyol,directory:'DOCUMENTS'});continue;}catch(e){}   // dosya var: sıradaki ad
+      try{
+        var w=await Fs.writeFile({path:dyol,data:parca[0],directory:'DOCUMENTS',recursive:true});
+        for(var j=1;j<parca.length;j++)await Fs.appendFile({path:dyol,data:parca[j],directory:'DOCUMENTS'});
+        return {yol:'Belgeler › Lex Odak › '+dad,uri:w&&w.uri};
+      }catch(e){son=e;}
     }
-    return {yol:'Belgeler › Lex Odak › '+ad,uri:w&&w.uri};
+    throw son||new Error('Kaydedilemedi');
   };
   window.LEX_DOSYA=async function(blob,ad,mime,metin,sec){
     sec=sec||{};window.LEX_DOSYA_HATA='';ad=temiz(ad);

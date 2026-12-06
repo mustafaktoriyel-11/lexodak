@@ -2498,6 +2498,8 @@ var SEKIL = (function () {
   }
   /* OCR katmanı satır sonu tirelerini atar ("ara" + "sındaki"). Belgenin kendi kelime dağarcığına bakarak birleştirir:
      birleşik hâli belgede geçiyorsa ya da iki parça da tek başına hiç geçmiyorsa. */
+  /* kısa notlarda sözcük dağarcığı küçük: sık geçen tam sözcükler hece parçası sanılıp birleştirilmesin ("olarak yer" -> "olarakyer") */
+  var SB_SIK={};('olarak olan olanlar olup olur olması olmak olmadan olmayan yer yeri yerde ile ve veya için gibi bir bu şu da de ki ise kadar daha çok en her hiç ancak ama fakat yani sonra önce göre karşı değil var yok kendi kendisi kişi kişiler hak haklar hakkı dava davayı karar kararı kanun yolu süre gün yıl ay iki üç tek başka aynı diğer tüm bütün ayrıca halde hallerde durumda sorumlu tarafından üzere arasında içinde dışında yapılır yapılabilir yapılan edilir edilen etmek eden mümkün gerekli gerekir şekilde biçimde tarih tarihi madde maddesi').split(' ').forEach(function(w){SB_SIK[w]=1;});
   function sbHeceBirlestir(sayfalar){
     function k(w){return String(w).toLocaleLowerCase('tr').replace(/[^a-zçğıöşüâîû]/g,'');}
     var say={},R=/^[a-zçğıöşüâîû]/;
@@ -2513,7 +2515,7 @@ var SEKIL = (function () {
         if(!mA||!mB||!R.test(b.t))continue;
         var pa=k(mA[2]),pb=k(mB[1]),bir=pa+pb;
         if(pa.length+pb.length<5)continue;
-        if(var_(bir)||(!var_(pa)&&!var_(pb)&&pb.length>=2&&(pa.length<=4||pb.length<=4))){
+        if(var_(bir)||(!var_(pa)&&!var_(pb)&&!SB_SIK[pa]&&!SB_SIK[pb]&&pb.length>=2&&(pa.length<=4||pb.length<=4))){
           a.t=a.t.slice(0,a.t.length-mA[2].length).replace(/\s+$/,'');
           b.t=mA[2]+b.t;n++;
           if(!a.t){s.splice(i,1);i--;}
@@ -2525,6 +2527,31 @@ var SEKIL = (function () {
   /* OCR satırları -> PDF.js textContent öğeleri (pdfjsSatirlar ile aynı satır kurucudan geçsin diye; birim: PDF noktası, y aşağıdan).
      Gürültü satırları (kalitesi düşük, tek-iki karakterlik kırıntılar) atılır; gövde satırlarının yüksekliği sayfa ortancasına oturtulur
      (OCR kutu yüksekliği harf biçimine göre oynar; aksi halde sıradan satırlar başlık/dipnot sanılır). */
+  /* iki sütunlu fotoğraf/şema sayfası: satırlar yalnız yüksekliğe göre dizilirse iki sütunun satırları iç içe geçer
+     ("…karar verir. bulunan hallerde mülki amirin…"). Sütun boşluğu bulunursa: sayfayı kesen satırlarla bantlara ayır,
+     her bantta önce sol sütun, sonra sağ sütun okunur. Boşluk yoksa eski sıra (yukarıdan aşağı) korunur. */
+  function sbSutunSirala(L){
+    L=L.slice().sort(function(a,b){return a.y0-b.y0;});
+    if(L.length<10)return L;
+    var x0=1e9,x1=-1e9;L.forEach(function(a){x0=Math.min(x0,a.x);x1=Math.max(x1,a.x2);});
+    var W=x1-x0;if(W<=0)return L;
+    var en=null;
+    for(var f=.3;f<=.7001;f+=.01){
+      var xs=x0+W*f,sol=0,sag=0,kes=0;
+      L.forEach(function(a){if(a.x2<=xs)sol++;else if(a.x>=xs)sag++;else kes++;});
+      if(sol>=4&&sag>=4&&kes<=Math.max(2,L.length*.12)){var p=kes*3-Math.min(sol,sag);if(!en||p<en.p)en={p:p,xs:xs};}
+    }
+    if(!en)return L;
+    var out=[],bant=[];
+    var bosalt=function(){
+      bant.filter(function(a){return a.x2<=en.xs;}).forEach(function(a){out.push(a);});
+      bant.filter(function(a){return a.x>=en.xs;}).forEach(function(a){out.push(a);});
+      bant=[];
+    };
+    L.forEach(function(a){if(a.x<en.xs&&a.x2>en.xs){bosalt();out.push(a);}else bant.push(a);});
+    bosalt();
+    return out;
+  }
   function sbOcrSatirlar(satirlar,olcek,H,kaynak){
     var L=[],tumG=[];
     satirlar.forEach(function(l){(l.words||[]).forEach(function(x){if(x&&x.text&&String(x.text).trim()&&x.confidence!=null)tumG.push(x.confidence);});});
@@ -2547,7 +2574,7 @@ var SEKIL = (function () {
     L=L.filter(function(a){return !((a.y1<H*.075||a.y0>H*.95)&&a.t.length<=60);});   // kitap fotoğrafında üst/alt bilgi (sayfa no, bölüm adı)
     if(!L.length){var b0=[];b0.guven=guven;return b0;}
     var hs=L.map(function(a){return a.yuk;}).sort(function(a,b){return a-b;}),med=hs[Math.floor(hs.length/2)]||1;
-    L.sort(function(a,b){return a.y0-b.y0;});
+    L=sbSutunSirala(L);
     var out=L.map(function(a){
       var o=a.yuk/med,kel=a.t.split(' ').length,
         buyuk=o>=1.6&&kel<=6&&!/[-–,]$/.test(a.t),       // fotoğrafta kutu yüksekliği eğimle şişer: yalnız çok belirgin büyük kısa satır büyük kalır; başlıklar numaralarından tanınır

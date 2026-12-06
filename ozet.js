@@ -3331,6 +3331,7 @@ var LEXOZET = (function () {
   }
   var RE_EK_BAS = /^(l[ae]r|n[ıiuü]n|[dt][ae]n|[dt][ıiuü]r|s[ıiuü]n|n[dt][ae]|[dt][ae]ki|ki|m[ae]k|m[ae]s|m[ae]m|l[ıiuü]k|[cç][ıiuü]|[cç][ae]|s[ıiuü]z|y[ae]|y[ıiuü]|n[ıiuü]|ş[ae]|[ıiuü]n|[ae]r|[ıiuü]m|nc[ıiuü]|ken|c[ae]s|r[ıiuü]n|r[ıiuü]$)/;
   var KISA_KOK = { bir: 1, iki: 1, ve: 1, ile: 1, bu: 1, şu: 1, her: 1, çok: 1, daha: 1, gibi: 1, için: 1, olan: 1, ise: 1, de: 0, da: 0 };
+  var SIK_SON = { olarak: 1, olanlar: 1, olan: 1, olması: 1, olmayan: 1, olup: 1, tarafından: 1, arasında: 1, üzerinde: 1, hakkında: 1, nedeniyle: 1 };
   function bitisikAyir(t, SZ) {
     if (!t || !SZ || !AY('bitisik', 1)) { return t; }
     return t.replace(/[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]{6,}/g, function (w) {
@@ -3346,6 +3347,7 @@ var LEXOZET = (function () {
         if (b.length < 4 || RE_EK_BAS.test(b)) { continue; }   /* ikinci parça ek olamaz: "madde nin", "kişi ler" */
         var sa = SZ[a] || 0, sb = SZ[b] || 0;
         if (sa >= 2 && sb >= 2 && Math.min(sa, sb) > enS) { enS = Math.min(sa, sb); en = i; }
+        else if (!en && SIK_SON[b] && sa >= 1 && (SZ[wl] || 0) <= 1) { en = i; enS = 1; }   /* kısa notta dağarcık az: "sorumluolanlar", "sahipolarak" */
       }
       return en ? w.slice(0, en) + ' ' + w.slice(en) : w;
     });

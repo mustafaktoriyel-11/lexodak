@@ -1,10 +1,10 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v280**
+Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v281**
 
 ## SONRAKİ OTURUM: Play Store yayın hazırlığı
 (A) performans taraması v278'de bitti (aşağıda). Sıradaki iş **(B) Play Store yayın hazırlığı**: aşağıdaki "Yayından önce yapılacaklar" listesi, ilk adım yükleme anahtarı.
-**Önce Mustafa'ya sor (telefon denemeleri, v280):** kement (Seç), kalem açıkken iki parmakla zum, kalem açıkken avuç koruması (gezinme tuşları gizli, geri tuşu yutuluyor), v263 "(2)" dosya adı, v265/v267 Kısa özet çıktısı.
+**Önce Mustafa'ya sor (telefon denemeleri, v280):** kement (Seç), kalem açıkken iki parmakla zum, kalem açıkken avuç koruması (gezinme tuşları gizli, geri tuşu yutuluyor), Kütüphane'ye kaydırarak geçiş (v281), v263 "(2)" dosya adı, v265/v267 Kısa özet çıktısı.
 
 ### Ekip ve kota kuralı (Mustafa'nın isteği)
 - İş **Sonnet ve Haiku alt ajanlarıyla ortak** yapılır; kota tüketimi makul kalmalı.
@@ -63,6 +63,7 @@ Kural: her optimizasyondan önce ve sonra ölçüm; görünür bir fark yoksa de
   - Kökteki `mevzuat.json` (4 MB, yalnız eski SW kuralı) ve Debussy m4a'ları (15 MB, web'de ağdan) APK'ya girmiyor (android.yml rsync exclude). Sorun yok.
 - **v279 Kalem açıkken avuç koruması (Android).** `05-olcu.js`: `#kt-gor.ciz` (kalem açık) izlenir → `EkranDurum.sistemCubuk({gizli})`: sistem çubukları gizlenir, davranış `BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE` (kenardan kaydırınca geçici görünür, avuç dokunuşu tuşlara basmaz). Pay `MainActivity.sabitPay` ile dondurulur (web görünümü boyut değiştirmez; klavye payı yine uygulanır). Kalem açıkken geri tuşu/hareketi yutulur, "Kalem açık. Çıkmak için önce kalemi kapat." tostu. Kaynak: MF Odak `MfKilitPlugin` gizleme kodu. **Telefonda denenmeli.**
 - **v280 Kalem: kement (Seç) ve kalem açıkken iki parmakla zum.** MF Odak `js/05-kutuphane.js`'ten aynen taşındı (Sonnet alt ajanı; Playwright ile Lex ve Odak'ta aynı 34 adım + zum testi geçti). Seç düğmesi `data-a="e"` Silgi'nin ardında; `SEC/secTemizle/secGeriYukle`, geri alma `{tur:'sec',n,snap}`. Renk: `:root --m-1e3bd6:#762B37` (Lex bordosu; Odak'ta vurgu rengi), hap `#4D1A22` / gece `#2A1015`. Zum: kalem yazarken, kalemden sonraki 800 ms içinde (`CZ.penT`, havadaki kalem de sayılır) ve temas yarıçapı >22 iken başlamaz; ölü bölge %6 / 12 px; kalem inince `pnIptal()`. Test betikleri `/home/claude/perf/kement/` (oturum dosyası). **Telefonda denenmeli.**
+- **v281 Kütüphane'ye kaydırarak geçişte takılma** (alt tuşla geçiş sorunsuzdu). Kaydırmada raf iki kez baştan kuruluyordu (önizleme `MF_HAZIRLA` + varış `sayfa`), her seferinde `kbTek` bütün kitap adlarını 0,5 px adımlı döngüyle (her adımda yerleşim) yeniden sığdırıyordu; ResizeObserver ve Çözümlü Sınavlar kitabının tazelenmesi de birer kez daha. `rafCiz`: içerik aynıysa yeniden kurulmaz (`el._rafH`); `kbTek`: sonuç `KB_OLCU[ad|genişlik|pencere|gece]` ile saklanır, öğe aynı sonuçla duruyorsa dokunulmaz (yazı tipleri yüklenmeden saklanmaz). Ölçüm (CPU 4x): kaydırmada `kbTek` ~100 → ~7 ms, 50 ms'yi aşan kare 2–4 → 0–1 (diğer sekmelerle aynı). Ekran görüntüsü birebir aynı. Betik: `/home/claude/perf/opus/swipe2.py`.
 - Kalem çizgisini silip yeniden OCR denendi: kazanç çok küçük, uygulanmadı.
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 

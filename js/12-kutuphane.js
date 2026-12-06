@@ -138,6 +138,7 @@
     p.push(w.slice(b));
     return p.length>1&&p[p.length-1].length<2?p.slice(0,-2).concat([p[p.length-2]+p[p.length-1]]):p;
   }
+  var KB_OLCU={};
   function kbSigdir(){
     var l=document.querySelectorAll('#pg-kutuphane .kb-ad'),i;
     for(i=0;i<l.length;i++)try{kbTek(l[i]);}catch(e){}
@@ -147,9 +148,16 @@
     if(ad==null){ad=el.textContent;el.setAttribute('data-ad',ad);}
     var ws=ad.split(/\s+/).filter(Boolean);
     function kur(sh){el.innerHTML=ws.map(function(w){return '<span class="kw">'+esc(sh?hece(w).join('­'):w)+'</span>';}).join(' ');}
+    /* sekme geçişinde her başlık baştan ölçülmesin (0,5 px adımlı döngü her adımda yerleşim hesaplatıyordu → Kütüphane'ye geçişte takılma):
+       aynı ad + aynı genişlik + aynı pencere için sonuç saklanır; öğe zaten o sonuçla duruyorsa hiç dokunulmaz */
+    var W0=el.clientWidth;if(!W0)return; // gizli: sonra yeniden denenir
+    var key=ad+'|'+W0+'|'+innerWidth+'|'+(document.documentElement.classList.contains('mf-gece')?1:0),hz=KB_OLCU[key];
+    if(hz){if(el._kb===key)return;
+      el.style.cssText='';kur(hz.sh);el.style.overflowWrap='normal';el.style.wordBreak='normal';el.style.webkitHyphens='manual';el.style.hyphens='manual';el.style.fontSize=hz.fs+'px';el._kb=key;return;}
     el.style.cssText='';kur(false);
     var cs=getComputedStyle(el),ilk=parseFloat(cs.fontSize)||14,W=el.clientWidth;
-    if(!W)return; // gizli: sonra yeniden denenir
+    if(!W)return;
+    var bitti=function(sh){if(!document.fonts||document.fonts.status==='loaded'){KB_OLCU[key]={fs:parseFloat(el.style.fontSize)||ilk,sh:sh};el._kb=key;}};
     el.style.overflowWrap='normal';el.style.wordBreak='normal';el.style.webkitHyphens='manual';el.style.hyphens='manual';
     var sp=el.querySelectorAll('.kw'),fs=ilk,taban=Math.floor(ilk*.6);
     function sigdi(){
@@ -160,14 +168,14 @@
     function genisSigdi(){for(var i=0;i<sp.length;i++)if(sp[i].getBoundingClientRect().width>W+.5)return false;return true;}
     while(true){
       el.style.fontSize=fs+'px';
-      if(sigdi())return;
+      if(sigdi()){bitti(false);return;}
       if(fs<=taban)break;
       fs=Math.max(taban,fs-.5);
     }
     // yine sığmadıysa: en uzun kelimeler sığsın diye önce yalnız genişliğe bak (satır sayısı 3'ü aşabilir), sonra son çare hece bölme
-    if(genisSigdi())return;
+    if(genisSigdi()){bitti(false);return;}
     kur(true);sp=el.querySelectorAll('.kw');
-    el.style.fontSize=taban+'px';
+    el.style.fontSize=taban+'px';bitti(true);
   }
   window.LEX_KB_SIGDIR=kbSigdir;
   // ---------- kitap açma: kapak animasyonu + kısa ses ----------
@@ -321,8 +329,12 @@
   function rafCiz(hata){
     var el=$('kt-kitaplar'), bn=$('kt-bosnot');
     if(hata){el.innerHTML=HATA_H;bn.hidden=true;return;}
-    el.innerHTML=rafSira().map(function(k){return kitapHtml(k.d,k.n);}).join('');
+    /* içerik değişmediyse raf yeniden kurulmaz: sekmeye her gelişte (özellikle kaydırarak geçişte önizleme + varış) baştan kurup
+       bütün başlıkları yeniden ölçmek kaydırma animasyonunu takıltıyordu */
+    var h=rafSira().map(function(k){return kitapHtml(k.d,k.n);}).join('');
     bn.hidden=!!st.meta.length;
+    if(h===el._rafH&&el.firstChild){kbSigdir();return;}
+    el.innerHTML=h;el._rafH=h;
     dolgu();kbSigdir();
   }
   // kitap içinde, dosyaların altında öteki kitaplar rafa dikine dizili sırtlar olarak durur; sırta dokununca o kitaba geçilir

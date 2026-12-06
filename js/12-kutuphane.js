@@ -2646,7 +2646,7 @@ var SEKIL = (function () {
       };
       pdf=await gorev.promise;
     }catch(e){if(SB===S)sbMesaj('<b>PDF okunamadı</b>Dosya şifreli ya da bozuk olabilir.');return;}
-    var gorsel=[];
+    var gorsel=[],fosfor=[];
     var n=pdf.numPages, sayfalar=[], metinli=0, tarama=0, ocrSay=0, okunamayan=0, kuyruk=[], eski={};
     try{
       for(i=1;i<=n;i++){
@@ -2666,6 +2666,10 @@ var SEKIL = (function () {
           // çizimli tablo ve uyarı kutuları: kaynaktan birebir resim olarak alınır; tablonun metni cümle seçimine girmez (karışık okunur)
           if(oz.tabloBolgeleri&&gorsel.length<SB_GORSEL_TAVAN){try{
             var olT=await pg.getOperatorList(),bol=oz.tabloBolgeleri(olT,lib.OPS||{},satir.w||595,satir.h||842,satir);
+            // fosforlu kalem vurgusu: işaretli satırlar seçimde ek puan alır (öğretim üyesinin/okurun vurgusu)
+            if(oz.vurguMetinleri){var vmT=oz.vurguMetinleri(olT,lib.OPS||{},satir);if(vmT.length)fosfor.push({s:i,t:vmT.join(' ')});}
+            // slayt sayfasında (yatay) başlık şeritleri/çerçeveler uyarı kutusu sanılmasın
+            if((satir.w||595)/(satir.h||842)>=1.3)bol=bol.filter(function(x){return x.tur!=='kutu';});
             for(var bi=0;bi<bol.length&&gorsel.length<SB_GORSEL_TAVAN;bi++){
               var TB=bol[bi],ph=satir.h||842;
               if(TB.tur==="tablo"&&(TB.y1-TB.y0>ph*(TB.sema?.8:.62)||TB.satir>(TB.sema?70:32)))continue;   // sayfa boyu metin kabı: metin olarak kalsın
@@ -2713,7 +2717,7 @@ var SEKIL = (function () {
       var b0=kuyruk.length?.75:.5;
       ilerle('Metin düzenleniyor…',b0);await sbBoya();
       try{sbHeceBirlestir(sayfalar);}catch(e){}
-      var vurgu=gorsel.filter(function(g){return g.tur==='kutu'&&g.metin;}).map(function(g){return {s:g.s,t:g.metin};});
+      var vurgu=gorsel.filter(function(g){return g.tur==='kutu'&&g.metin;}).map(function(g){return {s:g.s,t:g.metin};}).concat(fosfor);
       var sonuc=null;
       if(window.Worker){
         try{
@@ -2727,7 +2731,7 @@ var SEKIL = (function () {
               else if(d.tur==='bitti'){w.terminate();ok(d.sonuc);}
               else if(d.tur==='hata'){w.terminate();hata(new Error(d.mesaj));}};
             w.onerror=function(er){w.terminate();hata(er);};
-            w.postMessage({sayfalar:JSON.parse(JSON.stringify(sayfalar)),ad:m.ad,oranlar:[.2,.1,.3],vurgu:vurgu});
+            w.postMessage({sayfalar:JSON.parse(JSON.stringify(sayfalar)),ad:m.ad,oranlar:[.2,.1,.3],vurgu:vurgu,boyut:sayfalar.map(function(p){return p&&p.w?{w:p.w,h:p.h}:null;})});   // dizinin w/h alanları JSON'da kaybolur (slayt tespiti için gerekli)
           });
         }catch(e){sonuc=null;}
         var bar2=$('sb-bar-i');if(bar2)bar2.style.transition='';

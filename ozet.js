@@ -3035,7 +3035,8 @@ var LEXOZET = (function () {
     var rb = rel.length ? medyan(rel) : 0;
     var buyuk = rb >= 0.035 ? 1 : (rb >= 0.025 ? 0.5 : 0);
     var sinyal = { yatay: land, kelimeMedyan: kmed, baslikOrani: Math.round(bv * 100) / 100, yaziBoyu: Math.round(rb * 1000) / 1000 };
-    var ok = (land === 1 && kv >= 0.5 && bv >= 0.5) || (land === 0 && boyutlu === 0 && kv === 1 && buyuk >= 0.5 && bv >= 0.6 && metinli >= 8);
+    var ok = (land === 1 && kv >= 0.5 && bv >= 0.5) || (land === 1 && kmed <= 230 && bv >= 0.75) ||   /* yoğun metinli akademik slayt: yatay + neredeyse her slaytta başlık */
+      (land === 0 && boyutlu === 0 && kv === 1 && buyuk >= 0.5 && bv >= 0.6 && metinli >= 8);
     return ok ? { sinyal: sinyal } : null;
   }
 
@@ -3175,7 +3176,8 @@ var LEXOZET = (function () {
     for (var i = 0; i < cs.length && out.length < n; i++) { if (kelimeSay(cs[i]) >= 3 || out.length === 0) { out.push(cs[i]); } }
     return out;
   }
-  function sunumUygula(R, S, units, heads, oran) {
+  function sunumUygula(R, S, units, heads, oran, vurgu) {
+    var vSay = {}; (vurgu || []).forEach(function (v) { vSay[v.s] = 1; });
     var sev = oran <= 0.15 ? 1 : (oran >= 0.3 ? 3 : 2), kav = S.kav;
     var ozet = [], tanimlar = [], ornekler = [], kararlar = [], basliklar = [], bi = 0;
     var gorulen = {}, oncekiOrnek = false;
@@ -3248,11 +3250,13 @@ var LEXOZET = (function () {
     kav.forEach(function (c) { if (c._i0 !== undefined) { c._n = 0; } });
     if (sev === 1 && ozet.length > tv) {
       var kk = kav.filter(function (c) { return c._i0 !== undefined; });
-      kk.forEach(function (c, i) { c._i1 = i + 1 < kk.length ? kk[i + 1]._i0 : ozet.length; c._pri = (/^[IVXLC]+\.\s/.test(c.ham) ? 3 : 0) + (c.tanim.length ? 2 : 0) + (c.liste.length ? 1 : 0); });
+      kk.forEach(function (c, i) { c._i1 = i + 1 < kk.length ? kk[i + 1]._i0 : ozet.length; c._pri = (/^[IVXLC]+\.\s/.test(c.ham) ? 3 : 0) + (c.tanim.length ? 2 : 0) + (c.liste.length ? 1 : 0) + (vSay[c.sayfa] ? 2 : 0); });
       var atilan = {}, say = ozet.length;
       for (var pr = 0; pr <= 3 && say > tv; pr++) {
-        for (var ki = kk.length - 1; ki >= 0 && say > tv; ki--) {
-          var cc = kk[ki];
+        /* aynı öncelikte sondan değil, sunuma yayılarak at (tek sıralılar önce): Kısa sunumun ilk yarısına sıkışmasın */
+        var sirali = kk.map(function (_, z) { return z; }).sort(function (a2, b2) { return (b2 % 2) - (a2 % 2) || b2 - a2; });
+        for (var si2 = 0; si2 < sirali.length && say > tv; si2++) {
+          var ki = sirali[si2], cc = kk[ki];
           if (cc._pri === pr && !atilan[ki] && cc._i1 > cc._i0) { atilan[ki] = 1; say -= cc._i1 - cc._i0; }
         }
       }
@@ -3347,9 +3351,15 @@ var LEXOZET = (function () {
       for (j = 0; j < R[K[i]].length; j++) {
         x = R[K[i]][j];
         if (x.baslik) { x.baslik = bg(x.baslik); }
+        /* slayt madde işaretleri satır içinde kalmışsa ("◼ A ◼ B ❑ C"): madde listesine çevrilir */
+        if (x.t && !x.maddeler && (x.t.match(/[◼❑❖■▪●•➢►◆◊✓]/g) || []).length >= 2) {
+          var parc = x.t.split(/\s*[◼❑❖■▪●•➢►◆◊✓]\s*/).map(function (z) { return z.trim(); }).filter(Boolean);
+          if (parc.length >= 2) { x.t = parc[0]; x.maddeler = parc.slice(1); }
+        } else if (x.t) { x.t = x.t.replace(/^\s*[◼❑❖■▪●•➢►◆◊✓]\s*/, ''); }
         if (x.t) { x.t = sikistir(bitisikAyir(sonTemizle(x.t), SZ)); }
         if (x.terim) { x.terim = sonTemizle(x.terim); }
         if (x.etiket) { x.etiket = sonTemizle(x.etiket); }
+        if (x.baslik) { x.baslik = String(x.baslik).replace(/^\s*[◼❑❖■▪●•➢►◆◊✓]\s*/, ''); }
         if (x.maddeler) { x.maddeler = x.maddeler.map(function (mm) { return sikistir(bitisikAyir(sonTemizle(mm), SZ)); }); }
       }
     }
@@ -3641,16 +3651,36 @@ var LEXOZET = (function () {
       m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
   }
   function uygula(m, x, y) { return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; }
-  function tabloBolgeleri(ol, OPS, sw, sh, satirlar) {
-    var ctm = [1, 0, 0, 1, 0, 0], yig = [], kutular = [], i;
+  function vurguRengi(h) {
+    var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(h || ''); if (!m) { return false; }
+    var r = parseInt(m[1], 16), g = parseInt(m[2], 16), b = parseInt(m[3], 16);
+    return (r > 200 && g > 200 && b < 140) || (g > 200 && r < 190 && b < 190) || (r > 220 && b > 150 && g < 170);
+  }
+  /* fosforlu kalemle işaretlenmiş satırların metni (öğretim üyesinin/okurun vurgusu) */
+  function vurguMetinleri(ol, OPS, satirlar) {
+    var V = []; tabloBolgeleri(ol, OPS, 1e6, 1e6, [], V);
+    if (!V.length) { return []; }
+    var out = [];
+    (satirlar || []).forEach(function (l) {
+      var x0 = l.x, x1 = l.x2 || l.x, ort = l.y + (l.h || 8) * 0.3, kapsa = 0;
+      V.forEach(function (v) { if (ort >= v.y0 - 1 && ort <= v.y1 + 1) { kapsa += Math.max(0, Math.min(x1, v.x1) - Math.max(x0, v.x0)); } });
+      if (x1 > x0 && kapsa / (x1 - x0) >= 0.4) { out.push(l.t); }
+    });
+    return out;
+  }
+  function tabloBolgeleri(ol, OPS, sw, sh, satirlar, vurgular) {
+    var ctm = [1, 0, 0, 1, 0, 0], yig = [], kutular = [], i, dolgu = '#000000', dyig = [];
     for (i = 0; i < ol.fnArray.length; i++) {
       var fn = ol.fnArray[i], a = ol.argsArray[i];
-      if (fn === OPS.save) { yig.push(ctm.slice()); }
-      else if (fn === OPS.restore) { ctm = yig.length ? yig.pop() : [1, 0, 0, 1, 0, 0]; }
+      if (fn === OPS.save) { yig.push(ctm.slice()); dyig.push(dolgu); }
+      else if (fn === OPS.restore) { ctm = yig.length ? yig.pop() : [1, 0, 0, 1, 0, 0]; dolgu = dyig.length ? dyig.pop() : '#000000'; }
+      else if (fn === OPS.setFillRGBColor && a && typeof a[0] === 'string') { dolgu = a[0]; }
       else if (fn === OPS.transform) { ctm = carp(ctm, a); }
       else if (fn === OPS.constructPath && a && a[2]) {
         var op = a[0];
         if (op === OPS.endPath || op === OPS.clip || op === OPS.eoClip) { continue; }
+        /* fosforlu kalem vurgusu (sarı/yeşil/pembe dolgu): tablo değil, metnin işaretlenmesi */
+        if ((op === OPS.fill || op === OPS.eoFill) && vurguRengi(dolgu)) { if (vurgular) { var vm = a[2], v1 = uygula(ctm, vm[0], vm[1]), v2 = uygula(ctm, vm[2], vm[3]); vurgular.push({ x0: Math.min(v1[0], v2[0]), y0: Math.min(v1[1], v2[1]), x1: Math.max(v1[0], v2[0]), y1: Math.max(v1[1], v2[1]) }); } continue; }
         var mm = a[2], p1 = uygula(ctm, mm[0], mm[1]), p2 = uygula(ctm, mm[2], mm[3]);
         var b = { x0: Math.min(p1[0], p2[0]), y0: Math.min(p1[1], p2[1]), x1: Math.max(p1[0], p2[0]), y1: Math.max(p1[1], p2[1]) };
         var w = b.x1 - b.x0, h = b.y1 - b.y0;
@@ -3956,7 +3986,7 @@ var LEXOZET = (function () {
     ekBolumDuzenle(R);
     var sg0 = sun ? (sun.sinyal || {}) : notSinyalleri(hz.L, units, heads, hz.sayfaSayisi, R, govdeIst(hz.L));
     R.mod = sun ? 'sunum' : (opts.mod === 'ozet' || opts.mod === 'iskelet' ? opts.mod : modKarar(sg0));
-    if (sun) { R.ozet = []; sunumUygula(R, SK, units, heads, typeof opts.oran === 'number' ? opts.oran : 0.2); ekBolumDuzenle(R); }
+    if (sun) { R.ozet = []; sunumUygula(R, SK, units, heads, typeof opts.oran === 'number' ? opts.oran : 0.2, opts.vurgu); ekBolumDuzenle(R); }
     else { R.ozet = R.mod === 'iskelet' ? iskeletOzet(units, heads, opts, R) : ozetle(units, heads, opts, bl.qaModu); }
     cikisDuzelt(R, sozlukYap(units));
     try { R.semalar = sun ? [] : semaUret(units, heads); } catch (e) { R.semalar = []; }
@@ -4126,7 +4156,7 @@ var LEXOZET = (function () {
   }
 
   return {
-    sablon: sablon, sikistir: sikistir, tabloBolgeleri: tabloBolgeleri,
+    sablon: sablon, sikistir: sikistir, tabloBolgeleri: tabloBolgeleri, vurguMetinleri: vurguMetinleri,
     metindenSayfalar: metindenSayfalar,
     pdfjsSatirlar: pdfjsSatirlar,
     cumleBol: bol,

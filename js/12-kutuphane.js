@@ -3040,7 +3040,7 @@ var SEKIL = (function () {
       '<p><b>Neyi yapmaz?</b> Kitabı senin yerine okumaz: iyi bir öğrencinin ilk okumada altını çizeceği yerleri gösterir; anlamak ve bağlantı kurmak yine senin işin. En iyi sonucu düzgün taranmış ya da dijital PDF’lerde verir.</p></details>';
     sbIc.innerHTML=uy+h+'<div class="sb-sayfalar" id="sb-sayfalar"><p class="sb-pdf-m"><i class="sb-donen" aria-hidden="true"></i>PDF hazırlanıyor…</p></div>'+bilgi+fb;
     sbSayfalariCiz();
-    $('sb-yenile').hidden=false;$('sb-pay').hidden=false;
+    $('sb-yenile').hidden=false;$('sb-pay').hidden=true;   // eski paylaş çubuğu kalktı: indirme araç çubuğundaki İndir'de
   }
   function sbKaydetM(){if(SB)metaYaz(SB.m).catch(function(){});}
   function sbNotYaz(){

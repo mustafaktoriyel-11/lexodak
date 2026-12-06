@@ -3043,8 +3043,17 @@ var LEXOZET = (function () {
   /* slaytlari kavramlara (ayni baslikli slaytlar birlesir) ve bloklara cevir */
   function sunumKur(pages, opts) {
     var np = pages.length, kav = [], kapak = null, kaynakca = false, i, z, satirSay = 0, sonKav = null, ilkMetin = true;
+    /* destenin her slaytında tekrarlanan üst/alt satır ("Deniz Ticareti Hukuku (Gemi Olma Vasfının Kazanılması)"):
+       slayt başlığı sanılırsa bütün deste tek kavram olur. Slaytların %40'ında ilk/son 2 satırda geçen satır atılır. */
+    var tekrar = {}, slaytSay = 0, anah = function (t) { return lc(String(t)).replace(/[^a-zçğıöşü]+/g, ''); };
     for (i = 0; i < np; i++) {
-      var sat = sunumSatirlar(pages[i]);
+      var s0 = sunumSatirlar(pages[i]); if (!s0.length) { continue; } slaytSay++;
+      var gor = {};
+      s0.forEach(function (l, li) { if (li < 2 || li >= s0.length - 2) { var k = anah(l.t); if (k.length >= 6 && !gor[k]) { gor[k] = 1; tekrar[k] = (tekrar[k] || 0) + 1; } } });
+    }
+    var esikT = Math.max(4, slaytSay * 0.4);
+    for (i = 0; i < np; i++) {
+      var sat = sunumSatirlar(pages[i]).filter(function (l) { return (tekrar[anah(l.t)] || 0) < esikT; });
       if (!sat.length) { continue; }
       satirSay += sat.length;
       /* dipnot: alttaki daha kucuk puntolu "5 AYM, E.1988/4 ..." satiri */
@@ -3989,6 +3998,20 @@ var LEXOZET = (function () {
     if (sun) { R.ozet = []; sunumUygula(R, SK, units, heads, typeof opts.oran === 'number' ? opts.oran : 0.2, opts.vurgu); ekBolumDuzenle(R); }
     else { R.ozet = R.mod === 'iskelet' ? iskeletOzet(units, heads, opts, R) : ozetle(units, heads, opts, bl.qaModu); }
     cikisDuzelt(R, sozlukYap(units));
+    /* tekrar eden madde/liste (slaytlarda her bölümde yinelenen gündem listesi, her slayta konan aynı kanun alıntısı): ilk geçiş kalır */
+    if (R.ozet && R.ozet.length) {
+      var gorT = {}, nrm = function (z) { return lc(String(z || '')).replace(/[^a-z0-9çğıöşü]+/g, '').slice(0, 90); };
+      R.ozet = R.ozet.filter(function (x) {
+        var kt = nrm(x.t);
+        if (kt.length >= 12) { if (gorT[kt]) { x.t = ''; } else { gorT[kt] = 1; } }
+        if (x.maddeler && x.maddeler.length) {
+          var tum = nrm(x.maddeler.join('|'));
+          if (x.maddeler.length >= 2 && gorT['L' + tum]) { x.maddeler = []; } else { gorT['L' + tum] = 1; }
+          x.maddeler = x.maddeler.filter(function (mm) { var km = nrm(mm); if (km.length < 25) { return true; } if (gorT[km]) { return false; } gorT[km] = 1; return true; });
+        }
+        return !!(x.t || (x.maddeler && x.maddeler.length));
+      });
+    }
     try { R.semalar = sun ? [] : semaUret(units, heads); } catch (e) { R.semalar = []; }
     R.tablolar = tabloSuz(R.tablolar || []);
     var sg = sg0;

@@ -1112,8 +1112,26 @@ var LEXOZET = (function () {
     for (pi = 0; pi < np; pi++) {
       var cpf = P[pi];
       var fi = -1;
+      /* gövde punto ortancası: satır içi üst simge dipnot imi ("…görüşündedir.⁷²" ayrı satır olarak gelir) dipnot
+         bölgesinin başı sanılmasın; aday rakamdan sonraki satırların çoğu gövdeden küçük puntolu olmalı */
+      var hlar = [];
+      cpf.forEach(function (l) { if (l.h && String(l.t).length >= 30) { hlar.push(l.h); } });
+      hlar.sort(function (a, b) { return a - b; });
+      var hMed = hlar.length >= 4 ? hlar[Math.floor(hlar.length / 2)] : 0;
+      /* yalnız dijital sayfada güvenilir: uzun satırların çoğu ortancayla birebir aynı punto (OCR'da yükseklik oynak) */
+      if (hMed) { var esit = 0; hlar.forEach(function (h) { if (Math.abs(h - hMed) <= hMed * 0.01) { esit++; } }); if (esit < hlar.length * 0.6) { hMed = 0; } }
       for (li = Math.floor(cpf.length * 0.3); li < cpf.length - 1; li++) {
-        if (/^\d{1,2}$/.test(cpf[li].t) || /^\[\d{1,2}\]\s/.test(cpf[li].t)) { fi = li; break; }
+        var yapisikFn = AY('dnYap', 1) && hMed && cpf[li].h && cpf[li].h <= hMed * 0.92 && /^\d{1,3}\s+[A-ZÇĞİÖŞÜa-zçğıöşü("“]/.test(cpf[li].t);
+        if (!(/^\d{1,2}\s*$/.test(cpf[li].t) || /^\[\d{1,2}\]\s/.test(cpf[li].t) || yapisikFn)) { continue; }
+        if (hMed && AY('dnBoy', 1) && cpf[li].h && cpf[li].h <= hMed * 0.8 && cpf[li].h >= hMed * 0.5) {   /* dijital üst simge boyunda rakam (OCR katmanında rakam kutusu çok daha küçük gelir) */
+          var kucukSay = 0, toplamS = 0;
+          for (var lj = li + 1; lj < cpf.length; lj++) {
+            if (/^\d{1,3}\s*$/.test(cpf[lj].t)) { continue; }
+            toplamS++; if (cpf[lj].h && cpf[lj].h >= hMed * 0.96) { kucukSay++; }   /* burada: gövde boyunda satır sayısı */
+          }
+          if (toplamS >= 3 && kucukSay / toplamS >= 0.8) { continue; }   /* ardından gövde sürüyor: satır içi üst simge imi */
+        }
+        fi = li; break;
       }
       if (fi >= 0) {
         var yenif = [];
@@ -1121,11 +1139,20 @@ var LEXOZET = (function () {
           if (li < fi) { yenif.push(cpf[li]); continue; }
           var ff = cpf[li];
           ff.fn = true;
-          if (/^\d{1,2}$/.test(ff.t)) { if (li + 1 < cpf.length) { cpf[li + 1].fnYeni = true; } continue; }
+          if (/^\d{1,3}\s*$/.test(ff.t)) { if (li + 1 < cpf.length) { cpf[li + 1].fnYeni = true; } continue; }
           if (/^\[\d{1,2}\]\s/.test(ff.t)) { ff.t = ff.t.replace(/^\[\d{1,2}\]\s*/, ''); ff.fnYeni = true; }
+          else if (hMed && ff.h && ff.h <= hMed * 0.92 && /^\d{1,3}\s+\S/.test(ff.t)) { ff.t = ff.t.replace(/^\d{1,3}\s+/, ''); ff.fnYeni = true; }
           yenif.push(ff);
         }
         P[pi] = yenif;
+      } else if (hMed && AY('dnSon', 1)) {
+        /* numarası kaybolmuş dipnot: sayfa sonunda gövdeden belirgin küçük puntolu satırlar ("CGK 4.4.1983, K. 9154.") */
+        var son = cpf.length;
+        while (son > 0 && cpf[son - 1].h && cpf[son - 1].h <= hMed * 0.88 && !/^\d{1,4}$/.test(cpf[son - 1].t)) { son--; }
+        while (son < cpf.length && /^\d{1,4}$/.test(cpf[son].t)) { son++; }
+        if (son < cpf.length && son >= cpf.length * 0.5) {
+          for (li = son; li < cpf.length; li++) { cpf[li].fn = true; if (li === son) { cpf[li].fnYeni = true; } }
+        }
       }
     }
 
@@ -1376,7 +1403,9 @@ var LEXOZET = (function () {
           /^([IVX]{1,5}\s*[.)]|[A-ZÇĞİÖŞÜa-zçğıöşü]{1,3}\)|\d{1,2}\.)\s/.test(t)) { return null; }
       /* roma */
       if (/^[IVX]{1,5}\s*[.)]$/.test(t) && sonraki && !sonraki.gap && sonraki.t.length <= 130 && bykMi(sonraki.t.charAt(0))) { return { kind: 'roma', lv: 1 }; }   /* "V." tek başına satırda, başlık alt satırda */
-      m = /^([IVX]{1,5})\s*[.)-]\s*(\S.*)$/.exec(t);
+      /* "§ 8– CEZA MUHAKEMESİ İŞLEMLERİ" (paragraf işaretli bölüm başlığı) */
+      if (/^§\s*\d{1,3}\s*[.–—-]\s*\S/.test(t) && len <= 110 && !/[,;]$/.test(t)) { return { kind: 'roma', lv: 0 }; }
+      m = /^([IVX]{1,5})\s*[.)\-–—]\s*(\S.*)$/.exec(t);
       if (m && bykMi(m[2].charAt(0)) && len <= 130 && !/[,;]$/.test(t)) { return { kind: 'roma', lv: 1 }; }
       /* 1.1 / 1.1.1 */
       m = /^(\d{1,2}(?:\.\d{1,2})+)\.?\s+(\S.*)$/.exec(t);
@@ -1398,6 +1427,13 @@ var LEXOZET = (function () {
         /* "...belirtmektedir:" ardından gelen "1. Başlık" — önünde ve arkasında paragraf boşluğu varsa liste değil başlıktır */
         if (oncekiLead && ln.b && sonraki && (sonraki.b || (sonraki.t.length >= 50 && bykMi(sonraki.t.charAt(0)))) && !sonrakiListe && len <= 80 && !/[.,;:]$/.test(t)) { oncekiLead = false; }
         if (!sonrakiListe && !oncekiLead) { return { kind: 'sayi', lv: 3 }; }
+      }
+      /* "1) İşlemin yapılması bakımından süreler." — kısa, tek satırlık, tek cümlelik numaralı alt başlık (uzun liste maddesi değil) */
+      m = /^(\d{1,2})\)\s+([A-ZÇĞİÖŞÜ][^.;:]{3,70})\.?$/.exec(t);
+      if (m && len <= 75 && kelimeSay(t) <= 9 && oncekiBitti && !/[,;-]$/.test(t) && !/(d[ıiuü]r|t[ıiuü]r|m[ae]kt[ae]d[ıi]r)\.?$/.test(lc(t)) &&
+          (/\.$/.test(t) || !sonraki || sonraki.gap) && (!sonraki || sonraki.gap || bykMi(sonraki.t.charAt(0)) || /^\d{1,2}\)\s/.test(sonraki.t))) {
+        var nn2 = parseInt(m[1], 10), snL = sonraki && /^(\d{1,2})\)\s/.exec(sonraki.t);
+        if (!(snL && parseInt(snL[1], 10) === nn2 + 1)) { return { kind: 'sayi', lv: 3 }; }
       }
       /* a) Alt baslik (bos satirdan sonra, noktalamasiz) */
       m = /^(?:([a-zçğıöşü])\1{0,2}|\d\/[a-zçğıöşü])\)\s+([A-ZÇĞİÖŞÜ].*)$/.exec(t);   /* a) / aa) / aaa) / 1/a) */

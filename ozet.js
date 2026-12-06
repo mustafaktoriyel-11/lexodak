@@ -2173,6 +2173,7 @@ var LEXOZET = (function () {
   }
   /* deneme ayarları (ölçüm düzeneği için; uygulamada boş) */
   function AY(k, v) { try { var a = (typeof globalThis !== 'undefined' && globalThis.OZ_AYAR) || null; return a && a[k] !== undefined ? a[k] : v; } catch (e) { return v; } }
+  var RE_HUKUM_SON = /(sorumlu(dur)?|gerekir|gerekmez|geçer|sona erer|zorunludur|yükümlüdür|hükümsüzdür|geçersizdir|geçerlidir|şarttır|şart|yeterlidir|caizdir|mümkündür|uygulanır|uygulanmaz)\.$/;
   var RE_SOZ_BAS = /^(şimdi|peki|tamam|hani|bakınız|bakın|evet|hayır|hatırlayın|diyebilirsiniz|gelelim|o halde|özetle bugün|bir daha vurgulayacak|ne dersiniz|aynı şekilde .{0,40}diyeceksiniz|diyelim ki|hadi|acaba|neredeyiz|değil mi)(\s|,|$)/;
   var RE_SOZ_FIIL = /(anlatacağım|konuşacağız|değineceğim|değinelim|ele alacağız|göreceğiz|başlayalım|bakalım|atalım|geçeceğim|söyleyeyim|söyleyeceğim|okuyacaksınız|tanışacaksınız|tanıştıracağız|diyeceksiniz|desem\b|hocam|arkadaşlar|ilerleyen derslerde|ilerleyen dakikalar|bugün itibarıyla|dersimizin|derslerde|kapatayım|öğrenci olsam)/;
   function ozetle(units, heads, opts, qaModu) {
@@ -2180,7 +2181,7 @@ var LEXOZET = (function () {
     var cand = [], i, j;
     for (i = 0; i < units.length; i++) {
       var u = units[i];
-      u.aday = !(u.test || u.kucuk || u.wc < 4 || (qaModu && u.sec < 0));
+      u.aday = !(u.test || u.kucuk || (u.wc < 4 && !(u.wc === 3 && RE_HUKUM_SON.test(lc(u.t)))) || (qaModu && u.sec < 0));
       if (u.aday && oran < 0.25 && u.f.baglam && !u.f.tanim && !u.f.karar) { u.aday = false; }
       if (u.aday && oran < 0.3 && !u.f.tanim && !u.f.karar && enUzunAlinti(u.t) >= 12) { u.aday = false; }
       if (u.aday && ((u.wc > 100 && !u.f.tanim) || (u.wc >= 45 && alintiOrani(u.t) >= 0.5) || (!u.maddeler && yarimListeMi(u.t)))) { u.aday = false; }
@@ -2247,7 +2248,11 @@ var LEXOZET = (function () {
         if (hn) { sc += AY('baslikKok', 0.5) * (hit / hn); }
       }
       var wc = x.wc;
-      if (wc < 6) { sc -= 0.45; } else if (wc < 9) { sc -= 0.12; }
+      /* kısa ama hüküm bildiren cevap cümlesi ("Bizzat borçlu sorumlu.", "Borç sona erer.") ağır cezadan kurtulur:
+         noktayla biten, büyük harfle başlayan, bölüm başlığıyla kök paylaşan ya da hüküm fiiliyle biten 3-5 kelime */
+      var kisaHukum = wc >= 3 && wc < 6 && AY('kisaIyi', 1) && /\.$/.test(x.t) && bykMi(x.t.charAt(0)) &&
+        !RE_SOZ_BAS.test(lc(x.t)) && RE_HUKUM_SON.test(lc(x.t));
+      if (wc < 6) { sc -= kisaHukum ? 0.12 : 0.45; } else if (wc < 9) { sc -= 0.12; }
       if (wc > 110) { sc -= 0.45; } else if (wc > 70) { sc -= 0.2; } else if (wc > 55) { sc -= 0.08; }
       if (oran < 0.3) { if (wc > 60) { sc -= 0.2; } else if (wc > 45) { sc -= 0.1; } }
       if (f.geri) { sc -= 0.4; }
@@ -2384,6 +2389,20 @@ var LEXOZET = (function () {
         kullanildi[best] = 1;
         secilen.push(best); secildiMi[best] = 1; segilen++;
       }
+    }
+    /* kuralın hemen ardından gelen istisna/sınır cümlesi ("Ancak…", "Şu kadar ki…", "İstisna olarak…") kuraldan ayrılmaz:
+       kural seçildiyse istisnası da eklenir (bütçenin en fazla %15'i kadar) */
+    if (AY('istisnaEk', 1)) {
+      var RE_IST_DEVAM = /^(ancak|şu kadar ki|meğer ki|istisna olarak|istisnaen|bununla birlikte|ne var ki|aksi (?:halde|hâlde|takdirde)|fakat|lakin)[\s,]/;
+      var ekT = Math.max(2, Math.round(secilen.length * 0.15)), ekS = 0, ekler = [];
+      for (i = 0; i < secilen.length && ekS < ekT; i++) {
+        var ib = secilen[i], sn = units[ib + 1];
+        if (!sn || secildiMi[ib + 1] || !vecOf[ib + 1] || sn.sec !== units[ib].sec || sn.test || sn.dipnot) { continue; }
+        if (Math.abs((sn.sayfa || 0) - (units[ib].sayfa || 0)) > 1 || sn.wc > 70) { continue; }
+        if (!RE_IST_DEVAM.test(lc(sn.t))) { continue; }
+        ekler.push(ib + 1); secildiMi[ib + 1] = 1; ekS++;
+      }
+      secilen = secilen.concat(ekler);
     }
     secilen.sort(function (a, b) { return a - b; });
     var out = [];

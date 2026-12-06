@@ -1403,6 +1403,7 @@ var LEXOZET = (function () {
           /^([IVX]{1,5}\s*[.)]|[A-ZÇĞİÖŞÜa-zçğıöşü]{1,3}\)|\d{1,2}\.)\s/.test(t)) { return null; }
       /* roma */
       if (/^[IVX]{1,5}\s*[.)]$/.test(t) && sonraki && !sonraki.gap && sonraki.t.length <= 130 && bykMi(sonraki.t.charAt(0))) { return { kind: 'roma', lv: 1 }; }   /* "V." tek başına satırda, başlık alt satırda */
+      if (/^(Geçici|Ek)\s+Madde\s+\d/i.test(t)) { return null; }   /* kanun metni alıntısındaki madde başı başlık değildir */
       /* "§ 8– CEZA MUHAKEMESİ İŞLEMLERİ" (paragraf işaretli bölüm başlığı) */
       if (/^§\s*\d{1,3}\s*[.–—-]\s*\S/.test(t) && len <= 110 && !/[,;]$/.test(t)) { return { kind: 'roma', lv: 0 }; }
       m = /^([IVX]{1,5})\s*[.)\-–—]\s*(\S.*)$/.exec(t);
@@ -2385,6 +2386,11 @@ var LEXOZET = (function () {
       if (!bykMi(x.t.charAt(0)) && !digitMi(x.t.charAt(0)) && !/^["“(«]/.test(x.t)) { sc -= 0.25; }
       if (/:$/.test(x.t) && !x.maddeler) { sc -= 0.2; }
       if (/\?["”]?$/.test(x.t)) { sc -= AY('soru', 0.4); }
+      /* uzun kanun/karar alıntısı ("…şöyle düzenlenmiştir: “(1) … (2) …”"): metnin çoğu tırnak içindeyse kitabın kendi anlatımı değildir */
+      var tirIc = 0, tm, reT = /[“"«]([^”"»]{20,})[”"»]?/g;
+      while ((tm = reT.exec(x.t))) { tirIc += tm[1].length; }
+      if (wc > 30 && tirIc > x.t.length * 0.55) { sc -= AY('alinti', 0.35); }
+      if (/^(geçici madde|ek madde)\s*\d/i.test(x.t) || /“\s*geçici madde/i.test(x.t)) { sc -= 0.35; }
       /* ders anlatımı (deşifre) dili: "Şimdi…", "Peki…", "…konuşacağız", "hocam" — anlatıcının yönlendirmesi, bilgi değil */
       var xl = lc(x.t);
       if (wc <= 16 && /\d{1,2}[./]\d{1,2}[./]\d{4}\s*$/.test(x.t) && !/[.!?]$/.test(x.t)) { sc -= 0.8; }   /* kapak/üst bilgi: "… - 12. Hafta - 1. Ders - 15.02.2024" */

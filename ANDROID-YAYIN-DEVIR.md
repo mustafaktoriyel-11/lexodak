@@ -59,7 +59,7 @@ Kural: her optimizasyondan önce ve sonra ölçüm; görünür bir fark yoksa de
   - `sw.js`: jsPDF + pdf-lib (945 KB) ön önbellekten çıktı; ilk PDF dışa aktarımında varsayılan kural önbelleğe alıyor. İlk kurulum 5.22 → 4.27 MB.
   - Ölçülüp dokunulmayanlar: açılış (soğuk FCP ~0.6 s, ılık ~0.24 s), sekme geçişi 20–115 ms, CSS'in %90'ı açılışta kullanılmıyor ama yalnız 30 KB çalışıyor (kazanç yok). testler/klasik.json'u ertelemek ölçülebilir fark vermedi, geri alındı. Her saniye çalışan 3 interval (`03-cekirdek.js:624`, `16-mini-sayac.js:38`, `25-muzik.js:217`) arka planda da sürüyor; maliyeti çok küçük.
   - Açık aday: tapınak odaları ilk açılışta 260–440 ms (görseller 3200–3600 px). Küçültme görsel kaliteye dokunduğu için kullanıcı kararı.
-  - Kökteki `mevzuat.json` (4 MB) uygulamada kullanılmıyor (yalnız eski SW kuralı); Debussy m4a'ları (15 MB) depoda. APK'ya girip girmediği kontrol edilecek.
+  - Kökteki `mevzuat.json` (4 MB, yalnız eski SW kuralı) ve Debussy m4a'ları (15 MB, web'de ağdan) APK'ya girmiyor (android.yml rsync exclude). Sorun yok.
 - Kalem çizgisini silip yeniden OCR denendi: kazanç çok küçük, uygulanmadı.
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 

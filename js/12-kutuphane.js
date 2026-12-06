@@ -3071,7 +3071,7 @@ var SEKIL = (function () {
     var fb='<a class="sb-bildir" href="mailto:odak.lex@gmail.com?subject='+encodeURIComponent(bl)+'&body='+encodeURIComponent(gv)+'">Odak Okuma Beta · Eksik ya da yanlış bildir</a>';
     var h='<div class="sb-pdfu"><div class="sb-ara" role="group" aria-label="Odak Okuma uzunluğu" style="--sb-i:'+['k','o','u'].indexOf(ok)+'">';
     ['k','o','u'].forEach(function(a){h+='<button type="button" data-o="'+a+'" class="'+(ok===a?'on':'')+'" aria-pressed="'+(ok===a)+'"><b>'+SB_AD[a]+'</b><small id="sb-ss-'+a+'">'+(SB_PDF.sayfa[sbPdfAnahtar(a)]?SB_PDF.sayfa[sbPdfAnahtar(a)]+' sayfa':(sbOzetSayOran(a)+' '+(isk?'madde':'cümle')))+'</small></button>';});
-    h+='</div><div class="sb-pdfu-b"><button type="button" class="sb-pdfu-d" data-p="tam" aria-label="Tam ekran" title="Tam ekran">'+SB_IK.tam+'</button><button type="button" class="sb-pdfu-d on" data-p="indir" aria-label="PDF indir" title="PDF indir">'+SB_IK.indir+'<span>İndir</span></button></div></div>';
+    h+='</div><div class="sb-pdfu-b"><button type="button" class="sb-pdfu-d" data-p="gece" aria-pressed="'+(sbGece()?'true':'false')+'" aria-label="Gece okuma" title="Gece okuma">'+(sbGece()?SB_IK.gunes:SB_IK.ay)+'</button><button type="button" class="sb-pdfu-d" data-p="tam" aria-label="Tam ekran" title="Tam ekran">'+SB_IK.tam+'</button><button type="button" class="sb-pdfu-d on" data-p="indir" aria-label="PDF indir" title="PDF indir">'+SB_IK.indir+'<span>İndir</span></button></div></div>';
     var bilgi='<details class="sb-nedir"><summary>Odak Okuma nedir? Neden güvenilir?</summary>'+
       '<p><b>Odak Okuma</b>, yüklediğin kitabı ya da ders notunu baştan sona okuyup her bölümün en önemli cümlelerini, tanımlarını, şartlarını ve kanun maddelerini işaretler; Kısa, Orta ve Uzun olarak yazdırılabilir bir PDF sunar.</p>'+
       '<p><b>Neden bir yapay zekâ özeti değil?</b> Çünkü hiçbir şey yazmaz. Yapay zekâ özetleri metni kendi cümleleriyle yeniden kurar; kitapta olmayan bir bilgi ekleyebilir, bir şartı atlayabilir, bir maddeyi yanlış aktarabilir. Hukukta tek bir yanlış kelime sınavda puan, uygulamada hak kaybı demektir. Burada gördüğün her cümle kitabın kendisindedir; yanındaki sayfa numarasıyla kaynağına dönüp kontrol edebilirsin. Ders deşifrelerinde yalnızca “şimdi”, “değil mi” gibi konuşma dolguları ve “sadece ve sadece” gibi tekrarlar silinir; hiçbir kelime eklenmez, değiştirilmez.</p>'+
@@ -3100,7 +3100,7 @@ var SEKIL = (function () {
       b.getAttribute('data-x').split(',').forEach(function(id){if(id&&kl.indexOf(id)<0)kl.push(id);});
       sbKaydetM();sbCiz();return;
     }
-    if((b=t.closest('.sb-pdfu-d'))){var pp=b.getAttribute('data-p');if(pp==='tam')sbTamAc();else sbPdfIslem(pp,b);return;}
+    if((b=t.closest('.sb-pdfu-d'))){var pp=b.getAttribute('data-p');if(pp==='tam')sbTamAc();else if(pp==='gece')sbGeceDegis();else sbPdfIslem(pp,b);return;}
     if((b=t.closest('.sb-tum'))){SB.tum[b.getAttribute('data-k')]=1;sbCiz();return;}
     if((b=t.closest('.sb-s'))){sbSayfaAc(parseInt(b.getAttribute('data-s'),10)||1);return;}
     if((b=t.closest('.sb-am'))){
@@ -3382,8 +3382,42 @@ var SEKIL = (function () {
     indir:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     kapat:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
     arti:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
-    eksi:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
+    eksi:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    ay:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    gunes:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
   };
+  /* gece okuma: sayfalar koyu zeminde açık yazı (renkler korunur). Tercih saklanır; hiç seçilmediyse uygulamanın gece modu izlenir */
+  var SB_GECE_A='lex-sb-gece';
+  function sbGece(){var v=null;try{v=localStorage.getItem(SB_GECE_A);}catch(e){}return v===null?document.documentElement.classList.contains('mf-gece'):v==='1';}
+  function sbGeceUygula(){
+    var g=sbGece();document.documentElement.classList.toggle('sb-gece',g);
+    var bs=document.querySelectorAll('[data-p="gece"],.sb-tam-u [data-t="gece"]');
+    for(var i=0;i<bs.length;i++){bs[i].innerHTML=g?SB_IK.gunes:SB_IK.ay;bs[i].setAttribute('aria-pressed',g?'true':'false');bs[i].setAttribute('aria-label',g?'Gündüz okuma':'Gece okuma');bs[i].title=g?'Gündüz okuma':'Gece okuma';}
+  }
+  function sbGeceDegis(){try{localStorage.setItem(SB_GECE_A,sbGece()?'0':'1');}catch(e){}sbGeceUygula();}
+  /* iki parmakla yakınlaştırma: hareket sırasında CSS ölçeği (akıcı), bırakınca sayfalar yeni boyutta keskin yeniden çizilir */
+  function sbPinch(alan,hedef,bitti){
+    var P=null;
+    function m(t){var dx=t[0].clientX-t[1].clientX,dy=t[0].clientY-t[1].clientY;return Math.sqrt(dx*dx+dy*dy)||1;}
+    function o(t){return {x:(t[0].clientX+t[1].clientX)/2,y:(t[0].clientY+t[1].clientY)/2};}
+    alan.addEventListener('touchstart',function(e){
+      if(e.touches.length!==2)return;var r=alan.getBoundingClientRect(),c=o(e.touches),h=hedef();if(!h)return;
+      var hr=h.getBoundingClientRect();
+      P={d0:m(e.touches),f:1,h:h,cx:c.x-r.left,cy:c.y-r.top,ox:c.x-hr.left,oy:c.y-hr.top};
+      h.style.transformOrigin=P.ox+'px '+P.oy+'px';h.style.willChange='transform';
+    },{passive:true});
+    alan.addEventListener('touchmove',function(e){
+      if(!P||e.touches.length!==2)return;e.preventDefault();
+      P.f=Math.max(.4,Math.min(4,m(e.touches)/P.d0));P.h.style.transform='scale('+P.f+')';
+    },{passive:false});
+    function son(){
+      if(!P)return;var Q=P;P=null;
+      Q.h.style.transform='';Q.h.style.willChange='';
+      if(Math.abs(Q.f-1)>.04)bitti(Q.f,Q.cx,Q.cy);
+    }
+    alan.addEventListener('touchend',function(e){if(e.touches.length<2)son();});
+    alan.addEventListener('touchcancel',son);
+  }
   /* PDF sayfalarını bir kaba tembel çizer (görünene yakın sayfalar çizilir, uzaklaşan boşaltılır). Söz: gözcü */
   async function sbSayfaDiz(doc,kap,kok,cssG,is,sayac){
     kap.innerHTML='';
@@ -3437,16 +3471,19 @@ var SEKIL = (function () {
     SB_TAM.is++;SB_TAM.el.remove();SB_TAM.el=null;document.documentElement.classList.remove('sb-tam-ac');
     if(!geriden&&window.LEX_GERI&&LEX_GERI.dus)LEX_GERI.dus('sb-tam');
   }
-  async function sbTamCiz(){
+  async function sbTamCiz(cap){
     var el=SB_TAM.el;if(!el||!SB_PDF.doc)return;
     var is=++SB_TAM.is,gov=el.querySelector('.sb-tam-g'),kap=el.querySelector('.sb-tam-s');
     if(SB_TAM.g){SB_TAM.g.disconnect();SB_TAM.g=null;}
     var oran=gov.scrollHeight>gov.clientHeight?gov.scrollTop/(gov.scrollHeight-gov.clientHeight||1):0;
+    var gen0=(kap.querySelector('.sb-sayfa')||{}).offsetWidth||0,ax=gov.scrollLeft+(cap?cap.x:gov.clientWidth/2),ay=gov.scrollTop+(cap?cap.y:gov.clientHeight/2);
     var gen=Math.floor(Math.min(gov.clientWidth-16,900)*SB_TAM.z);
     el.querySelector('.sb-tam-z').textContent=Math.round(SB_TAM.z*100)+'%';
     kap.classList.toggle('genis',SB_TAM.z>1);
     SB_TAM.g=await sbSayfaDiz(SB_PDF.doc,kap,gov,gen,function(){return is===SB_TAM.is&&!!SB_TAM.el;});
-    gov.scrollTop=oran*(gov.scrollHeight-gov.clientHeight);sbTamSayac();
+    if(gen0){var r=gen/gen0;gov.scrollLeft=Math.max(0,ax*r-(cap?cap.x:gov.clientWidth/2));gov.scrollTop=Math.max(0,ay*r-(cap?cap.y:gov.clientHeight/2));}   // parmakların altındaki nokta yerinde kalır
+    else gov.scrollTop=oran*(gov.scrollHeight-gov.clientHeight);
+    sbTamSayac();
   }
   function sbTamSayac(){
     var el=SB_TAM.el;if(!el)return;var gov=el.querySelector('.sb-tam-g'),c=el.querySelector('.sb-tam-n'),ss=gov.querySelectorAll('.sb-sayfa');if(!c||!ss.length)return;
@@ -3454,25 +3491,32 @@ var SEKIL = (function () {
     for(var i=0;i<ss.length;i++){if(ss[i].offsetTop<=cizgi)n=i+1;else break;}
     c.textContent=n+' / '+ss.length;
   }
-  async function sbTamAc(){
+  async function sbTamAc(z0){
     if(SB_TAM.el)return;
     if(!SB_PDF.doc){bildir('PDF hâlâ hazırlanıyor, biraz bekle.');return;}
     var el=document.createElement('div');el.className='sb-tam';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Odak Okuma tam ekran');
-    el.innerHTML='<div class="sb-tam-u"><button type="button" data-t="kapat" aria-label="Kapat">'+SB_IK.kapat+'</button><div class="sb-tam-b"><b></b><small><span class="sb-tam-n">1 / '+SB_PDF.doc.numPages+'</span> · '+SB_AD[sbOK()]+'</small></div><button type="button" data-t="indir" class="sb-tam-in" aria-label="PDF indir">'+SB_IK.indir+'</button></div>'+
+    el.innerHTML='<div class="sb-tam-u"><button type="button" data-t="kapat" aria-label="Kapat">'+SB_IK.kapat+'</button><div class="sb-tam-b"><b></b><small><span class="sb-tam-n">1 / '+SB_PDF.doc.numPages+'</span> · '+SB_AD[sbOK()]+'</small></div><button type="button" data-t="gece" aria-label="Gece okuma">'+(sbGece()?SB_IK.gunes:SB_IK.ay)+'</button><button type="button" data-t="indir" class="sb-tam-in" aria-label="PDF indir">'+SB_IK.indir+'</button></div>'+
       '<div class="sb-tam-g"><div class="sb-tam-s"></div></div>'+
       '<div class="sb-tam-a" role="group" aria-label="Yakınlaştırma"><button type="button" data-t="eksi" aria-label="Uzaklaştır">'+SB_IK.eksi+'</button><span class="sb-tam-z">100%</span><button type="button" data-t="arti" aria-label="Yakınlaştır">'+SB_IK.arti+'</button></div>';
     el.querySelector('.sb-tam-b b').textContent=sbBaslik().t;
-    document.body.appendChild(el);SB_TAM.el=el;SB_TAM.z=1;document.documentElement.classList.add('sb-tam-ac');
+    document.body.appendChild(el);SB_TAM.el=el;SB_TAM.z=z0>1?Math.min(3,z0):1;sbGeceUygula();document.documentElement.classList.add('sb-tam-ac');
     if(window.LEX_GERI&&LEX_GERI.ekle)LEX_GERI.ekle('sb-tam',function(){sbTamKapat(true);});
     el.addEventListener('click',function(e){
       var b=e.target.closest('button[data-t]');if(!b)return;var t=b.getAttribute('data-t');
       if(t==='kapat')sbTamKapat();
       else if(t==='indir')sbPdfIslem('indir',b);
-      else{var z=SB_TAM.z,ad=[1,1.5,2,2.5];var i=ad.indexOf(z);i=t==='arti'?Math.min(ad.length-1,i+1):Math.max(0,i-1);if(ad[i]!==z){SB_TAM.z=ad[i];sbTamCiz();}}
+      else if(t==='gece')sbGeceDegis();
+      else{var z=SB_TAM.z,ad=[1,1.5,2,2.5,3],y=z;
+        if(t==='arti'){for(var i=0;i<ad.length;i++)if(ad[i]>z+.01){y=ad[i];break;}}
+        else{for(var j=ad.length-1;j>=0;j--)if(ad[j]<z-.01){y=ad[j];break;}}
+        if(y!==z){SB_TAM.z=y;sbTamCiz();}}
     });
     /* çift dokunuş: %100 ↔ %200 */
     var son=0;el.querySelector('.sb-tam-g').addEventListener('click',function(){var n=Date.now();if(n-son<320){SB_TAM.z=SB_TAM.z>1?1:2;sbTamCiz();son=0;}else son=n;});
     el.addEventListener('keydown',function(e){if(e.key==='Escape')sbTamKapat();});
+    sbPinch(el.querySelector('.sb-tam-g'),function(){return el.querySelector('.sb-tam-s');},function(f,cx,cy){
+      var z=Math.max(1,Math.min(3,Math.round(SB_TAM.z*f*20)/20));if(Math.abs(z-SB_TAM.z)<.02)return;SB_TAM.z=z;sbTamCiz({x:cx,y:cy});
+    });
     el.querySelector('.sb-tam-g').addEventListener('scroll',function(){if(!SB_TAM.r){SB_TAM.r=1;requestAnimationFrame(function(){SB_TAM.r=0;sbTamSayac();});}},{passive:true});
     el.querySelector('[data-t="kapat"]').focus();
     sbTamCiz();
@@ -3514,6 +3558,9 @@ var SEKIL = (function () {
     $('sb-pay').addEventListener('click',function(){var p=$('sb-paybar');p.hidden=!p.hidden;this.setAttribute('aria-expanded',p.hidden?'false':'true');});
     $('sb-pay-git').addEventListener('click',sbPaylas);
     $('sb-pdf-git').addEventListener('click',sbPdfKaydet);
+    sbGeceUygula();
+    /* panelde iki parmakla açınca tam ekran görüntüleyici o yakınlıkta açılır */
+    if(sbKay)sbPinch(sbKay,function(){var k=$('sb-sayfalar');return k&&k.querySelector('.sb-sayfa')?k:null;},function(f){if(f>1.08)sbTamAc(f);});
   })();
 
   (function(){

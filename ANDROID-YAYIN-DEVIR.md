@@ -1,6 +1,6 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 6 Aralık 2026 · Son web/APK sürümü: **v269**
+Tarih: 6 Aralık 2026 · Son web/APK sürümü: **v270**
 
 ## Durum özeti
 - Repo: `mustafaktoriyel-11/lexodak` (public). Web sürümü kökte (lexodak.com), Android sürümü Capacitor 8.6 kabuğu.
@@ -20,7 +20,7 @@ Tarih: 6 Aralık 2026 · Son web/APK sürümü: **v269**
   - Ufuk: başlık sahnenin sol üst köşesinde (`.uf-sahne .uf-bas` top 16, padding 0, h2 25px); gece başlık `#E8C77A`, üst satır `#C9A85E`.
   - Ufuk sahnesi (`22-ufuk-sahne.js` KATMAN içinde `<g class="uf-merdiven">`, sütun grubundan önce): kaide + 9 kalın iki tonlu basamak + 3B mermer korkuluklar (üst/iç/ön yüz), alt dış kenar en iç sütunların iç kenarında (±133). Gece kandilleri ve üst köşe ışıkları (`m-l*`, `m-l*k`, yalnız gece). Tapınak yeri/boyutu değişmedi (TY 640, TB 703). Kamera: `bs` üssü 1.6→1.3, `dy` `tt²`→`tt^1.25` (tırmanış son levhalara yayıldı). Yivli sütun denendi, beğenilmedi.
   - Telefonda denenmeli: son levhada yaklaşma/tırmanış hissi, tapınak kapısına dokunma.
-- **v269** Gündüz sütun bozulmaları: vektör sütunlar ham görseldeki sütunları tam örtmüyordu (başlıklarda merkeze bakan yan yüz kanadı, gövdelerde merkez tarafında 2–4 px taşma). Her sütun başlığına `cl-k` yan yüz çokgeni eklendi, gövde şeritleri merkez tarafında `max(3, .035w)` genişletildi. Tabanlarda çok küçük izler kalabilir.
+- **v269** Gündüz sütun bozulmaları: vektör sütunlar ham görseldeki sütunları tam örtmüyordu (başlıklarda merkeze bakan yan yüz kanadı, gövdelerde merkez tarafında 2–4 px taşma). Her sütun başlığına `cl-k` yan yüz çokgeni eklendi, gövde şeritleri merkez tarafında `max(3, .035w)` genişletildi. **v270** tabanlar da düzeltildi: ham görselde torus daha geniş, plintin merkeze bakan yan yüzü var; her sütuna geniş torus dikdörtgeni + `cl-k` plint yan yüzü eklendi, plint dış tarafta `max(2, .022W)` genişletildi.
 - Kalem çizgisini silip yeniden OCR denendi: kazanç çok küçük, uygulanmadı.
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 

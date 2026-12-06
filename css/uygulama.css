@@ -2880,3 +2880,16 @@ html.mf-gece .tp-kayit{background:#3A262A;color:#F2DDA8}
 .tp-yan{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;opacity:calc(.5*var(--g,1));background:radial-gradient(ellipse at 85% 50%,rgba(255,176,84,.42),rgba(255,140,60,.16) 45%,rgba(255,140,60,0) 72%);animation:tpYan 3.7s linear infinite;animation-delay:var(--d,0s)}
 @keyframes tpYan{0%{opacity:calc(.5*var(--g,1))}9%{opacity:calc(.62*var(--g,1))}17%{opacity:calc(.44*var(--g,1))}26%{opacity:calc(.58*var(--g,1))}38%{opacity:calc(.47*var(--g,1))}47%{opacity:calc(.66*var(--g,1))}55%{opacity:calc(.5*var(--g,1))}68%{opacity:calc(.6*var(--g,1))}77%{opacity:calc(.42*var(--g,1))}88%{opacity:calc(.57*var(--g,1))}100%{opacity:calc(.5*var(--g,1))}}
 @media (prefers-reduced-motion:reduce){.tp-yan{animation:none}}
+/* Seç aracı: kement çerçevesi, köşe tutamaçları, işlem hapı (kaydedilmez, sayfanın üstünde) */
+/* Renk: MF Odak'taki vurgu rengi (--m-1e3bd6) yerine Lex bordosu #762B37; kement JS'i de bu iki değişkeni okur */
+:root{--m-1e3bd6:#762B37;--m-1e3bd6-rgb:118,43,55}
+.kt-sel{position:fixed;z-index:5;overflow:hidden;pointer-events:none;touch-action:none}
+.kt-sel[hidden]{display:none}
+.kt-sel-cr{position:absolute;box-sizing:border-box;border:2px dashed var(--m-1e3bd6);border-radius:3px;background:rgba(var(--m-1e3bd6-rgb),.06)}
+.kt-sel-h{position:absolute;width:32px;height:32px;display:block}
+.kt-sel-h::before{content:"";position:absolute;left:10px;top:10px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:#fff;border:2.5px solid var(--m-1e3bd6);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.kt-sel-pil{position:absolute;display:flex;gap:2px;padding:3px;border-radius:20px;background:#4D1A22;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.18);pointer-events:auto;white-space:nowrap}
+.kt-sel-pil button{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:0;border-radius:17px;background:transparent;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kt-sel-pil button:active{background:rgba(255,255,255,.16)}
+.kt-sel-pil .lx-i{width:18px;height:18px;display:block;margin:0}
+html.mf-gece .kt-sel-pil{background:#2A1015}

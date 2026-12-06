@@ -1,9 +1,10 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v279**
+Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v280**
 
-## SONRAKİ OTURUM: önce performans taraması, sonra Play hazırlığı
-Sıra: **(A) bütün uygulamanın performans taraması ve gerekli optimizasyonlar → (B) Play Store yayın hazırlığı** (aşağıdaki "Yayından önce yapılacaklar" listesi).
+## SONRAKİ OTURUM: Play Store yayın hazırlığı
+(A) performans taraması v278'de bitti (aşağıda). Sıradaki iş **(B) Play Store yayın hazırlığı**: aşağıdaki "Yayından önce yapılacaklar" listesi, ilk adım yükleme anahtarı.
+**Önce Mustafa'ya sor (telefon denemeleri, v280):** kement (Seç), kalem açıkken iki parmakla zum, kalem açıkken avuç koruması (gezinme tuşları gizli, geri tuşu yutuluyor), v263 "(2)" dosya adı, v265/v267 Kısa özet çıktısı.
 
 ### Ekip ve kota kuralı (Mustafa'nın isteği)
 - İş **Sonnet ve Haiku alt ajanlarıyla ortak** yapılır; kota tüketimi makul kalmalı.
@@ -61,6 +62,7 @@ Kural: her optimizasyondan önce ve sonra ölçüm; görünür bir fark yoksa de
   - Açık aday: tapınak odaları ilk açılışta 260–440 ms (görseller 3200–3600 px). Küçültme görsel kaliteye dokunduğu için kullanıcı kararı.
   - Kökteki `mevzuat.json` (4 MB, yalnız eski SW kuralı) ve Debussy m4a'ları (15 MB, web'de ağdan) APK'ya girmiyor (android.yml rsync exclude). Sorun yok.
 - **v279 Kalem açıkken avuç koruması (Android).** `05-olcu.js`: `#kt-gor.ciz` (kalem açık) izlenir → `EkranDurum.sistemCubuk({gizli})`: sistem çubukları gizlenir, davranış `BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE` (kenardan kaydırınca geçici görünür, avuç dokunuşu tuşlara basmaz). Pay `MainActivity.sabitPay` ile dondurulur (web görünümü boyut değiştirmez; klavye payı yine uygulanır). Kalem açıkken geri tuşu/hareketi yutulur, "Kalem açık. Çıkmak için önce kalemi kapat." tostu. Kaynak: MF Odak `MfKilitPlugin` gizleme kodu. **Telefonda denenmeli.**
+- **v280 Kalem: kement (Seç) ve kalem açıkken iki parmakla zum.** MF Odak `js/05-kutuphane.js`'ten aynen taşındı (Sonnet alt ajanı; Playwright ile Lex ve Odak'ta aynı 34 adım + zum testi geçti). Seç düğmesi `data-a="e"` Silgi'nin ardında; `SEC/secTemizle/secGeriYukle`, geri alma `{tur:'sec',n,snap}`. Renk: `:root --m-1e3bd6:#762B37` (Lex bordosu; Odak'ta vurgu rengi), hap `#4D1A22` / gece `#2A1015`. Zum: kalem yazarken, kalemden sonraki 800 ms içinde (`CZ.penT`, havadaki kalem de sayılır) ve temas yarıçapı >22 iken başlamaz; ölü bölge %6 / 12 px; kalem inince `pnIptal()`. Test betikleri `/home/claude/perf/kement/` (oturum dosyası). **Telefonda denenmeli.**
 - Kalem çizgisini silip yeniden OCR denendi: kazanç çok küçük, uygulanmadı.
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 

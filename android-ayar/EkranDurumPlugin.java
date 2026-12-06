@@ -15,6 +15,13 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import android.view.View;
+import android.view.Window;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -141,5 +148,35 @@ public class EkranDurumPlugin extends Plugin {
         r.put("olaylar", olaylar);
         r.put("simdi", System.currentTimeMillis());
         call.resolve(r);
+    }
+
+    /**
+     * Kalem açıkken avuç koruması: sistem çubukları (gezinme tuşları dahil) gizlenir; kenardan kaydırınca
+     * yalnız geçici görünür. Gizlemeden önceki pay dondurulur, web görünümü yeniden boyutlanmaz (sayfa zıplamaz).
+     */
+    @PluginMethod
+    public void sistemCubuk(PluginCall call) {
+        final boolean gizli = Boolean.TRUE.equals(call.getBoolean("gizli", false));
+        getActivity().runOnUiThread(() -> {
+            try {
+                Window w = getActivity().getWindow();
+                WindowInsetsControllerCompat c = WindowCompat.getInsetsController(w, w.getDecorView());
+                View web = getBridge().getWebView();
+                View kap = web != null ? (View) web.getParent() : null;
+                if (gizli) {
+                    if (kap != null && MainActivity.sabitPay == null) {
+                        WindowInsetsCompat wi = ViewCompat.getRootWindowInsets(kap);
+                        if (wi != null) MainActivity.sabitPay = wi.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+                    }
+                    c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                    c.hide(WindowInsetsCompat.Type.systemBars());
+                } else {
+                    MainActivity.sabitPay = null;
+                    c.show(WindowInsetsCompat.Type.systemBars());
+                }
+                if (kap != null) ViewCompat.requestApplyInsets(kap);
+            } catch (Exception e) { }
+            call.resolve();
+        });
     }
 }

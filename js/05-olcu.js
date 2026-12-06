@@ -46,11 +46,31 @@
   try{
     var CAP=window.Capacitor,APP=CAP&&CAP.Plugins&&CAP.Plugins.App;
     if(APP&&APP.addListener)APP.addListener('backButton',function(){
+      if(kalemAcik()){kalemUyar();return;}   /* kalem açıkken avuç geri tuşuna/hareketine değerse sayfa kapanmaz, uygulamadan çıkılmaz */
       if(G.some(function(x){return !x.iptal;}))history.back();
       else if(sekme()!=='sayac'&&window.MF_SAYFA)window.MF_SAYFA('sayac');
       else APP.exitApp();
     });
   }catch(e){}
+  /* ---- Kalem açıkken avuç koruması (Android): sistem çubukları gizlenir (kenardan kaydırınca geçici görünür), geri tuşu yutulur ---- */
+  function kalemAcik(){var g=document.getElementById('kt-gor');return !!(g&&!g.hidden&&g.classList.contains('ciz'));}
+  var tostE=null,tostZ=0;
+  function kalemUyar(){
+    if(!tostE){tostE=document.createElement('div');tostE.className='lex-tost';tostE.setAttribute('role','status');tostE.setAttribute('aria-live','polite');document.body.appendChild(tostE);}
+    tostE.textContent='Kalem açık. Çıkmak için önce kalemi kapat.';tostE.classList.remove('hata');void tostE.offsetWidth;tostE.classList.add('ac');
+    clearTimeout(tostZ);tostZ=setTimeout(function(){tostE.classList.remove('ac');},2500);
+  }
+  (function(){
+    var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;
+    var E=null;try{E=C.registerPlugin?C.registerPlugin('EkranDurum'):null;}catch(e){}if(!E&&C.Plugins)E=C.Plugins.EkranDurum;
+    if(!E||!E.sistemCubuk)return;
+    var son=false;
+    function esle(){var k=kalemAcik()&&!document.hidden;if(k===son)return;son=k;try{E.sistemCubuk({gizli:k}).catch(function(){});}catch(e){}}
+    function bagla(){var g=document.getElementById('kt-gor');if(!g)return false;
+      try{new MutationObserver(esle).observe(g,{attributes:true,attributeFilter:['class','hidden']});}catch(e){}return true;}
+    if(!bagla())document.addEventListener('DOMContentLoaded',bagla);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden){son=null;esle();}});
+  })();
   var nav=document.getElementById('alt-nav');
   if(nav)nav.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-s]');if(b)sekmeGec(b.dataset.s);},true);
 })();

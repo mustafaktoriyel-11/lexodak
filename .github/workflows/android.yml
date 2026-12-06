@@ -137,6 +137,8 @@ jobs:
 
           // Web görünümü durum çubuğu, görev çubuğu ve klavyenin arasında kalır (Chrome'daki PWA gibi)
           public class MainActivity extends BridgeActivity {
+              // kalem açıkken (EkranDurumPlugin.sistemCubuk) gizlenen çubukların payı: web görünümü boyut değiştirmez
+              public static volatile Insets sabitPay = null;
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   registerPlugin(EkranDurumPlugin.class);
@@ -149,6 +151,8 @@ jobs:
                       Insets i = ins.getInsets(WindowInsetsCompat.Type.systemBars()
                               | WindowInsetsCompat.Type.displayCutout()
                               | WindowInsetsCompat.Type.ime());
+                      Insets sp = sabitPay;
+                      if (sp != null) i = Insets.max(sp, ins.getInsets(WindowInsetsCompat.Type.ime()));
                       v.setPadding(i.left, i.top, i.right, i.bottom);
                       return WindowInsetsCompat.CONSUMED;
                   });

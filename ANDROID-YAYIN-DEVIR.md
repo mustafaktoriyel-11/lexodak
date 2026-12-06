@@ -1,6 +1,6 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v278**
+Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v279**
 
 ## SONRAKİ OTURUM: önce performans taraması, sonra Play hazırlığı
 Sıra: **(A) bütün uygulamanın performans taraması ve gerekli optimizasyonlar → (B) Play Store yayın hazırlığı** (aşağıdaki "Yayından önce yapılacaklar" listesi).
@@ -60,6 +60,7 @@ Kural: her optimizasyondan önce ve sonra ölçüm; görünür bir fark yoksa de
   - Ölçülüp dokunulmayanlar: açılış (soğuk FCP ~0.6 s, ılık ~0.24 s), sekme geçişi 20–115 ms, CSS'in %90'ı açılışta kullanılmıyor ama yalnız 30 KB çalışıyor (kazanç yok). testler/klasik.json'u ertelemek ölçülebilir fark vermedi, geri alındı. Her saniye çalışan 3 interval (`03-cekirdek.js:624`, `16-mini-sayac.js:38`, `25-muzik.js:217`) arka planda da sürüyor; maliyeti çok küçük.
   - Açık aday: tapınak odaları ilk açılışta 260–440 ms (görseller 3200–3600 px). Küçültme görsel kaliteye dokunduğu için kullanıcı kararı.
   - Kökteki `mevzuat.json` (4 MB, yalnız eski SW kuralı) ve Debussy m4a'ları (15 MB, web'de ağdan) APK'ya girmiyor (android.yml rsync exclude). Sorun yok.
+- **v279 Kalem açıkken avuç koruması (Android).** `05-olcu.js`: `#kt-gor.ciz` (kalem açık) izlenir → `EkranDurum.sistemCubuk({gizli})`: sistem çubukları gizlenir, davranış `BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE` (kenardan kaydırınca geçici görünür, avuç dokunuşu tuşlara basmaz). Pay `MainActivity.sabitPay` ile dondurulur (web görünümü boyut değiştirmez; klavye payı yine uygulanır). Kalem açıkken geri tuşu/hareketi yutulur, "Kalem açık. Çıkmak için önce kalemi kapat." tostu. Kaynak: MF Odak `MfKilitPlugin` gizleme kodu. **Telefonda denenmeli.**
 - Kalem çizgisini silip yeniden OCR denendi: kazanç çok küçük, uygulanmadı.
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 

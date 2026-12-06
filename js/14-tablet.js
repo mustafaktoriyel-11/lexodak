@@ -97,7 +97,8 @@
   function sayacta(){var c=B.classList;return !(c.contains('s-program')||c.contains('s-istat')||c.contains('s-mantik')||c.contains('s-mevzuat')||c.contains('s-kutuphane')||c.contains('lv-odak'));}
   function tasar(){var d=document.scrollingElement||document.documentElement;return d.scrollHeight>innerHeight+1;}
   function sigdir(){bek=0;
-    if(!mq||!mq.matches||!sayacta()){B.classList.remove('tb-soz-yok','tb-sik');return;}
+    /* sınıf yokken remove() da class mutasyonu üretir → gözlemci yeniden tetiklenir (telefonda saniyede ~30 kez dönen döngü); yalnız varsa sil */
+    if(!mq||!mq.matches||!sayacta()){if(B.classList.contains('tb-soz-yok')||B.classList.contains('tb-sik'))B.classList.remove('tb-soz-yok','tb-sik');return;}
     B.classList.remove('tb-soz-yok','tb-sik');
     if(tasar()){B.classList.add('tb-soz-yok');if(tasar())B.classList.add('tb-sik');}
   }

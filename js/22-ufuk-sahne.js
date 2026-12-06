@@ -32,10 +32,13 @@
   MEVSIM.kis=function(){return kisMi();};                 /* kış: 1 Aralık – Şubat sonu */
   window.LEX_MEVSIM=MEVSIM;
   /* Yılbaşı havai fişekleri: tapınağın arkasındaki gökyüzünde, sütunların arkasında; yalnız gece modu, hareket azaltmada yok */
+  /* sahne yeniden kurulunca DOM'dan çıkmış eski sahnelerin belge dinleyicisi ve gözlemcisi bırakılır (yoksa eski sahne bellekte kalır) */
+  var BAGLI=[];
+  function temizle(){BAGLI=BAGLI.filter(function(b){if(b.k.isConnected)return true;b.f();return false;});}
   function fisekAt(kap){
     var bgEl=kap.querySelector('.uf-s-bg'),svg=bgEl&&bgEl.querySelector('.uf-s-yazi');if(!svg||az())return;
     var cv=document.createElement('canvas');cv.className='uf-fisek';cv.width=1216;cv.height=756;cv.setAttribute('aria-hidden','true');bgEl.insertBefore(cv,svg);
-    var x=cv.getContext('2d'),S=.5,P=[],R=[],son=0,sonraki=600,acik=true;
+    var x=cv.getContext('2d'),S=.5,P=[],R=[],son=0,sonraki=600,acik=true,calis=false,io=null;
     var RENK=['245,208,106','255,241,201','231,163,176','255,226,150'];
     var ALAN=[[990,1140,380,470],[1290,1440,380,470],[1150,1280,320,380],[880,990,430,510],[1440,1550,430,510]];  /* [x1,x2,y1,y2] tasarım uzayında, tapınağı ve başlığı kapatmayan gökyüzü */
     function rnd(a,b){return a+Math.random()*(b-a);}
@@ -43,12 +46,15 @@
     function patla(r){var n=Math.round(rnd(22,32)),c=RENK[Math.floor(Math.random()*RENK.length)],h=rnd(160,230),buyuk=r.ty<450?1:.7;
       for(var i=0;i<n;i++){var a=i/n*6.2832+rnd(-.08,.08),v=h*buyuk*rnd(.75,1.05);P.push({x:r.tx,y:r.ty,cx:r.tx,cy:r.ty,vx:Math.cos(a)*v,vy:Math.sin(a)*v,o:1,c:c,px:r.tx,py:r.ty});}
       P.push({x:r.tx,y:r.ty,parilti:1,o:1,r:110*buyuk});}
-    try{new IntersectionObserver(function(e){acik=e[0].isIntersecting;if(acik)requestAnimationFrame(ciz);}).observe(kap);}catch(e){}
-    document.addEventListener('visibilitychange',function(){if(!document.hidden&&acik&&cv.isConnected)requestAnimationFrame(ciz);});
+    /* tek döngü: gözlemci ilk bildirimde ikinci bir rAF zinciri başlatmasın; sahne DOM'dan çıkınca dinleyici/gözlemci bırakılır */
+    function bas(){if(calis||!acik||document.hidden||!cv.isConnected)return;calis=true;requestAnimationFrame(ciz);}
+    function birak(){document.removeEventListener('visibilitychange',bas);if(io)io.disconnect();}
+    try{io=new IntersectionObserver(function(e){acik=e[e.length-1].isIntersecting;bas();});io.observe(kap);}catch(e){}
+    document.addEventListener('visibilitychange',bas);BAGLI.push({k:cv,f:birak});
     function ciz(t){
-      if(!cv.isConnected)return;
+      if(!cv.isConnected){calis=false;birak();return;}
       var gece=document.documentElement.classList.contains('mf-gece');
-      if(!acik||document.hidden){son=0;return;}
+      if(!acik||document.hidden){son=0;calis=false;return;}
       var dt=son?Math.min(.05,(t-son)/1000):0;son=t;
       x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);
       if(!gece){P.length=0;R.length=0;requestAnimationFrame(ciz);return;}
@@ -64,19 +70,21 @@
         if(q.o<=0){P.splice(j,1);continue;}
         var sx=q.cx+(q.x-q.cx)*.55,sy=q.cy+(q.y-q.cy)*.55,gr=x.createLinearGradient(sx,sy,q.x,q.y);gr.addColorStop(0,'rgba('+q.c+',0)');gr.addColorStop(1,'rgba('+q.c+','+q.o.toFixed(3)+')');x.strokeStyle=gr;x.lineWidth=5;x.beginPath();x.moveTo(sx,sy);x.lineTo(q.x,q.y);x.stroke();if(Math.abs(q.x-q.cx)+Math.abs(q.y-q.cy)>45){x.fillStyle='rgba('+q.c+','+q.o.toFixed(3)+')';x.beginPath();x.arc(q.x,q.y,3.8,0,6.2832);x.fill();}}
       x.globalCompositeOperation='source-over';requestAnimationFrame(ciz);}
-    requestAnimationFrame(ciz);
+    bas();
   }
   /* Kış (1 Aralık – 28/29 Şubat): sütun başlıkları, tabanlar, basamaklar ve çatıda kar; sahnede yağan kar */
   function kisMi(){var m=bugun().getMonth();return m===11||m===0||m===1;}
   function karYag(kap){
     var cv=kap.querySelector('.uf-kar-c');if(!cv||az())return;
-    var cx=cv.getContext('2d'),T=[],w=0,h=0,dpr=Math.min(2,window.devicePixelRatio||1),son=0,acik=true;
+    var cx=cv.getContext('2d'),T=[],w=0,h=0,dpr=Math.min(2,window.devicePixelRatio||1),son=0,acik=true,calis=false,io=null;
     function boyut(){w=kap.clientWidth;h=kap.clientHeight;cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';}
     function yeni(ilk){var z=Math.random();return {x:Math.random()*w,y:ilk?Math.random()*h:-6,z:z,r:.6+z*2.1,v:12+z*38,s:Math.random()*6.28,a:.35+z*.5};}
     boyut();for(var i=0;i<46;i++)T.push(yeni(true));
-    try{new IntersectionObserver(function(e){acik=e[0].isIntersecting;if(acik)requestAnimationFrame(ciz);}).observe(kap);}catch(e){}
+    function bas(){if(calis||!acik||document.hidden||!kap.isConnected)return;calis=true;requestAnimationFrame(ciz);}
+    function birak(){document.removeEventListener('visibilitychange',bas);if(io)io.disconnect();}
+    try{io=new IntersectionObserver(function(e){acik=e[e.length-1].isIntersecting;bas();});io.observe(kap);}catch(e){}
     function ciz(t){
-      if(!kap.isConnected)return;if(!acik||document.hidden){son=0;return;}
+      if(!kap.isConnected){calis=false;birak();return;}if(!acik||document.hidden){son=0;calis=false;return;}
       if(kap.clientWidth!==w||kap.clientHeight!==h)boyut();
       var dt=son?Math.min(.05,(t-son)/1000):0;son=t;
       cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,w,h);
@@ -84,8 +92,8 @@
       T.forEach(function(k,i){k.y+=k.v*dt;k.s+=dt*(.6+k.z);k.x+=Math.sin(k.s)*k.z*12*dt;if(k.y>h+6){T[i]=yeni(false);return;}
         cx.globalAlpha=k.a;cx.beginPath();cx.arc(k.x,k.y,k.r,0,6.2832);cx.fill();});
       cx.globalAlpha=1;requestAnimationFrame(ciz);}
-    document.addEventListener('visibilitychange',function(){if(!document.hidden&&acik&&kap.isConnected)requestAnimationFrame(ciz);});
-    requestAnimationFrame(ciz);
+    document.addEventListener('visibilitychange',bas);BAGLI.push({k:kap,f:birak});
+    bas();
   }
   function html(G,ust){
     var o='<div class="uf-sahne" tabindex="0" role="group" aria-label="Günlerin yolu. Önceki ve sonraki gün düğmeleriyle ya da yukarı aşağı sürükleyerek gezin.">'+
@@ -99,6 +107,7 @@
     var BAS=kap.querySelector('.uf-bas'),bg=kap.querySelector('.uf-s-bg'),img=kap.querySelector('.uf-s-gun'),EL=[].slice.call(kap.querySelectorAll('.uf-lv')),TK=kap.querySelector('.uf-tp-kapi'),IS=kap.querySelector('.uf-tp-isik'),KT=kap.querySelector('.uf-s-yazi');
     var W=0,H=0,s0=1,ox=0,oy=0,vx=0,vy=0,c=i0,hedef=i0,akan=false,AZ=az();
     if(MEVSIM.yeniYil()){var yz=kap.querySelector('.uf-s-yazi text');if(yz){yz.textContent=MEVSIM.romaYil(MEVSIM.yil());yz.setAttribute('class','uf-yil');}}
+    temizle();
     if(MEVSIM.fisek())fisekAt(kap);
     if(kisMi()){kap.classList.add('kis');karYag(kap);}
     function olc(){W=kap.clientWidth;H=kap.clientHeight;if(!W||!H)return;s0=Math.max(W/IW,H/IH)*1.02;

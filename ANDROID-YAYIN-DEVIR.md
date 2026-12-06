@@ -1,6 +1,6 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v277** (derlemesi başarılı; ilk deneme Maven 429 ile düştü, yeniden çalıştırınca geçti)
+Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v278**
 
 ## SONRAKİ OTURUM: önce performans taraması, sonra Play hazırlığı
 Sıra: **(A) bütün uygulamanın performans taraması ve gerekli optimizasyonlar → (B) Play Store yayın hazırlığı** (aşağıdaki "Yayından önce yapılacaklar" listesi).
@@ -53,6 +53,13 @@ Kural: her optimizasyondan önce ve sonra ölçüm; görünür bir fark yoksa de
 - **v275 Ufuk kış teması yayında** (1 Ara–Şubat sonu, `kisMi()` → `LEX_MEVSIM.bugun()`, deneme tarihine uyar): vektör kar (sütun başlık/taban, basamak, korkuluk, çatı; `.uf-kar`), yağan kar canvas `.uf-kar-c`; gece kandilleri karın üstünde. Gündüz beyaz mermerde kar az seçilir (bilinen). `kis-temasi` dalı main'e birleştirildi.
 - **v276 Tabularium (gizli ödül odası)**: tapınak sınavında ilk 10/10 → `lex-tapinak` kaydına `tab:{t:tarih}`; Sınav Salonu'ndaki defne nişi (e2) altın ışıldar (`.tp-defne`) ve Tabularium'a açılır. Ana salon listesinde yok, oda sayısına girmez. Görsel `img/tapinak/t08-tabularium.webp` (Gemini, waifu2x 2x dört örtüşmeli parça birleştirildi, 3600x2239). Nişteki bronz levhada perspektifle kazınmış yazıt (SINE ERRORE, Roma rakamıyla tarih, seri). Kartlar: bronz levhalar, Tabularium ve Forum, Onur levhan. `canli.alevler` ile meşale, kandil ve Forum'daki üç mangalda alev titremesi; `canli.yansima` (`.tp-yan`) levhalara düşen meşale ışığının titremesi. Seriye göre kapı açma fikrinden vazgeçildi, kapılar açık kalıyor.
 - **v277 Tabularium'da kış**: Ufuk'taki kar temasıyla aynı dönem (Aralık–Şubat, `LEX_MEVSIM.kis()`). Kemerlerden görünen Forum'da çatılarda, zeminde ve denizlikte kar (`img/tapinak/t08-kis.webp`, görüntüden kenar algılamayla üretildi, üretici `/home/claude/tabularium/kis/yap.py`) ve yalnız açıklıklarda yağan kar (`.tp-kar` canvas, `t08-kis-maske.png` ile maskeli). Veri: `canli.kis={ust,maske,alan}`. Hareket azaltmada yalnız durağan kar.
+- **v278 Performans taraması (A) ilk tur.** Ölçüm düzeni: `/home/claude/perf/sonnet/olc.py` (A–G bölümleri, `--only`, `--shots-tag`; oturum dosyası, yeni oturumda olmayabilir). Bulgular ve düzeltmeler:
+  - `14-tablet.js` `sigdir`: telefonda (ve tablette sayaç dışı bölümlerde) yokken `classList.remove` çağrısı class mutasyonu üretip gövde gözlemcisini yeniden tetikliyordu → Ufuk/Mevzuat/Kütüphane/Program açıkken saniyede ~30 kez dönen sonsuz döngü (2 rAF + `06-dersler.js` gözlemcisi). Artık yalnız sınıf varsa siliniyor. Döngü sıfır.
+  - `22-ufuk-sahne.js` kar/fişek: IntersectionObserver ilk bildirimde ikinci rAF zinciri başlatıyordu (kar 120/s) → `bas()` tek döngü koruması (60/s). Her Ufuk girişinde belgeye eklenen `visibilitychange` dinleyicisi eski sahneyi bellekte tutuyordu (giriş başına ~526 düğüm, 13 dinleyici; 20 turda +10.5k düğüm) → `BAGLI`/`temizle()` DOM'dan çıkmış sahnelerin dinleyici ve gözlemcisini bırakıyor. 20 tur sonrası artış 0.
+  - `sw.js`: jsPDF + pdf-lib (945 KB) ön önbellekten çıktı; ilk PDF dışa aktarımında varsayılan kural önbelleğe alıyor. İlk kurulum 5.22 → 4.27 MB.
+  - Ölçülüp dokunulmayanlar: açılış (soğuk FCP ~0.6 s, ılık ~0.24 s), sekme geçişi 20–115 ms, CSS'in %90'ı açılışta kullanılmıyor ama yalnız 30 KB çalışıyor (kazanç yok). testler/klasik.json'u ertelemek ölçülebilir fark vermedi, geri alındı. Her saniye çalışan 3 interval (`03-cekirdek.js:624`, `16-mini-sayac.js:38`, `25-muzik.js:217`) arka planda da sürüyor; maliyeti çok küçük.
+  - Açık aday: tapınak odaları ilk açılışta 260–440 ms (görseller 3200–3600 px). Küçültme görsel kaliteye dokunduğu için kullanıcı kararı.
+  - Kökteki `mevzuat.json` (4 MB) uygulamada kullanılmıyor (yalnız eski SW kuralı); Debussy m4a'ları (15 MB) depoda. APK'ya girip girmediği kontrol edilecek.
 - Kalem çizgisini silip yeniden OCR denendi: kazanç çok küçük, uygulanmadı.
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 

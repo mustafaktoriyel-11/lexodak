@@ -290,6 +290,8 @@ var LEXOZET = (function () {
           bol_ = false;                                   /* tek harf: E. K. T. s. m. A. */
         } else if (/^([a-zçğıöşü]{1,3}\.)+[a-zçğıöşü]{1,3}$/.test(tokL) && tokL.indexOf('.') > 0) {
           bol_ = false;                                   /* T.C. A.S. a.g.e. */
+        } else if (/^[0-9iılm]\.[a-zçğıöşü0-9]$/.test(tokL)) {
+          bol_ = false;                                   /* İ.Ö. / İ.S. / M.Ö. ve OCR bozumları: "1.S. 1500", "I.0. 500" */
         } else if (/^\d{1,3}$/.test(tokL)) {
           /* sira sayisi mi, basvuru numarasi mi? */
           var w2e = ws - 1;
@@ -909,6 +911,67 @@ var LEXOZET = (function () {
     return out;
   }
 
+  /* OCR katmanlı taramalarda üst bilgi ("Yunan Uygarlığının İ.Ö. 500-336 Arasında Gelişip Serpilişi") her sayfada farklı
+     bozulur ("Y'unan Uygarlıgnın 1..500- 336 ArasindaGelişip") ve çoğu zaman gövde satırına yapışır. Sayfa başlarındaki
+     satırlardan tekrarlayan kelime şablonu çıkarılır; herhangi bir satırda şablonun en az %60'ını içeren ardışık kelime
+     dizisi (arada yalnız sayı/çöp olabilir) silinir. */
+  function k4(w) {
+    var x = String(w).normalize ? String(w).normalize('NFD').replace(/[̀-ͯ]/g, '') : String(w);
+    x = x.toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').replace(/[^a-z]/g, '');
+    return x.length >= 4 ? x.slice(0, 4) : '';
+  }
+  function ustBilgiSablonSil(P) {
+    var np = P.length, pi, li, k;
+    if (np < 4) { return; }
+    var ust = [];
+    for (pi = 0; pi < np; pi++) {
+      for (li = 0; li < Math.min(3, P[pi].length); li++) {
+        var ks = {}, n = 0;
+        P[pi][li].t.split(/\s+/).forEach(function (w) { var q = k4(w); if (q && !ks[q]) { ks[q] = 1; n++; } });
+        if (n >= 3) { ust.push({ p: pi, k: ks, n: n }); }
+      }
+    }
+    function jac(a, b) { var o = 0, u = 0, z; for (z in a) { if (a.hasOwnProperty(z)) { u++; if (b[z]) { o++; } } } for (z in b) { if (b.hasOwnProperty(z) && !a[z]) { u++; } } return u ? o / u : 0; }
+    var sablonlar = [], kul = {};
+    for (var i = 0; i < ust.length; i++) {
+      if (kul[i]) { continue; }
+      var uye = [i], sayfa = {};
+      sayfa[ust[i].p] = 1;
+      for (var j = 0; j < ust.length; j++) { if (j !== i && !kul[j] && jac(ust[i].k, ust[j].k) >= 0.45) { uye.push(j); sayfa[ust[j].p] = 1; } }
+      if (Object.keys(sayfa).length < Math.max(3, Math.round(np * 0.2))) { continue; }
+      var sy = {};
+      uye.forEach(function (m) { kul[m] = 1; for (var z in ust[m].k) { if (ust[m].k.hasOwnProperty(z)) { sy[z] = (sy[z] || 0) + 1; } } });
+      var T = {}, tn = 0;
+      for (k in sy) { if (sy.hasOwnProperty(k) && sy[k] >= uye.length * 0.5) { T[k] = 1; tn++; } }
+      if (tn >= 3) { sablonlar.push({ T: T, n: tn }); }
+    }
+    if (!sablonlar.length) { return; }
+    for (pi = 0; pi < np; pi++) {
+      var yeni = [];
+      for (li = 0; li < P[pi].length; li++) {
+        var ln = P[pi][li], ws = ln.t.split(/\s+/), degisti = false;
+        sablonlar.forEach(function (S) {
+          var gerek = Math.max(3, Math.ceil(S.n * 0.6)), a = 0;
+          while (a < ws.length) {
+            var q0 = k4(ws[a]);
+            if (!S.T[q0]) { a++; continue; }
+            var b = a, gor = {}, say = 0;
+            while (b < ws.length) {
+              var q = k4(ws[b]);
+              if (S.T[q]) { if (!gor[q]) { gor[q] = 1; say++; } b++; }
+              else if (!q || /\d/.test(ws[b])) { b++; }
+              else { break; }
+            }
+            if (say >= gerek) { ws.splice(a, b - a); degisti = true; } else { a++; }
+          }
+        });
+        if (degisti) { ln.t = ws.join(' ').replace(/\s+/g, ' ').trim(); if (!ln.t) { continue; } }
+        yeni.push(ln);
+      }
+      P[pi] = yeni;
+    }
+  }
+
   function hazirla(pages, opts) {
     var P = [];
     var pi, li, raw, o, txt, bp;
@@ -1010,6 +1073,7 @@ var LEXOZET = (function () {
       P[pi] = yeni;
     }
 
+    ustBilgiSablonSil(P);   /* birebir/bulanık eşleşmeden kaçan, gövdeye yapışmış üst bilgi */
     /* icindekiler sayfalari */
     var tocMod = false;
     for (pi = 0; pi < np; pi++) {

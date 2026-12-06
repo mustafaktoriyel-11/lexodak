@@ -2641,7 +2641,11 @@ var SEKIL = (function () {
         satir.forEach(function(l){say+=sbPuan(l.t);});
         var kal=say>=40?sbKalite(satir):0;
         // metin katmanı yok ya da bozuk (fotoğraf + kötü tarama uygulaması OCR'ı): sayfa sonra yeniden okunur
-        if(say>=40&&kal>=SB_KALITE){metinli++;sayfalar.push(satir);}
+        // tarama + OCR katmanı (Adobe Scan vb.): katman kelime kelime "iyi" görünse de satır sırası bozuk olabiliyor; ML Kit varsa
+        // kusursuz olmayan (<%97) ve sayfayı kaplayan resim içeren sayfalar yeniden okunur, daha iyi sonuç verirse o kullanılır
+        var mlYeniden=false;
+        if(say>=40&&kal>=SB_KALITE&&kal<.97&&sbMlKit()){try{var ol=await pg.getOperatorList(),O=lib.OPS||{};for(var oi=0;oi<ol.fnArray.length;oi++){var fn=ol.fnArray[oi];if(fn===O.paintImageXObject||fn===O.paintJpegXObject||fn===O.paintInlineImageXObject){mlYeniden=true;break;}}}catch(e){}}
+        if(say>=40&&kal>=SB_KALITE&&!mlYeniden){metinli++;sayfalar.push(satir);}
         else{kuyruk.push(i);eski[i]={s:satir,k:kal,say:say};sayfalar.push([]);}
         pg.cleanup();
         await sbBekle();

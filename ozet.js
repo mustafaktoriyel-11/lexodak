@@ -274,7 +274,9 @@ var LEXOZET = (function () {
       var sonraKucuk = kckMi(rc);
       var bol_ = false;
       var term = text.charAt(i);
-      if (sonraKucuk) {
+      if (sonraKucuk && /^[a-zçğıöşü]{1,2}\)\s+[A-ZÇĞİÖŞÜ][^.:]{2,80}:/.test(text.slice(r, r + 90))) {
+        bol_ = true;   /* "…(m. 134/9). c) Pazarlık Usulü: …" — harfli etiketle yeni madde başlar */
+      } else if (sonraKucuk) {
         bol_ = false;
       } else if (term !== '.' || run > 1) {
         bol_ = sonraBuyuk || (!harfMi(rc) && !digitMi(rc) && r < n && false);
@@ -1378,6 +1380,9 @@ var LEXOZET = (function () {
       if (/[a-zçğıöşüA-ZÇĞİÖŞÜ]-$/.test(t)) { return null; }
       if (t.length > 50 && /^[^:]{8,}:\s+\S/.test(t)) { return null; }
       if (t.length > 170) { return null; }
+      /* iki satıra bölünmüş koyu etiket: "Resmi Dairelerin … Usulüne Uygun Verdikleri" + "Belgeler: Bu belgelerin…" */
+      if (i + 1 < N && t.indexOf(':') < 0 && !/[.;:!?]$/.test(t) && !/^([IVX]{1,5}|[A-ZÇĞİÖŞÜa-zçğıöşü]{1,2}|\d{1,2}(\.\d{1,2})*)[.)–-]\s/.test(t) &&
+          /^[^:.;]{1,45}:\s+\S/.test(L[i + 1].t) && !L[i + 1].gap && baslikHarfOrani(t) >= 0.6 && kelimeSay(t) >= 3) { return null; }
       /* "III | RAGIP KARAKUŞ", "TİCARİ İŞLETME HUKUKU | 27": dikey çizgili üst/alt bilgi */
       if (t.length <= 70 && /^([IVXLivxlıİ]{1,7}|\d{1,4})\s*\|\s*\S|\S\s*\|\s*([IVXLivxlıİ]{1,7}|\d{1,4})$/.test(t)) { return null; }
       /* çoktan seçmeli şık ("A) I, II, III", "E) Alenilik ilkesi"): yakınında başka harfli şıklar varsa başlık değil;
@@ -3646,22 +3651,60 @@ var LEXOZET = (function () {
     }
     var kume = {};
     kutular.forEach(function (b, k) {
-      var r = bul(k), c = kume[r] || (kume[r] = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9, n: 0, dikey: 0 });
+      var r = bul(k), c = kume[r] || (kume[r] = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9, n: 0, dikey: 0, p: [] });
+      c.p.push(b);
       c.x0 = Math.min(c.x0, b.x0); c.y0 = Math.min(c.y0, b.y0); c.x1 = Math.max(c.x1, b.x1); c.y1 = Math.max(c.y1, b.y1); c.n++;
       if (b.x1 - b.x0 < 2.5 && b.y1 - b.y0 > 6) { c.dikey++; }
     });
-    var out = [];
-    Object.keys(kume).forEach(function (k) {
-      var c = kume[k], w = c.x1 - c.x0, h = c.y1 - c.y0;
+    function icSay(c, sadeceBuyuk) {
+      var n = 0;
+      (satirlar || []).forEach(function (l) { var x = (l.x + (l.x2 || l.x)) / 2; if (l.y >= c.y0 - 1 && l.y <= c.y1 + 1 && x >= c.x0 && x <= c.x1 && (!sadeceBuyuk || l.t === l.t.toLocaleUpperCase('tr-TR'))) { n++; } });
+      return n;
+    }
+    /* şema ayırıcı: başka bir kutunun içinde olmayan, içinde metin bulunan en az 3 ayrı dolu kutu (uyarı kutusunda 1 olur) */
+    function ustKutuSay(c) {
+      var n = 0;
+      c.p.forEach(function (b, k) {
+        if (b.x1 - b.x0 < 40 || b.y1 - b.y0 < 10) { return; }
+        for (var z = 0; z < c.p.length; z++) {
+          var d = c.p[z];
+          if (z !== k && d.x0 <= b.x0 + 1 && d.y0 <= b.y0 + 1 && d.x1 >= b.x1 - 1 && d.y1 >= b.y1 - 1 && (d.x1 - d.x0) * (d.y1 - d.y0) > (b.x1 - b.x0) * (b.y1 - b.y0) + 1) { return; }
+        }
+        if (icSay(b) > 0) { n++; }
+      });
+      return n;
+    }
+    var out = [], KL = Object.keys(kume).map(function (k) { return kume[k]; });
+    /* şema: oklarla bağlı, aralıklı dolu kutular ("TAKİP TALEBİ → ÖDEME EMRİ → …"); kümeler 14pt'ye kadar boşlukla birleşir */
+    var ata2 = KL.map(function (_, k) { return k; });
+    function bul2(k) { while (ata2[k] !== k) { ata2[k] = ata2[ata2[k]]; k = ata2[k]; } return k; }
+    for (i = 0; i < KL.length; i++) {
+      for (var j2 = i + 1; j2 < KL.length; j2++) {
+        var A2 = KL[i], B2 = KL[j2], G2 = 14;
+        if (A2.x0 - G2 <= B2.x1 && B2.x0 - G2 <= A2.x1 && A2.y0 - G2 <= B2.y1 && B2.y0 - G2 <= A2.y1) { ata2[bul2(i)] = bul2(j2); }
+      }
+    }
+    var grup = {}, semaUye = {};
+    KL.forEach(function (c, k) { (grup[bul2(k)] = grup[bul2(k)] || []).push(k); });
+    Object.keys(grup).forEach(function (g) {
+      var U = grup[g]; if (U.length < 4) { return; }
+      var b = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 }, metinli = 0;
+      U.forEach(function (k) { var c = KL[k]; b.x0 = Math.min(b.x0, c.x0); b.y0 = Math.min(b.y0, c.y0); b.x1 = Math.max(b.x1, c.x1); b.y1 = Math.max(b.y1, c.y1); if (icSay(c) > 0) { metinli++; } });
+      if (metinli < 3 || b.x1 - b.x0 < sw * 0.45 || b.y1 - b.y0 < 60 || b.y1 - b.y0 > sh * 0.85) { return; }
+      var ic2 = icSay(b);
+      out.push({ tur: 'tablo', sema: true, x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, satir: ic2 });
+      U.forEach(function (k) { semaUye[k] = 1; });
+    });
+    KL.forEach(function (c, k) {
+      if (semaUye[k]) { return; }
+      var w = c.x1 - c.x0, h = c.y1 - c.y0;
       if (w < sw * 0.3 || h < 18 || h > sh * 0.85) { return; }
-      var ic = 0;
-      (satirlar || []).forEach(function (l) { var x = (l.x + (l.x2 || l.x)) / 2; if (l.y >= c.y0 - 1 && l.y <= c.y1 + 1 && x >= c.x0 && x <= c.x1) { ic++; } });
+      var ic = icSay(c);
       if (!ic) { return; }
       /* bölüm başlığı şeridi ("BİRİNCİ KİTAP / §1. TİCARET HUKUKUNA GİRİŞ"): içindeki satırların hepsi büyük harf */
-      var buyuk = 0;
-      (satirlar || []).forEach(function (l) { var x = (l.x + (l.x2 || l.x)) / 2; if (l.y >= c.y0 - 1 && l.y <= c.y1 + 1 && x >= c.x0 && x <= c.x1 && l.t === l.t.toLocaleUpperCase('tr-TR')) { buyuk++; } });
-      if (buyuk === ic && ic <= 4) { return; }
+      if (icSay(c, true) === ic && ic <= 4) { return; }
       if (c.n >= 8 && c.dikey >= 2) { out.push({ tur: 'tablo', x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1, satir: ic }); }
+      else if (c.n >= 6 && h > 60 && w >= sw * 0.45 && ic >= 4 && ustKutuSay(c) >= 3) { out.push({ tur: 'tablo', sema: true, x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1, satir: ic }); }   /* oklarla bitişik kutular: şema */
       else if (c.n >= 2 && w >= sw * 0.45 && h <= 260 && ic >= 1) { out.push({ tur: 'kutu', x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1, satir: ic }); }
     });
     return out.sort(function (a, b) { return b.y1 - a.y1; });

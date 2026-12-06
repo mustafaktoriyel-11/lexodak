@@ -2668,7 +2668,7 @@ var SEKIL = (function () {
             var olT=await pg.getOperatorList(),bol=oz.tabloBolgeleri(olT,lib.OPS||{},satir.w||595,satir.h||842,satir);
             for(var bi=0;bi<bol.length&&gorsel.length<SB_GORSEL_TAVAN;bi++){
               var TB=bol[bi],ph=satir.h||842;
-              if(TB.tur==="tablo"&&(TB.y1-TB.y0>ph*.62||TB.satir>32))continue;   // sayfa boyu metin kabı: metin olarak kalsın
+              if(TB.tur==="tablo"&&(TB.y1-TB.y0>ph*(TB.sema?.8:.62)||TB.satir>(TB.sema?70:32)))continue;   // sayfa boyu metin kabı: metin olarak kalsın
               if(TB.tur==="kutu"&&TB.satir>8)continue;
               if(TB.tur==="tablo"&&gorsel.filter(function(g){return g.src;}).length>=SB_RESIM_TAVAN)continue;
               // uyarı kutusu resim olmaz (kitapta yüzlerce olabilir): metni saklanır, özete giren cümlesi kutunun tamamıyla gösterilir

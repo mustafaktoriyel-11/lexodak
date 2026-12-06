@@ -3410,13 +3410,13 @@ var SEKIL = (function () {
     }
     B.forEach(function(b){
       if(b.tip==='baslik'){
-        par(b.t,18,'bold',M,GEN,1);
+        doc.setTextColor(112,56,0);par(b.t,18,'bold',M,GEN,1);doc.setTextColor(0,0,0);   /* başlıklar koyu altın-kahve: gece okumada (ters çevirme süzgeci) altına döner */
         if(b.alt)par('Dosya: '+b.alt,10,'normal',M,GEN,1);
         par('Odak Okuma · '+new Date().toLocaleDateString('tr-TR'),10,'normal',M,GEN,4);
       }else if(b.tip==='bolum'){
-        y+=3;yer(14);par(b.t,14,'bold',M,GEN,0);
+        y+=3;yer(14);doc.setTextColor(112,56,0);par(b.t,14,'bold',M,GEN,0);doc.setTextColor(0,0,0);
         doc.setDrawColor(118,43,55);doc.setLineWidth(.4);doc.line(M,y,M+GEN,y);y+=2.5;
-      }else if(b.tip==='grup'){yer(14);y+=1.5;par(b.t,11.5,'bold',M,GEN,.8);
+      }else if(b.tip==='grup'){yer(14);y+=1.5;doc.setTextColor(112,56,0);par(b.t,11.5,'bold',M,GEN,.8);doc.setTextColor(0,0,0);
       }else if(b.tip==='p'){par(b.t,11,'normal',M,GEN,2);
       }else if(b.tip==='etiket'){par(b.t,9.5,'normal',M,GEN,2);
       }else if(b.tip==='madde'){

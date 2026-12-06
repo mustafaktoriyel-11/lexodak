@@ -2395,7 +2395,11 @@ var LEXOZET = (function () {
       (bolumler[s] = bolumler[s] || []).push(cand[i]);
     }
     var K = Math.max(1, Math.round(oran * N));
-    K = Math.min(K, ozetTavan(oran));
+    /* tavan kısa metinler için sabit; uzun kitapta sayfa başına pay ile büyür (263 sayfalık kitapta Kısa 26 cümleye sıkışmasın) */
+    var sayfaSay = 0;
+    for (i = 0; i < units.length; i++) { if (units[i].sayfa > sayfaSay) { sayfaSay = units[i].sayfa; } }
+    var sayfaPay = oran <= 0.1 ? 0.7 : (oran <= 0.2 ? 1.3 : 2.2);
+    K = Math.min(K, Math.max(ozetTavan(oran), Math.round(sayfaSay * sayfaPay * AY('sayfaPay', 1))));
     var anahtarlar = Object.keys(bolumler);
     var kota = {}, toplam = 0, minK = 0;
     var bb = typeof opts.baslikBasi === 'number' && opts.baslikBasi > 0 ? opts.baslikBasi : 0;

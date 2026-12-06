@@ -3786,7 +3786,45 @@ var LEXOZET = (function () {
     return out.sort(function (a, b) { return b.y1 - a.y1; });
   }
 
+  /* Seçilen cümlelerin son temizliği (kelime eklemez, değiştirmez; yalnız kaynağın kenar/dipnot numaralarını atar ve yarım parçaları eler):
+     - kitabın kenar paragraf numarası cümle başında: "2621. Sebepsiz…" → "Sebepsiz…"
+     - cümle sonuna yapışmış dipnot numarası: "…bulunmaktadır 2673." / "…zenginleşmedir123." → "…bulunmaktadır." (kanun maddesi "m. 125" korunur)
+     - yarım parça: virgül/noktalı virgülle ya da noktasız biten, başlık gibi ":" ile biten öğe özetten çıkar */
+  var SON_HARF = 'A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû';
+  var RE_BAS_NO = /^\s*\d{3,5}[.,]\s+(?=["“'‘(]?[A-Za-zÇĞİÖŞÜçğıöşü])/;
+  var RE_SON_NO = new RegExp('([' + SON_HARF + '"”\'’)])[\\s,]*\\d{4,5}\\s*[.,]?\\s*$');
+  var RE_YAPIK_NO = new RegExp('([' + SON_HARF.replace('A-Z', '') + ']{3,})\\d{1,4}\\s*[.,]?\\s*$');
+  function sonTemiz(t) {
+    t = String(t || '');
+    t = t.replace(RE_BAS_NO, '');
+    var m = t.match(RE_SON_NO);
+    if (m && !/\bm(d|ad)?\.\s*\d+\s*[.,]?\s*$/i.test(t) && !/(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık|yıl[ıi]?|sayılı)[\s,]*\d{4,5}\s*[.,]?\s*$/i.test(t)) t = t.slice(0, m.index + m[1].length) + '.';
+    else if ((m = t.match(RE_YAPIK_NO))) t = t.slice(0, m.index + m[1].length) + '.';
+    return t;
+  }
+  function yarimMi(t) {
+    t = String(t || '').replace(/\s+$/, '');
+    if (!t) return true;
+    if (/[,;]$/.test(t)) return true;
+    if (/:\s*\.?$/.test(t)) return true;
+    return !/[.!?…"”'’)\]»*]$/.test(t);
+  }
   function sablon(pages, opts) {
+    var r = sablon0(pages, opts);
+    try {
+      ['ozet', 'tanimlar', 'sartlar', 'istisnalar', 'ornekler', 'gorusler', 'ekBilgi', 'sinavNotlari'].forEach(function (k) {
+        var L = r[k];
+        if (!L || !L.length) return;
+        if (Array.isArray(L)) L.forEach(function (o) { if (o && typeof o.t === 'string' && !(o.maddeler && o.maddeler.length)) o.t = sonTemiz(o.t); });
+        if (r.mod === 'ozet' && Array.isArray(L)) {
+          var K = L.filter(function (o) { return !o || typeof o.t !== 'string' || (o.maddeler && o.maddeler.length) || !yarimMi(o.t); });
+          if (K.length >= Math.min(L.length, 3)) r[k] = K;   // hepsini silmeyelim
+        }
+      });
+    } catch (e) {}
+    return r;
+  }
+  function sablon0(pages, opts) {
     opts = opts || {};
     var t0 = (typeof Date !== 'undefined') ? new Date().getTime() : 0;
     pages = pages || [];

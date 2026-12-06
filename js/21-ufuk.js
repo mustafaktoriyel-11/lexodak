@@ -32,9 +32,12 @@
     var r=0;for(var i=0;i<RS.length;i++)if(set>=RS[i][0]&&uzun>=RS[i][1])r=i;
     var sn=r<RS.length-1?r+1:-1,fr=1;
     if(sn>=0){var n=RS[sn];fr=Math.min(set/n[0],1);if(n[1])fr=(fr+Math.min(uzun/n[1],1))/2;}
+    if(deneme()){r=UST;sn=-1;fr=1;}
     return {set:set,uzun:uzun,seri:seri,kul:!!kul[Math.floor(h/7)],ilk:ilk,r:r,sn:sn,fr:fr,bugun:!!(v&&v[h])};
   }
-  function kayitR(){var k=kayit();return k?Math.max(0,Math.min(UST,k.r)):0;}
+  /* Deneme modu (Ayarlar › sürüm yazısına 11 dokunuş): son rütbe ve maskot; kayda yazılmaz, tören tetiklenmez (hesap da son rütbeyi verir) */
+  function deneme(){try{return localStorage.getItem('lex-deneme')==='1';}catch(e){return false;}}
+  function kayitR(){if(deneme())return UST;var k=kayit();return k?Math.max(0,Math.min(UST,k.r)):0;}
   /* ilk acilista (eski kullanici) var olan gecmisten unvan sessizce belirlenir; tören yalniz bundan sonraki atlamalarda */
   /* v2: 6 rütbeli sisteme geçişte rütbe sessizce yeniden hesaplanır (tören yok) */
   function baslat(v,h){var k=kayit();if(!k||k.v!==2)kayitYaz({v:2,r:hesap(v,h).r});}
@@ -221,6 +224,7 @@
   /* önizleme: lexodak.com/#toren-3 → 2. rütbeden 3.'ye tören (kayıt değişmez) */
   window.addEventListener('load',function(){var m=/^#toren-([2-6])$/.exec(location.hash);if(!m)return;
     var k=kayit();setTimeout(function(){toren(+m[1]-2,+m[1]-1,function(){if(k)kayitYaz(k);else try{localStorage.removeItem(ANAHTAR);}catch(e){}});},1200);});
+  window.addEventListener('lex-deneme-degisti',function(){sinifGuncelle();});
   window.LEX_UFUK={rutbeler:rutbeler,kediMi:kediMi,rom:rom,UNV:UNV,hesap:hesap,kayitR:kayitR,baslat:baslat,maskot:maskot,sinifGuncelle:sinifGuncelle,yolOzet:yolOzet,yolIlerle:yolIlerle,seriKart:seriKart,unvanKart:unvanKart,yol:yol,liste:liste,toren:toren,
     kur:function(ns){NS=ns;},aktifToren:function(){return tAktif;},esc:esc};
 })();

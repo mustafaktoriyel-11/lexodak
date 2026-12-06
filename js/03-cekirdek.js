@@ -8,6 +8,12 @@
   function oku(k,v){try{var x=localStorage.getItem(k);return x?JSON.parse(x):v;}catch(e){return v;}}
   function yaz(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
   var ayar=oku(AYAR_K,{odak:'25',ses:'',seviye:40,ders:''});
+  /* Deneme modu (Ayarlar › sürüm yazısına 11 dokunuş): odak süresinde "1 dk" seçeneği (mola da 1 dk) */
+  function denemeMi(){try{return localStorage.getItem('lex-deneme')==='1';}catch(e){return false;}}
+  function birDkAyarla(){var s=$('pm-odak');if(!s)return;var o=s.querySelector('option[value="1"]');
+    if(denemeMi()&&!o){o=document.createElement('option');o.value='1';o.textContent='1 dakika (deneme)';s.insertBefore(o,s.firstChild);}
+    else if(!denemeMi()&&o){if(s.value==='1'){s.removeChild(o);s.value='25';}else s.removeChild(o);}}
+  birDkAyarla();
   if(ayar.sinav)$('pm-sinav').value=ayar.sinav;$('pm-odak').value=ayar.odak;if(ayar.ozel)$('pm-ozel').value=ayar.ozel;$('pm-ses').value=ayar.ses;$('pm-seviye').value=ayar.seviye;if(ayar.ders)$('pm-ders').value=dersAd(ayar.ders);if(!$('pm-ders').value)$('pm-ders').selectedIndex=0;
   if(!$('pm-odak').value)$('pm-odak').value='25';
   function ayarKaydet(){ayar={odak:$('pm-odak').value,ses:$('pm-ses').value,seviye:+$('pm-seviye').value,ders:$('pm-ders').value,siki:$('pm-siki').checked,sinav:$('pm-sinav').value,ozel:odakDk()};yaz(AYAR_K,ayar);}
@@ -20,7 +26,7 @@
   // mola odak suresine gore otomatik: 25 dk -> 5/15, 40-50 dk -> 10/30
   // ozel sure: 5-720 dk (12 saat); mola: 40 dk altinda 5/15, 60 dk'ya kadar 10/30, daha uzunsa 15/30
   function odakDk(){var v=$('pm-odak').value;if(v==='serbest')return 720;if(v==='ozel'){var x=Math.round(+$('pm-ozel').value);return Math.max(5,Math.min(720,x||25));}return +v||25;}
-  function molaDk(o){return o<40?5:(o<=60?10:15);}
+  function molaDk(o){return o<5?1:o<40?5:(o<=60?10:15);}
   function sure(m){var o=odakDk(),mo=molaDk(o);if(m==='deneme'){var sv=SINAV[sinavKod()];if(sv.oturum){var f=(d&&d.faz)||1;return (f==='ara'?sv.ara:sv.oturum[f-1])*60000;}return sv.dk*60000;}return (m==='odak'?o:m==='kisa'?mo:Math.min(mo*3,30))*60000;}
   if(!d){d={mod:'odak',toplam:sure('odak'),bitis:null,kalan:sure('odak'),calisiyor:false,tur:0,ders:'',basla:null};}
   function kaydet(){yaz(DURUM_K,d);}
@@ -377,7 +383,7 @@
   $('pm-ozel').addEventListener('change',function(){$('pm-ozel').value=odakDk();sureDegisti();});
   ozelNot();
   // --- cip secicileri (gizli select'leri yonetir; mantik ayni kalir) ---
-  var CIP_AD={'25':'25 dk','40':'40 dk','50':'50 dk','ozel':'Özel','serbest':'∞'};
+  var CIP_AD={'1':'1 dk','25':'25 dk','40':'40 dk','50':'50 dk','ozel':'Özel','serbest':'∞'};
   function cipKur(sid,kid){
     var sel=$(sid),kap=$(kid);
     [].forEach.call(sel.options,function(o){var b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.dataset.v=o.value;b.textContent=CIP_AD[o.value]||o.text;
@@ -393,6 +399,8 @@
       [].forEach.call($(x[1]).children,function(b){var on=b.dataset.v===sel.value;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);b.disabled=sel.disabled;});});
   }
   cipKur('pm-ders','pm-ders-c');cipKur('pm-odak','pm-odak-c');cipGuncelle();
+  window.addEventListener('lex-deneme-degisti',function(){var once=$('pm-odak').value;birDkAyarla();$('pm-odak-c').innerHTML='';cipKur('pm-odak','pm-odak-c');
+    if($('pm-odak').value!==once)sureDegisti();else cipGuncelle();});
   /* ders listesi sayfa yenilenmeden değişince (sınıf/ders seçimi) ders çipleri yeniden kurulur */
   window.LEX_DERS_YENILE=function(){var k=$('pm-ders-c');k.innerHTML='';cipKur('pm-ders','pm-ders-c');cipGuncelle();};
   (function(){var b=$('pm-ders-c').querySelector('.on');if(b)$('pm-ders-c').scrollLeft=Math.max(0,b.offsetLeft-$('pm-ders-c').offsetLeft-16);})();

@@ -2893,3 +2893,6 @@ html.mf-gece .tp-kayit{background:#3A262A;color:#F2DDA8}
 .kt-sel-pil button:active{background:rgba(255,255,255,.16)}
 .kt-sel-pil .lx-i{width:18px;height:18px;display:block;margin:0}
 html.mf-gece .kt-sel-pil{background:#2A1015}
+/* Ayarlar: sürüm yazısı (11 hızlı dokunuş → gizli Deneme modu anahtarı) */
+#ayar-p .ayar-surum{text-align:center;font-size:11.5px;color:#9A8589;margin:10px 0 0;padding:6px 0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:default}
+html.mf-gece #ayar-p .ayar-surum{color:#9C8A8D}

@@ -2173,6 +2173,8 @@ var LEXOZET = (function () {
   }
   /* deneme ayarları (ölçüm düzeneği için; uygulamada boş) */
   function AY(k, v) { try { var a = (typeof globalThis !== 'undefined' && globalThis.OZ_AYAR) || null; return a && a[k] !== undefined ? a[k] : v; } catch (e) { return v; } }
+  var RE_SOZ_BAS = /^(şimdi|peki|tamam|hani|bakınız|bakın|evet|hayır|hatırlayın|diyebilirsiniz|gelelim|o halde|özetle bugün|bir daha vurgulayacak|ne dersiniz|aynı şekilde .{0,40}diyeceksiniz|diyelim ki|hadi|acaba|neredeyiz|değil mi)(\s|,|$)/;
+  var RE_SOZ_FIIL = /(anlatacağım|konuşacağız|değineceğim|değinelim|ele alacağız|göreceğiz|başlayalım|bakalım|atalım|geçeceğim|söyleyeyim|söyleyeceğim|okuyacaksınız|tanışacaksınız|tanıştıracağız|diyeceksiniz|desem\b|hocam|arkadaşlar|ilerleyen derslerde|ilerleyen dakikalar|bugün itibarıyla|dersimizin|derslerde|kapatayım|öğrenci olsam)/;
   function ozetle(units, heads, opts, qaModu) {
     var oran = typeof opts.oran === 'number' ? opts.oran : 0.2;
     var cand = [], i, j;
@@ -2256,7 +2258,12 @@ var LEXOZET = (function () {
       if (f.meta) { sc -= 0.35; }
       if (!bykMi(x.t.charAt(0)) && !digitMi(x.t.charAt(0)) && !/^["“(«]/.test(x.t)) { sc -= 0.25; }
       if (/:$/.test(x.t) && !x.maddeler) { sc -= 0.2; }
-      if (/\?["”]?$/.test(x.t)) { sc -= 0.2; }
+      if (/\?["”]?$/.test(x.t)) { sc -= AY('soru', 0.4); }
+      /* ders anlatımı (deşifre) dili: "Şimdi…", "Peki…", "…konuşacağız", "hocam" — anlatıcının yönlendirmesi, bilgi değil */
+      var xl = lc(x.t);
+      if (wc <= 16 && /\d{1,2}[./]\d{1,2}[./]\d{4}\s*$/.test(x.t) && !/[.!?]$/.test(x.t)) { sc -= 0.8; }   /* kapak/üst bilgi: "… - 12. Hafta - 1. Ders - 15.02.2024" */
+      if (RE_SOZ_BAS.test(xl)) { sc -= AY('sozBas', 0.3); }
+      if (RE_SOZ_FIIL.test(xl)) { sc -= AY('sozFiil', 0.4); }
       if (x.madde && wc < 8) { sc -= 0.1; }
       x.skor = sc;
       x.tur = tur;

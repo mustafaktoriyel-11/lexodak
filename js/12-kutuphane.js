@@ -2477,7 +2477,7 @@ var SEKIL = (function () {
     SB_RE_B=/^[(\[]*[A-ZÇĞİÖŞÜ]{2,6}(?:['’][a-zçğıöşü]+)?[.,;:)\]]*$/;
   function sbKalite(satir){
     var top=0,iyi=0;
-    satir.forEach(function(l){String(l.t||'').split(/\s+/).forEach(function(x){if(!x)return;top+=x.length;
+    satir.forEach(function(l){String(l.t||'').replace(/[.…·_]{4,}/g,' ').split(/\s+/).forEach(function(x){if(!x)return;top+=x.length;   // içindekiler noktalı çizgisi kaliteyi düşürmesin (sayfa OCR'a gidip bozuluyordu)
       if(SB_RE_S.test(x)&&SB_SES.test(x)){var c=x.replace(new RegExp('[^'+SB_HARF+']','g'),'');if(!(c.length>2&&SB_RE_KAR.test(c)))iyi+=x.length;}
       else if(SB_RE_N.test(x)||SB_RE_K.test(x)||SB_RE_B.test(x)||SB_RE_T.test(x)||SB_RE_A.test(x))iyi+=x.length;});});
     return top?iyi/top:0;
@@ -2644,7 +2644,7 @@ var SEKIL = (function () {
         // tarama + OCR katmanı (Adobe Scan vb.): katman kelime kelime "iyi" görünse de satır sırası bozuk olabiliyor; ML Kit varsa
         // kusursuz olmayan (<%97) ve sayfayı kaplayan resim içeren sayfalar yeniden okunur, daha iyi sonuç verirse o kullanılır
         var mlYeniden=false;
-        if(say>=40&&kal>=SB_KALITE&&kal<.97&&sbMlKit()){try{var ol=await pg.getOperatorList(),O=lib.OPS||{};for(var oi=0;oi<ol.fnArray.length;oi++){var fn=ol.fnArray[oi];if(fn===O.paintImageXObject||fn===O.paintJpegXObject||fn===O.paintInlineImageXObject){mlYeniden=true;break;}}}catch(e){}}
+        if(say>=40&&kal>=SB_KALITE&&kal<.97&&sbMlKit()){try{var ol=await pg.getOperatorList(),O=lib.OPS||{};for(var oi=0;oi<ol.fnArray.length;oi++){var fn=ol.fnArray[oi];if(fn===O.paintImageXObject||fn===O.paintJpegXObject||fn===O.paintInlineImageXObject){var ar=ol.argsArray[oi]||[],iw=+ar[1]||0,ih=+ar[2]||0,iv=ar[0]&&typeof ar[0]==='object'?ar[0]:null;if(iv){iw=iv.width||iw;ih=iv.height||ih;}if(iw*ih>=900000){mlYeniden=true;break;}}}}catch(e){}}
         if(say>=40&&kal>=SB_KALITE&&!mlYeniden){metinli++;sayfalar.push(satir);}
         else{kuyruk.push(i);eski[i]={s:satir,k:kal,say:say};sayfalar.push([]);}
         pg.cleanup();

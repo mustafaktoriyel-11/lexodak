@@ -1369,6 +1369,13 @@ var LEXOZET = (function () {
       if (ln.gap || len > 170) { return null; }
       /* madde işaretiyle başlayan ya da ünlemle biten satır vurgu/uyarıdır, başlık değil ("- YALNIZCA ... BAŞVURULABİLİR!", "• Takibi Durdurur!") */
       if (/^[-•–·▪►→]\s*/.test(t) || /!["”)]*$/.test(t)) { return null; }
+      /* satır sonunda heceyle bölünmüş kelime ("…Müteselsilen So-") ya da içeriğe bitişik koyu etiket
+         ("Devir Sözleşmesi … Tescil Edilmelidir: Ti-cari işletmenin…"): başlık değil, paragrafın kendisi */
+      if (/[a-zçğıöşüA-ZÇĞİÖŞÜ]-$/.test(t)) { return null; }
+      if (t.length > 50 && /^[^:]{8,}:\s+\S/.test(t)) { return null; }
+      if (t.length > 170) { return null; }
+      /* "III | RAGIP KARAKUŞ", "TİCARİ İŞLETME HUKUKU | 27": dikey çizgili üst/alt bilgi */
+      if (t.length <= 70 && /^([IVXLivxlıİ]{1,7}|\d{1,4})\s*\|\s*\S|\S\s*\|\s*([IVXLivxlıİ]{1,7}|\d{1,4})$/.test(t)) { return null; }
       /* çoktan seçmeli şık ("A) I, II, III", "E) Alenilik ilkesi"): yakınında başka harfli şıklar varsa başlık değil;
          tamamen parantez içi satır ("(İcra Hukuku) (İflas Hukuku)") de başlık değil */
       if (/^[A-E]\)\s/.test(t)) {
@@ -1559,6 +1566,7 @@ var LEXOZET = (function () {
           var nx = L[hj + 1];
           if (nx.b || nx.gap || nx.fn || nx.ph || qa[hj + 1]) { break; }
           if (/^\d{1,2}(\.\d{1,2})+\.?\s+[A-ZÇĞİÖŞÜ]/.test(nx.t)) { break; }
+          if (/^([a-zçğıöşü]{1,3}|\d{1,2})\)\s/.test(nx.t) || ht.length + nx.t.length > 170) { break; }   /* alt başlık/etiket ya da gövde: "A. Başlık" + "a) Etiket: metin…" */
           var devam = false;
           if (/^[IVX]{1,5}\s*[.)]$/.test(ht)) { devam = true; }
           var onNoktasiz = !/[.:;?!]$/.test(ht);

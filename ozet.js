@@ -3819,12 +3819,47 @@ var LEXOZET = (function () {
     else if ((m = t.match(RE_YAPIK_NO))) t = t.slice(0, m.index + m[1].length) + '.';
     return t;
   }
+  /* kaynakça kırıntısı: dipnottan kopan "66l vd.; Von Tuhr…", "211 vd.da…", "565; Kılıçoğlu…" */
+  var RE_KAYNAKCA_BAS = /^\s*\d{1,4}[lI]?\s*(vd\.?|vs\.|v\.\s*;|;)/;
+  /* cümle bağlaçla ya da zarf-fiille bitmiş: OCR'ın koyduğu nokta cümleyi tamamlamaz ("…ünlü olup.") */
+  var RE_BAGLAC_SON = /(^|[\s,])(ve|veya|ile|ya da|yahut|ancak|fakat|ama|ki|olup|edip|yapıp|bulunup|verip|gelip|alıp)\s*\.$/i;
   function yarimMi(t) {
     t = String(t || '').replace(/\s+$/, '');
     if (!t) return true;
     if (/[,;]$/.test(t)) return true;
     if (/:\s*\.?$/.test(t)) return true;
+    if (new RegExp('[' + SON_HARF + ']\\*$').test(t)) return true;   // "…alacaklıya yet*": kesik kelime
+    if (RE_BAGLAC_SON.test(t)) return true;
+    if (RE_KAYNAKCA_BAS.test(t)) return true;
     return !/[.!?…"”'’)\]»*]$/.test(t);
+  }
+  /* küçük harfle başlayan öğe, hemen önündeki (aynı sayfa) yarım öğenin devamıdır: o atılınca bu da başsız kalır */
+  function kucukBas(t) { return /^["“'‘(]?[a-zçğıöşüâîû]/.test(String(t || '').replace(/^\s+/, '')); }
+  function yarimAyikla(L) {
+    var K = [], onAtildi = false, onSayfa = null;
+    L.forEach(function (o) {
+      if (!o || typeof o.t !== 'string' || (o.maddeler && o.maddeler.length)) { K.push(o); onAtildi = false; onSayfa = o ? o.sayfa : null; return; }
+      var at = yarimMi(o.t) || (onAtildi && o.sayfa === onSayfa && kucukBas(o.t));
+      if (!at) K.push(o);
+      onAtildi = at; onSayfa = o.sayfa;
+    });
+    return K;
+  }
+  /* karar öğesinin başına yapışmış kaynakça kırıntısı: mahkeme adından başlat, bulunamazsa öğe çıkar */
+  var RE_MAHKEME_ILK = new RegExp('(' + MAHKEME_ADLARI + '|BGE)\\b');
+  function kararTemiz(L) {
+    var K = [];
+    L.forEach(function (o) {
+      if (!o || typeof o.t !== 'string') { K.push(o); return; }
+      var t = o.t;
+      if (RE_KAYNAKCA_BAS.test(t) || /^\s*\d{1,3}\.\s+/.test(t)) {
+        var m = RE_MAHKEME_ILK.exec(t);
+        if (!m) return;
+        t = t.slice(m.index);
+      }
+      o.t = t; K.push(o);
+    });
+    return K;
   }
   function sablon(pages, opts) {
     var r = sablon0(pages, opts);
@@ -3834,10 +3869,14 @@ var LEXOZET = (function () {
         if (!L || !L.length) return;
         if (Array.isArray(L)) L.forEach(function (o) { if (o && typeof o.t === 'string' && !(o.maddeler && o.maddeler.length)) o.t = sonTemiz(o.t); });
         if (r.mod === 'ozet' && Array.isArray(L)) {
-          var K = L.filter(function (o) { return !o || typeof o.t !== 'string' || (o.maddeler && o.maddeler.length) || !yarimMi(o.t); });
+          var K = yarimAyikla(L);
           if (K.length >= Math.min(L.length, 3)) r[k] = K;   // hepsini silmeyelim
         }
       });
+      if (r.mod === 'ozet' && Array.isArray(r.kararlar) && r.kararlar.length) {
+        var KK = kararTemiz(r.kararlar);
+        if (KK.length) r.kararlar = KK;
+      }
     } catch (e) {}
     return r;
   }

@@ -1088,6 +1088,10 @@ var LEXOZET = (function () {
     }
 
     ustBilgiSablonSil(P);   /* birebir/bulanık eşleşmeden kaçan, gövdeye yapışmış üst bilgi */
+    /* "III | RAGIP KARAKUŞ", "TİCARİ İŞLETME HUKUKU | 27": dikey çizgili sayfa üst/alt bilgisi */
+    for (pi = 0; pi < P.length; pi++) {
+      P[pi] = P[pi].filter(function (l) { var t = String(l.t).trim(); return !(t.length <= 80 && /^([IVXLivxlıİ]{1,7}|\d{1,4})\s*\|\s*\S|\S\s*\|\s*([IVXLivxlıİ]{1,7}|\d{1,4})$/.test(t)); });
+    }
     /* icindekiler sayfalari */
     var tocMod = false;
     for (pi = 0; pi < np; pi++) {
@@ -2306,7 +2310,9 @@ var LEXOZET = (function () {
   var RE_HUKUM_SON = /(sorumlu(dur)?|gerekir|gerekmez|geçer|sona erer|zorunludur|yükümlüdür|hükümsüzdür|geçersizdir|geçerlidir|şarttır|şart|yeterlidir|caizdir|mümkündür|uygulanır|uygulanmaz)\.$/;
   var RE_SOZ_BAS = /^(şimdi|peki|tamam|hani|bakınız|bakın|evet|hayır|hatırlayın|diyebilirsiniz|gelelim|o halde|özetle bugün|bir daha vurgulayacak|ne dersiniz|aynı şekilde .{0,40}diyeceksiniz|diyelim ki|hadi|acaba|neredeyiz|değil mi)(\s|,|$)/;
   var RE_SOZ_FIIL = /(anlatacağım|konuşacağız|değineceğim|değinelim|ele alacağız|göreceğiz|başlayalım|bakalım|atalım|geçeceğim|söyleyeyim|söyleyeceğim|okuyacaksınız|tanışacaksınız|tanıştıracağız|diyeceksiniz|desem\b|hocam|arkadaşlar|ilerleyen derslerde|ilerleyen dakikalar|bugün itibarıyla|dersimizin|derslerde|kapatayım|öğrenci olsam)/;
+  function vurguNorm(x) { return lc(String(x || '')).replace(/([a-zçğıöşüâîû])- ([a-zçğıöşüâîû])/g, '$1$2').replace(/[^a-z0-9çğıöşüâîû]+/g, ''); }
   function ozetle(units, heads, opts, qaModu) {
+    var VURGU = ((opts && opts.vurgu) || []).map(function (v) { return { s: v.s, n: vurguNorm(v.t) }; });
     var oran = typeof opts.oran === 'number' ? opts.oran : 0.2;
     var cand = [], i, j;
     for (i = 0; i < units.length; i++) {
@@ -2393,6 +2399,11 @@ var LEXOZET = (function () {
       if (f.meta) { sc -= 0.35; }
       if (!bykMi(x.t.charAt(0)) && !digitMi(x.t.charAt(0)) && !/^["“(«]/.test(x.t)) { sc -= 0.25; }
       if (/:$/.test(x.t) && !x.maddeler) { sc -= 0.2; }
+      /* yazarın uyarı/önemli kutusundaki cümle: yazar bunu zaten öne çıkarmış */
+      if (VURGU.length && x.sayfa) {
+        var vn = vurguNorm(x.t).slice(0, 50);
+        if (vn.length > 20) { for (var vz = 0; vz < VURGU.length; vz++) { if (Math.abs(VURGU[vz].s - x.sayfa) <= 1 && VURGU[vz].n.indexOf(vn) >= 0) { sc += AY('kutuBonus', 0.5); break; } } }
+      }
       if (/\?["”]?$/.test(x.t)) { sc -= AY('soru', 0.4); }
       /* uzun kanun/karar alıntısı ("…şöyle düzenlenmiştir: “(1) … (2) …”"): metnin çoğu tırnak içindeyse kitabın kendi anlatımı değildir */
       var tirIc = 0, tm, reT = /[“"«]([^”"»]{20,})[”"»]?/g;
@@ -3596,6 +3607,66 @@ var LEXOZET = (function () {
     return out;
   }
 
+  /* ---------- çizimli tablo / şema / uyarı kutusu bölgeleri (pdf.js operatör listesinden) ----------
+     Dijital PDF'te tablo hücre çizgileri ve renkli başlık şeritleri vektör olarak çizilir: dolgu/çizgi kutuları
+     kümelenir; dikey hücre çizgisi olan parçalı geniş küme tablo/şema, az parçalı ama geniş ve içinde metin olan
+     küme kutudur. Dönüş PDF koordinatında (sol-alt köken): [{tur, x0, y0, x1, y1, satir}] */
+  function carp(m, n) {
+    return [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3],
+      m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+  }
+  function uygula(m, x, y) { return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; }
+  function tabloBolgeleri(ol, OPS, sw, sh, satirlar) {
+    var ctm = [1, 0, 0, 1, 0, 0], yig = [], kutular = [], i;
+    for (i = 0; i < ol.fnArray.length; i++) {
+      var fn = ol.fnArray[i], a = ol.argsArray[i];
+      if (fn === OPS.save) { yig.push(ctm.slice()); }
+      else if (fn === OPS.restore) { ctm = yig.length ? yig.pop() : [1, 0, 0, 1, 0, 0]; }
+      else if (fn === OPS.transform) { ctm = carp(ctm, a); }
+      else if (fn === OPS.constructPath && a && a[2]) {
+        var op = a[0];
+        if (op === OPS.endPath || op === OPS.clip || op === OPS.eoClip) { continue; }
+        var mm = a[2], p1 = uygula(ctm, mm[0], mm[1]), p2 = uygula(ctm, mm[2], mm[3]);
+        var b = { x0: Math.min(p1[0], p2[0]), y0: Math.min(p1[1], p2[1]), x1: Math.max(p1[0], p2[0]), y1: Math.max(p1[1], p2[1]) };
+        var w = b.x1 - b.x0, h = b.y1 - b.y0;
+        if (!(w >= 0 && h >= 0) || w * h > sw * sh * 0.8 || (w < 1.5 && h < 1.5)) { continue; }
+        kutular.push(b);
+      }
+    }
+    if (kutular.length < 2) { return []; }
+    /* birleşik küme: üst üste binen ya da 2.5pt'den yakın kutular */
+    var ata = kutular.map(function (_, k) { return k; });
+    function bul(k) { while (ata[k] !== k) { ata[k] = ata[ata[k]]; k = ata[k]; } return k; }
+    var G = 2.5;
+    for (i = 0; i < kutular.length; i++) {
+      for (var j = i + 1; j < kutular.length; j++) {
+        var A = kutular[i], B = kutular[j];
+        if (A.x0 - G <= B.x1 && B.x0 - G <= A.x1 && A.y0 - G <= B.y1 && B.y0 - G <= A.y1) { ata[bul(i)] = bul(j); }
+      }
+    }
+    var kume = {};
+    kutular.forEach(function (b, k) {
+      var r = bul(k), c = kume[r] || (kume[r] = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9, n: 0, dikey: 0 });
+      c.x0 = Math.min(c.x0, b.x0); c.y0 = Math.min(c.y0, b.y0); c.x1 = Math.max(c.x1, b.x1); c.y1 = Math.max(c.y1, b.y1); c.n++;
+      if (b.x1 - b.x0 < 2.5 && b.y1 - b.y0 > 6) { c.dikey++; }
+    });
+    var out = [];
+    Object.keys(kume).forEach(function (k) {
+      var c = kume[k], w = c.x1 - c.x0, h = c.y1 - c.y0;
+      if (w < sw * 0.3 || h < 18 || h > sh * 0.85) { return; }
+      var ic = 0;
+      (satirlar || []).forEach(function (l) { var x = (l.x + (l.x2 || l.x)) / 2; if (l.y >= c.y0 - 1 && l.y <= c.y1 + 1 && x >= c.x0 && x <= c.x1) { ic++; } });
+      if (!ic) { return; }
+      /* bölüm başlığı şeridi ("BİRİNCİ KİTAP / §1. TİCARET HUKUKUNA GİRİŞ"): içindeki satırların hepsi büyük harf */
+      var buyuk = 0;
+      (satirlar || []).forEach(function (l) { var x = (l.x + (l.x2 || l.x)) / 2; if (l.y >= c.y0 - 1 && l.y <= c.y1 + 1 && x >= c.x0 && x <= c.x1 && l.t === l.t.toLocaleUpperCase('tr-TR')) { buyuk++; } });
+      if (buyuk === ic && ic <= 4) { return; }
+      if (c.n >= 8 && c.dikey >= 2) { out.push({ tur: 'tablo', x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1, satir: ic }); }
+      else if (c.n >= 2 && w >= sw * 0.45 && h <= 260 && ic >= 1) { out.push({ tur: 'kutu', x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1, satir: ic }); }
+    });
+    return out.sort(function (a, b) { return b.y1 - a.y1; });
+  }
+
   function sablon(pages, opts) {
     opts = opts || {};
     var t0 = (typeof Date !== 'undefined') ? new Date().getTime() : 0;
@@ -3992,7 +4063,7 @@ var LEXOZET = (function () {
   }
 
   return {
-    sablon: sablon, sikistir: sikistir,
+    sablon: sablon, sikistir: sikistir, tabloBolgeleri: tabloBolgeleri,
     metindenSayfalar: metindenSayfalar,
     pdfjsSatirlar: pdfjsSatirlar,
     cumleBol: bol,

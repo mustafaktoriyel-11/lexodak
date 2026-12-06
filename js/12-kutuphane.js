@@ -605,7 +605,7 @@
   async function sil(m){
     if(!confirm('"'+m.ad+'" silinsin mi? Bu işlem geri alınamaz.'))return;
     try{
-      await islem(['meta','veri'],'readwrite',function(t){t.objectStore('meta').delete(m.id);t.objectStore('veri').delete(m.id);});
+      await islem(['meta','veri'],'readwrite',function(t){t.objectStore('meta').delete(m.id);t.objectStore('veri').delete(m.id);t.objectStore('veri').delete(m.id+'#odak');});
       bildir('Silindi.');await yenile();
     }catch(e){bildir(hataMesaji(e),true);}
   }
@@ -2608,6 +2608,22 @@ var SEKIL = (function () {
     s.forEach(function(l){say+=sbPuan(l.t);});
     return {s:s,say:say,k:say>=40?sbKalite(s):0};
   }
+  var SB_GORSEL_TAVAN=500,SB_RESIM_TAVAN=60,SB_GORSEL={id:null,l:[]};
+  // sayfanın bir bölgesini kaynağın kendisinden resim olarak keser (2x, en çok 1400 px genişlik, JPEG)
+  async function sbBolgeResim(pg,B,ph){
+    var pay=4,gw=B.x1-B.x0+2*pay,gh=B.y1-B.y0+2*pay,o=Math.min(2.4,1400/gw);
+    var c=document.createElement('canvas');c.width=Math.ceil(gw*o);c.height=Math.ceil(gh*o);
+    var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:x,viewport:pg.getViewport({scale:o}),transform:[1,0,0,1,-(B.x0-pay)*o,-(ph-B.y1-pay)*o]}).promise;
+    var u=c.toDataURL('image/jpeg',.86);c.width=c.height=0;return u.length>40?u:null;
+  }
+  async function sbGorselYukle(){
+    var m=SB&&SB.m;if(!m||!m.sablon)return [];
+    if(SB_GORSEL.id===m.id+'|'+m.sablon.tarih)return SB_GORSEL.l;
+    var l=[];
+    if((m.sablon.veri||{}).gorselSay){try{var r=await idbAc().then(function(db){return istek(db.transaction('veri','readonly').objectStore('veri').get(m.id+'#odak'));});l=(r&&r.gorsel)||[];}catch(e){l=[];}}
+    SB_GORSEL={id:m.id+'|'+m.sablon.tarih,l:l};return l;
+  }
   async function sbCikar(m){
     if(!sbAcikMi()||SB.m!==m)sbPanelAc(m);
     var S=SB, onceki=m.sablon||null;
@@ -2630,6 +2646,7 @@ var SEKIL = (function () {
       };
       pdf=await gorev.promise;
     }catch(e){if(SB===S)sbMesaj('<b>PDF okunamadı</b>Dosya şifreli ya da bozuk olabilir.');return;}
+    var gorsel=[];
     var n=pdf.numPages, sayfalar=[], metinli=0, tarama=0, ocrSay=0, okunamayan=0, kuyruk=[], eski={};
     try{
       for(i=1;i<=n;i++){
@@ -2645,7 +2662,24 @@ var SEKIL = (function () {
         // kusursuz olmayan (<%97) ve sayfayı kaplayan resim içeren sayfalar yeniden okunur, daha iyi sonuç verirse o kullanılır
         var mlYeniden=false;
         if(say>=40&&kal>=SB_KALITE&&kal<.97&&sbMlKit()){try{var ol=await pg.getOperatorList(),O=lib.OPS||{};for(var oi=0;oi<ol.fnArray.length;oi++){var fn=ol.fnArray[oi];if(fn===O.paintImageXObject||fn===O.paintJpegXObject||fn===O.paintInlineImageXObject){var ar=ol.argsArray[oi]||[],iw=+ar[1]||0,ih=+ar[2]||0,iv=ar[0]&&typeof ar[0]==='object'?ar[0]:null;if(iv){iw=iv.width||iw;ih=iv.height||ih;}if(iw*ih>=900000){mlYeniden=true;break;}}}}catch(e){}}
-        if(say>=40&&kal>=SB_KALITE&&!mlYeniden){metinli++;sayfalar.push(satir);}
+        if(say>=40&&kal>=SB_KALITE&&!mlYeniden){
+          // çizimli tablo ve uyarı kutuları: kaynaktan birebir resim olarak alınır; tablonun metni cümle seçimine girmez (karışık okunur)
+          if(oz.tabloBolgeleri&&gorsel.length<SB_GORSEL_TAVAN){try{
+            var olT=await pg.getOperatorList(),bol=oz.tabloBolgeleri(olT,lib.OPS||{},satir.w||595,satir.h||842,satir);
+            for(var bi=0;bi<bol.length&&gorsel.length<SB_GORSEL_TAVAN;bi++){
+              var TB=bol[bi],ph=satir.h||842;
+              if(TB.tur==="tablo"&&(TB.y1-TB.y0>ph*.62||TB.satir>32))continue;   // sayfa boyu metin kabı: metin olarak kalsın
+              if(TB.tur==="kutu"&&TB.satir>8)continue;
+              if(TB.tur==="tablo"&&gorsel.filter(function(g){return g.src;}).length>=SB_RESIM_TAVAN)continue;
+              // uyarı kutusu resim olmaz (kitapta yüzlerce olabilir): metni saklanır, özete giren cümlesi kutunun tamamıyla gösterilir
+              var src=TB.tur==="tablo"?await sbBolgeResim(pg,TB,ph):null;if(TB.tur==="tablo"&&!src)continue;
+              var icT=satir.filter(function(l){var x=(l.x+(l.x2||l.x))/2;return l.y>=TB.y0-1&&l.y<=TB.y1+1&&x>=TB.x0&&x<=TB.x1;});
+              gorsel.push({s:i,tur:TB.tur,yo:+(1-TB.y1/ph).toFixed(3),gm:+((TB.x1-TB.x0+8)*.3528).toFixed(1),hm:+((TB.y1-TB.y0+8)*.3528).toFixed(1),src:src||undefined,metin:icT.map(function(l){return l.t;}).join(' ').slice(0,600)});
+              if(TB.tur==="tablo"){var icS=icT,w0=satir.w,h0=satir.h;satir=satir.filter(function(l){return icS.indexOf(l)<0;});satir.w=w0;satir.h=h0;}
+            }
+          }catch(e){}}
+          metinli++;sayfalar.push(satir);
+        }
         else{kuyruk.push(i);eski[i]={s:satir,k:kal,say:say};sayfalar.push([]);}
         pg.cleanup();
         await sbBekle();
@@ -2679,6 +2713,7 @@ var SEKIL = (function () {
       var b0=kuyruk.length?.75:.5;
       ilerle('Metin düzenleniyor…',b0);await sbBoya();
       try{sbHeceBirlestir(sayfalar);}catch(e){}
+      var vurgu=gorsel.filter(function(g){return g.tur==='kutu'&&g.metin;}).map(function(g){return {s:g.s,t:g.metin};});
       var sonuc=null;
       if(window.Worker){
         try{
@@ -2692,7 +2727,7 @@ var SEKIL = (function () {
               else if(d.tur==='bitti'){w.terminate();ok(d.sonuc);}
               else if(d.tur==='hata'){w.terminate();hata(new Error(d.mesaj));}};
             w.onerror=function(er){w.terminate();hata(er);};
-            w.postMessage({sayfalar:JSON.parse(JSON.stringify(sayfalar)),ad:m.ad,oranlar:[.2,.1,.3]});
+            w.postMessage({sayfalar:JSON.parse(JSON.stringify(sayfalar)),ad:m.ad,oranlar:[.2,.1,.3],vurgu:vurgu});
           });
         }catch(e){sonuc=null;}
         var bar2=$('sb-bar-i');if(bar2)bar2.style.transition='';
@@ -2701,11 +2736,11 @@ var SEKIL = (function () {
       if(sonuc){r=sonuc['0.2'];rk=sonuc['0.1'];ru=sonuc['0.3'];}
       else{
         ilerle('Orta özet çıkarılıyor…',b0+(1-b0)*.12);await sbBoya();
-        r=oz.sablon(sayfalar,{oran:.2,ad:m.ad});
+        r=oz.sablon(sayfalar,{oran:.2,ad:m.ad,vurgu:vurgu});
         ilerle('Kısa özet çıkarılıyor…',b0+(1-b0)*.42);await sbBoya();
-        rk=oz.sablon(sayfalar,{oran:.1,ad:m.ad});
+        rk=oz.sablon(sayfalar,{oran:.1,ad:m.ad,vurgu:vurgu});
         ilerle('Uzun özet çıkarılıyor…',b0+(1-b0)*.68);await sbBoya();
-        ru=oz.sablon(sayfalar,{oran:.3,ad:m.ad});
+        ru=oz.sablon(sayfalar,{oran:.3,ad:m.ad,vurgu:vurgu});
       }
       ilerle('Kanun maddeleri denetleniyor…',b0+(1-b0)*.95);await sbBoya();
       await sbAtifDogrula(oz,r);
@@ -2731,7 +2766,10 @@ var SEKIL = (function () {
       gorusler:sade(r.gorusler,['t','sayfa','tur','p','baglam']),
       ornekler:sade(r.ornekler,['t','sayfa','baslik','p','baglam'])
     };
+    if(gorsel.length){veri.gorselSay=gorsel.length;try{await islem('veri','readwrite',function(t){t.objectStore('veri').put({id:m.id+'#odak',gorsel:gorsel});});}catch(e){veri.gorselSay=0;}}
+    else{try{await islem('veri','readwrite',function(t){t.objectStore('veri').delete(m.id+'#odak');});}catch(e){}}
     m.sablon={v:1,tarih:Date.now(),oran:onceki?onceki.oran:.1,kaldirilan:[],not:onceki?onceki.not:'',sayfa:n,taranmis:tarama,ocr:ocrSay,okunamayan:okunamayan,veri:veri};
+    SB_GORSEL={id:m.id+'|'+m.sablon.tarih,l:gorsel};
     try{await metaYaz(m);}catch(e){bildir(hataMesaji(e),true);}
     if(SB!==S)return;
     sbCiz();
@@ -2994,7 +3032,7 @@ var SEKIL = (function () {
       '<p><b>Odak Okuma</b>, yüklediğin kitabı ya da ders notunu baştan sona okuyup her bölümün en önemli cümlelerini, tanımlarını, şartlarını ve kanun maddelerini işaretler; Kısa, Orta ve Uzun olarak yazdırılabilir bir PDF sunar.</p>'+
       '<p><b>Neden bir yapay zekâ özeti değil?</b> Çünkü hiçbir şey yazmaz. Yapay zekâ özetleri metni kendi cümleleriyle yeniden kurar; kitapta olmayan bir bilgi ekleyebilir, bir şartı atlayabilir, bir maddeyi yanlış aktarabilir. Hukukta tek bir yanlış kelime sınavda puan, uygulamada hak kaybı demektir. Burada gördüğün her cümle kitabın kendisindedir; yanındaki sayfa numarasıyla kaynağına dönüp kontrol edebilirsin. Ders deşifrelerinde yalnızca “şimdi”, “değil mi” gibi konuşma dolguları ve “sadece ve sadece” gibi tekrarlar silinir; hiçbir kelime eklenmez, değiştirilmez.</p>'+
       '<p><b>Ne kadar isabetli?</b> Testlerimizde, düzgün taranmış hukuk kitaplarında seçilen cümlelerin yaklaşık 4’te 3’ü, bir öğrencinin kendi altını çizdiği cümlelerle örtüştü.</p>'+
-      '<ul><li><b>Güvenilir:</b> yalnızca kitaptaki cümleler, her biri sayfa numarasıyla.</li><li><b>Hızlı tekrar:</b> sınavdan önce bir bölümün omurgası dakikalar içinde.</li><li><b>Kanun maddeleri tek bakışta:</b> öne çıkan maddeler ayrıca listelenir.</li><li><b>Gizli:</b> kitabın telefonundan çıkmaz; internet gerekmez.</li></ul>'+
+      '<ul><li><b>Güvenilir:</b> yalnızca kitaptaki cümleler, her biri sayfa numarasıyla.</li><li><b>Hızlı tekrar:</b> sınavdan önce bir bölümün omurgası dakikalar içinde.</li><li><b>Tablolar ve uyarı kutuları aynen:</b> kitaptaki çizimli tablolar resim olarak, yazarın uyarı kutuları çerçeveli olarak olduğu gibi alınır.</li><li><b>Kanun maddeleri tek bakışta:</b> öne çıkan maddeler ayrıca listelenir.</li><li><b>Gizli:</b> kitabın telefonundan çıkmaz; internet gerekmez.</li></ul>'+
       '<p><b>Neyi yapmaz?</b> Kitabı senin yerine okumaz: iyi bir öğrencinin ilk okumada altını çizeceği yerleri gösterir; anlamak ve bağlantı kurmak yine senin işin. En iyi sonucu düzgün taranmış ya da dijital PDF’lerde verir.</p></details>';
     sbIc.innerHTML=uy+h+'<div class="sb-sayfalar" id="sb-sayfalar"><p class="sb-pdf-m"><i class="sb-donen" aria-hidden="true"></i>PDF hazırlanıyor…</p></div>'+bilgi+fb;
     sbSayfalariCiz();
@@ -3058,14 +3096,23 @@ var SEKIL = (function () {
       if(k==='y')B.push({tip:'etiket',t:'Notu derleyen eklemiş; hocanın ifadesi değildir.'});
       if(k==='z'){
         if(sbIskelet())B.push({tip:'etiket',t:'Bu not zaten özet niteliğinde; kısaltmak yerine yapısı gösteriliyor.'});
-        var on=null;
+        var on=null,G=(SB_GORSEL.l||[]).filter(function(g){return g.tur==='tablo'&&g.src;}).slice().sort(function(a,b){return a.s-b.s||a.yo-b.yo;}),gi=0;
+        var KT=(SB_GORSEL.l||[]).filter(function(g){return g.tur==='kutu'&&g.metin;}).map(function(g){var t=String(g.metin).replace(/([a-zçğıöşüâîû])- ([a-zçğıöşüâîû])/g,'$1$2');return {s:g.s,n:sbNormAd(t).replace(/ /g,''),t:t,bas:false};});
+        var gorselBas=function(sinir){while(gi<G.length&&(sinir===null||G[gi].s<sinir)){var g=G[gi++];B.push({tip:'resim',src:g.src,gm:g.gm,hm:g.hm,sayfa:g.s,tur:g.tur});}};
         l.forEach(function(x){
           var o=x.o,bs=o.baslik||'';
+          gorselBas(o.sayfa||0);
+          if(o.t&&KT.length){
+            var nt=sbNormAd(o.t).replace(/ /g,'').slice(0,50),kt=null;
+            if(nt.length>20)for(var ki=0;ki<KT.length;ki++){if(Math.abs(KT[ki].s-(o.sayfa||0))<=1&&KT[ki].n.indexOf(nt)>=0){kt=KT[ki];break;}}
+            if(kt){if(bs!==on){if(bs)B.push({tip:'grup',t:sbKes(bs,100)});on=bs;}if(!kt.bas){kt.bas=true;B.push({tip:'kutu',t:kt.t,sayfa:kt.s});}return;}
+          }
           if(bs!==on){if(bs)B.push({tip:'grup',t:sbKes(bs,100)});on=bs;}
           var alt=(o.maddeler||[]).slice();
           if(o.t)B.push({tip:'madde',t:o.t,sayfa:o.sayfa,alt:alt});
           else alt.forEach(function(t,i){B.push({tip:'madde',t:t,sayfa:i===0?o.sayfa:0});});
         });
+        gorselBas(null);
         if(!sbIskelet()&&!sbSunum()){
           var om=sbOnemliMaddeler();
           if(om.length>=2){B.push({tip:'grup',t:'Öne çıkan kanun maddeleri'});
@@ -3105,6 +3152,21 @@ var SEKIL = (function () {
       else if(b.tip==='madde'){
         L.push('- '+b.t+(b.sayfa?' (s. '+b.sayfa+')':''));
         (b.alt||[]).forEach(function(t){L.push('  - '+t);});
+      }else if(b.tip==='kutu'){
+        yaz('normal',10.5);var kl=sar(b.t+' (s. '+b.sayfa+')',GEN-14),kh=kl.length*sat(10.5)+5;
+        yer(Math.min(kh,40));y+=1;
+        var kalan=kl.slice();
+        while(kalan.length){
+          var sigan=Math.max(1,Math.floor((H-ALT-y-5)/sat(10.5))),parca=kalan.splice(0,sigan),ph2=parca.length*sat(10.5)+5;
+          doc.setFillColor(246,241,236);doc.setDrawColor(230,220,210);doc.roundedRect(M,y,GEN,ph2,1.5,1.5,'FD');
+          doc.setFillColor(201,162,39);doc.rect(M,y,1.4,ph2,'F');
+          yaz('normal',10.5);doc.setTextColor(60,40,30);
+          parca.forEach(function(ln,ii){doc.text(ln,M+7,y+2.5+10.5*PT*.82+ii*sat(10.5));});
+          doc.setTextColor(0,0,0);y+=ph2+2;if(kalan.length){doc.addPage();y=M;}
+        }
+        y+=1;
+      }else if(b.tip==='kutu'){L.push('> Uyarı: '+b.t+' (s. '+b.sayfa+')');
+      }else if(b.tip==='resim'){L.push('[Kaynaktaki '+(b.tur==='kutu'?'uyarı kutusu':'tablo')+' (s. '+b.sayfa+') – PDF çıktısında resim olarak]');
       }else if(b.tip==='tablo'){
         L.push('','Tablo: '+b.baslik+(b.sayfa?' (s. '+b.sayfa+')':''));
         if(b.sutunlar.length)L.push('| '+b.sutunlar.join(' | ')+' |','|'+b.sutunlar.map(function(){return '---';}).join('|')+'|');
@@ -3225,7 +3287,29 @@ var SEKIL = (function () {
         par(t,11,'normal',M+6,GEN-6,.9);
         (b.alt||[]).forEach(function(a){yer(sat(10.5)*2);yaz('normal',10.5);doc.text('–',M+7,y+10.5*PT*.82);par(a,10.5,'normal',M+12,GEN-12,.5);});
         if((b.alt||[]).length)y+=.6;
-      }else if(b.tip==='tablo'){tablo(b);}
+      }else if(b.tip==='tablo'){tablo(b);
+      }else if(b.tip==='kutu'){
+        yaz('normal',10.5);var kl=sar(b.t+' (s. '+b.sayfa+')',GEN-14),kh=kl.length*sat(10.5)+5;
+        yer(Math.min(kh,40));y+=1;
+        var kalan=kl.slice();
+        while(kalan.length){
+          var sigan=Math.max(1,Math.floor((H-ALT-y-5)/sat(10.5))),parca=kalan.splice(0,sigan),ph2=parca.length*sat(10.5)+5;
+          doc.setFillColor(246,241,236);doc.setDrawColor(230,220,210);doc.roundedRect(M,y,GEN,ph2,1.5,1.5,'FD');
+          doc.setFillColor(201,162,39);doc.rect(M,y,1.4,ph2,'F');
+          yaz('normal',10.5);doc.setTextColor(60,40,30);
+          parca.forEach(function(ln,ii){doc.text(ln,M+7,y+2.5+10.5*PT*.82+ii*sat(10.5));});
+          doc.setTextColor(0,0,0);y+=ph2+2;if(kalan.length){doc.addPage();y=M;}
+        }
+        y+=1;
+      }else if(b.tip==='resim'){
+        var gm=Math.min(GEN,b.gm||GEN),hm=(b.hm||40)*gm/(b.gm||GEN),azH=H-ALT-M-8;
+        if(hm>azH){gm=gm*azH/hm;hm=azH;}
+        yer(hm+7);y+=1;
+        try{doc.addImage(b.src,'JPEG',M+(GEN-gm)/2,y,gm,hm,undefined,'FAST');}catch(e){}
+        y+=hm+.8;yaz('normal',8.5);doc.setTextColor(120,104,108);
+        doc.text((b.tur==='kutu'?'Kaynaktaki uyarı kutusu':'Kaynaktaki tablo')+' (s. '+b.sayfa+')',M+(GEN+gm)/2,y+8.5*PT*.82,{align:'right'});
+        doc.setTextColor(0,0,0);y+=sat(8.5)+2.5;
+      }
     });
     var n=doc.getNumberOfPages(),i;
     for(i=1;i<=n;i++){
@@ -3244,6 +3328,7 @@ var SEKIL = (function () {
   async function sbPdfBlob(){
     var a=sbPdfAnahtar();
     if(SB_PDF.anahtar===a&&SB_PDF.blob)return SB_PDF.blob;
+    await sbGorselYukle();
     var K=await sbPdfYukle(),b=sbPdfYap(K,sbBelge(),$('sb-kaynak').checked,SB.m.ad);
     SB_PDF.anahtar=a;SB_PDF.blob=b;return b;
   }

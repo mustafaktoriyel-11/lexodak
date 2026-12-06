@@ -185,7 +185,7 @@
       var s=bul('.tp-sahne'),eski=s.querySelector('.tp-kutu');if(eski)s.removeChild(eski);
       s.insertAdjacentHTML('afterbegin','<div class="tp-kutu"><img src="'+esc(r.img)+'" alt="" draggable="false">'+(dt?'<div class="tp-dt" aria-hidden="true">'+dt+'</div>':'')+canliHtml(r)+yzHtml(r)+h+'</div>');
       s.setAttribute('aria-label',r.ad+(id==='ana'?'. Kapılara dokunarak odalara gir.':'. Eserlere dokun ya da aşağıdaki listeyi kullan.'));
-      var k=bul('.tp-kutu');k.className='tp-kutu tp-gir';
+      var k=bul('.tp-kutu');k.className='tp-kutu tp-gir';karBaslat(k);
       SW=0;cw=0;olc();yzSigdir();
       bul('.tp-bas b').textContent=r.ad;
       var sm=bul('.tp-bas small'),yk=cw>bul('.tp-sahne').clientWidth+2;sm.textContent=id==='ana'?odaSay()+'/'+odaN()+' oda gezildi'+(yk?' · yana kaydır':''):r.giris;
@@ -399,7 +399,27 @@
         +'<b class="tp-al-h" style="width:'+(2*R).toFixed(0)+'px;height:'+(2*R).toFixed(0)+'px;margin:-'+R.toFixed(0)+'px 0 0 -'+R.toFixed(0)+'px"></b>'+ALEV+'</i>';});
     /* meşale ışığının levhalara düşen yansıması: alevle aynı düzensiz titreme, daha yumuşak */
     Y.forEach(function(y,i){h+='<i class="tp-yan" style="left:'+y[0]+'px;top:'+y[1]+'px;width:'+y[2]+'px;height:'+y[3]+'px;--g:'+(y[4]||1)+';--d:-'+(i*1.3).toFixed(1)+'s"></i>';});
-    return h+'</div>';}
+    return h.replace('aria-hidden="true">','aria-hidden="true">'+kisHtml(r))+'</div>';}
+  /* ---- kış: pencereden görünen dış mekânda çatılarda, zeminde ve denizlikte kar; yalnız açıklıklarda (maske) yağan kar.
+     r.canli.kis = {ust, maske, alan:[x,y,w,h]} (tasarım px). Ufuk'taki sütunlu yolla aynı dönem (LEX_MEVSIM.kis). */
+  function kisVar(r){return !!(r.canli&&r.canli.kis&&window.LEX_MEVSIM&&LEX_MEVSIM.kis&&LEX_MEVSIM.kis());}
+  function kisHtml(r){
+    if(!kisVar(r))return '';var K=r.canli.kis,a=K.alan,st='left:'+a[0]+'px;top:'+a[1]+'px;width:'+a[2]+'px;height:'+a[3]+'px';
+    return '<img class="tp-kis" src="'+esc(K.ust)+'" alt="" draggable="false" style="'+st+'">'
+      +(az()?'':'<canvas class="tp-kar" width="'+a[2]*2+'" height="'+a[3]*2+'" style="'+st+';-webkit-mask-image:url('+esc(K.maske)+');mask-image:url('+esc(K.maske)+')"></canvas>');}
+  function karBaslat(k){
+    var cv=k.querySelector('.tp-kar');if(!cv)return;
+    var x=cv.getContext('2d'),w=cv.width/2,h=cv.height/2,T=[],son=0,i;
+    function yeni(ilk){var z=Math.random();return {x:Math.random()*w,y:ilk?Math.random()*h:-8,z:z,r:.9+z*2.6,v:14+z*42,s:Math.random()*6.28,a:.45+z*.5};}
+    for(i=0;i<120;i++)T.push(yeni(true));
+    function ciz(t){
+      if(!cv.isConnected)return;if(document.hidden){son=0;requestAnimationFrame(ciz);return;}
+      var dt=son?Math.min(.05,(t-son)/1000):0;son=t;
+      x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,w,h);x.fillStyle='#EEF2FF';
+      T.forEach(function(q,j){q.y+=q.v*dt;q.s+=dt*(.5+q.z);q.x+=(Math.sin(q.s)*q.z*14-6)*dt;if(q.y>h+8||q.x<-8){T[j]=yeni(false);return;}
+        x.globalAlpha=q.a;x.beginPath();x.arc(q.x,q.y,q.r,0,6.2832);x.fill();});
+      x.globalAlpha=1;requestAnimationFrame(ciz);}
+    requestAnimationFrame(ciz);}
   /* ---- ana salon havuzu: suda yakamoz, arada zıplayan bir balık (katman-4-on içinde, 2431x1512 uzayı) ---- */
   var HV={x:910,y:1042,w:610,h:98},balT=0;
   function havuzKur(ly){

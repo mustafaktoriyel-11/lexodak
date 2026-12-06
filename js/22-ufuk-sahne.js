@@ -29,6 +29,7 @@
     fisek:function(){return aralikta(12,31,1,2);},          /* gece havai fişek */
     yil:function(){var d=bugun();return d.getMonth()===11?d.getFullYear()+1:d.getFullYear();},
     romaYil:function(n){var s='',t=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];for(var i=0;i<t.length;i++)while(n>=t[i][0]){s+=t[i][1];n-=t[i][0];}return s;}};
+  MEVSIM.kis=function(){return kisMi();};                 /* kış: 1 Aralık – Şubat sonu */
   window.LEX_MEVSIM=MEVSIM;
   /* Yılbaşı havai fişekleri: tapınağın arkasındaki gökyüzünde, sütunların arkasında; yalnız gece modu, hareket azaltmada yok */
   function fisekAt(kap){

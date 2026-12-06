@@ -2943,7 +2943,7 @@ var SEKIL = (function () {
     sbDizi(k).forEach(function(o){var id=sbId(k,o);if(kl.indexOf(id)<0)l.push({o:o,id:id});});
     return l;
   }
-  var SB_TAVAN={k:4,o:7,u:15}, SB_TAVAN_TABLO={k:2,o:4,u:8};
+  var SB_TAVAN={k:4,o:7,u:15}, SB_TAVAN_TABLO={k:2,o:4,u:8}, SB_KISA_KAPALI=['b','t','s','i','a','d','g','e'];
   function sbOzetAnahtarlari(){
     var v=SB.m.sablon.veri||{},d=(v.ozet||{})[sbOK()]||[],kl=[],a=[];
     d.forEach(function(o){if(kl.indexOf(sbId('z',o))<0)a.push(sbNorm((o.t||'')+' '+((o.maddeler||[]).join(' '))));});
@@ -2960,6 +2960,8 @@ var SEKIL = (function () {
       var oz=sbOzetAnahtarlari();
       l=l.filter(function(x){var kk=sbNorm(x.o.t).substr(0,60);return kk.length<25||oz.indexOf(kk)<0;});
     }
+    // Kısa = tekrar kâğıdı: gövde + öne çıkan maddeler; ek bölümler kapalı başlar (başlıktaki "tümünü göster" ile açılır, dışa aktarıma girmez)
+    if(a==='k'&&SB_KISA_KAPALI.indexOf(k)>=0&&!SB.tum[k]&&!(k==='i'&&SB.ist)&&!sbIskelet()&&!sbSunum()&&l.length){var b0=[];b0.kalan=l.length;return b0;}
     var tv=k==='b'?SB_TAVAN_TABLO[a]:(sirali?SB_TAVAN[a]:0);
     if(tv&&l.length>tv&&!SB.tum[k]){
       var ix=l.map(function(x,i){return {x:x,i:i,p:x.o.p||0};}).sort(function(m,n){return (n.p-m.p)||(m.i-n.i);}).slice(0,tv).sort(function(m,n){return m.i-n.i;});
@@ -3091,7 +3093,7 @@ var SEKIL = (function () {
     return h+'</div></div>';
   }
   function sbBolumHtml(k,ad){
-    var l=sbGorunur(k),h='',bos='',say=l.length;
+    var l=sbGorunur(k),h='',bos='',say=l.length||(l.kalan?'kapalı':0);
     if((k==='g'||k==='n'||k==='b'||k==='y'||k==='q')&&!sbListe(k).length)return '';
     if(k==='z'){
       var isk=sbIskelet();say=sbOzetSay(l);
@@ -3143,13 +3145,13 @@ var SEKIL = (function () {
     }else{
       l.forEach(function(x){h+=sbOge(k,x);});
     }
-    if(l.kalan>0)h+='<div class="sb-ek"><button type="button" class="sb-tum" data-k="'+k+'">…ve '+l.kalan+' öğe daha · tümünü göster</button></div>';
+    if(l.kalan>0)h+='<div class="sb-ek"><button type="button" class="sb-tum" data-k="'+k+'">'+(l.length?'…ve '+l.kalan+' öğe daha · tümünü göster':'Kısa özette kapalı · '+l.kalan+' öğeyi göster')+'</button></div>';
     if(k==='i'){
       var tum=sbListe('i').length;
       if(tum>l.length||SB.ist)h+='<div class="sb-ek"><button type="button" id="sb-ist">'+(SB.ist?'Yalnız güçlü olanları göster':'Tümünü göster ('+tum+')')+'</button></div>';
     }
-    if(!l.length&&k!=='i')bos='<p class="sb-bos">Bu bölümde gösterilecek öğe yok.</p>';
-    if(k==='i'&&!l.length)bos='<p class="sb-bos">Güçlü bir istisna bulunamadı.</p>';
+    if(!l.length&&!l.kalan&&k!=='i')bos='<p class="sb-bos">Bu bölümde gösterilecek öğe yok.</p>';
+    if(k==='i'&&!l.length&&!l.kalan)bos='<p class="sb-bos">Güçlü bir istisna bulunamadı.</p>';
     return '<section class="sb-kart'+(SB_ACIK[k]?'':' kapali')+'" data-k="'+k+'"><button type="button" class="sb-bas" aria-expanded="'+(SB_ACIK[k]?'true':'false')+'"><b>'+ad+'</b><i>'+say+'</i></button><div class="sb-govde">'+bos+h+'</div></section>';
   }
   function sbCiz(){

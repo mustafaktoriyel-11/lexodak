@@ -1,6 +1,6 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 6 Aralık 2026 · Son web/APK sürümü: **v266**
+Tarih: 6 Aralık 2026 · Son web/APK sürümü: **v267**
 
 ## Durum özeti
 - Repo: `mustafaktoriyel-11/lexodak` (public). Web sürümü kökte (lexodak.com), Android sürümü Capacitor 8.6 kabuğu.
@@ -13,6 +13,7 @@ Tarih: 6 Aralık 2026 · Son web/APK sürümü: **v266**
 - **v264** Motor son temizliği (`sonTemiz`/`yarimMi`, `sablon` → `sablon0` sarmalayıcı): yarım parça (virgül/;/:/noktasız biten) özetten çıkar, kenar paragraf no ("2621.") ve sona yapışık dipnot no ("…dır 2673.") atılır; m. 125, tarih, "sayılı" korunur.
 - **v265** Kalemle altı çizili satırlar önem işareti: `sbCizgiBul` (koyu <200, dikey 1–2 px genişletme, ≥30·s px yatay koşu, kalınlık ≤12·s, s=W/1075), `sbCizgiSatir` (satır altı bandı, kapsama ≥%30). OCR sayfalarında (ML Kit/Tesseract) aynı tuvalden; metin katmanlı taranmış sayfalarda `sbCizgiKatman` sayfayı ~1400 px çizer (ilk 3 taranmış sayfada çizgi yoksa gerisine bakılmaz). Motor: `opts.cizgi` → `cizOran` (12 harflik parçalar), ≥%50 → +0.55 (`cizgiBonus`), ≥%25 → +0.3. Test: kullanıcının borçlar hukuku taraması s.4'te 12 çizili satır bulundu (107 ms, 2000 px). **Telefonda denenmedi**; Mustafa'dan aynı PDF'le Kısa/Orta çıktısını göndermesi istenmeli. Test PDF'i depoda değil (kural).
 - **v266** Gerçek kullanıcı çıktısından (borçlar hukuku, Kısa/Orta/Uzun v263↔v265 kıyası): `yarimMi` artık harf+`*` ile bitenleri ("…yet*"), bağlaç/zarf-fiille biten "cümle"leri ("…ünlü olup.", "…ve.") ve kaynakça kırıntısıyla başlayanları ("66l vd.;", "211 vd.da", "565;") yarım sayar. `yarimAyikla`: atılan yarım öğenin hemen ardından gelen, aynı sayfada küçük harfle başlayan devamı da atılır ("…mameleki bir" + "zarar/tazminat şeklinde…"). `kararTemiz`: karar öğesinin başındaki kaynakça kırıntısı mahkeme adına kadar kesilir, mahkeme adı yoksa öğe çıkar. Açık kalan: "IV. … Benzer" başlığı "DAVALARLA İLİŞKİSİ:" devamı atıldığı için kesik görünüyor. Kısa özette ek bölümler (Kavramlar, Kararlar, Görüşler, Örnekler, İlgili maddeler) gövde kadar yer kaplıyor; kullanıcıyla konuşuldu.
+- **v267** Kısa = tekrar kâğıdı. Arayüz (`sbGorunur`, `SB_KISA_KAPALI`): Kısa'da Tablolar, Kavramlar, Şartlar, İstisnalar, İlgili maddeler, Kararlar, Görüşler, Örnekler kapalı gelir ("Kısa özette kapalı · N öğeyi göster" ile açılır; açılmadıkça PDF/metin dışa aktarımına girmez). Gövde + "Öne çıkan kanun maddeleri" kalır. Motor: `sayimTuru` → "Bunlar; A, B ve C…" (liste) Kısa'da +0.4/diğer +0.2, "…üçe ayrılır", "şunlardır", "dört şartı vardır" (giris) +0.25/+0.12; seçimden sonra sayım çifti ayrılmaz (biri seçildiyse öteki eklenir, bütçenin ≤%10'u). Gerçek kitapla denenmedi; uçtan uca betik (`ozet_e2e.py`) bu oturumda tamamlanamadı (Tesseract yerel kopyası `/home/claude/tjs` yok, akış zaman aşımına düştü).
 - Kalem çizgisini silip yeniden OCR denendi: kazanç çok küçük, uygulanmadı.
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 

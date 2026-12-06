@@ -2444,6 +2444,9 @@ var LEXOZET = (function () {
       }
       /* altı çizili: okurun "burası önemli" işareti */
       if (cizVar && x.sayfa) { var co = cizOran(x.t, x.sayfa); if (co >= 0.5) { sc += AY('cizgiBonus', 0.55); } else if (co >= 0.25) { sc += AY('cizgiYari', 0.3); } }
+      /* sayım: şartları/unsurları/türleri tek cümlede sayan ve ona giriş yapan cümle tekrar kâğıdının belkemiğidir (Kısa'da daha da) */
+      var sayT = sayimTuru(x);
+      if (sayT === 'liste') { sc += AY('sayimListe', oran <= 0.15 ? 0.4 : 0.2); } else if (sayT === 'giris') { sc += AY('sayimGiris', oran <= 0.15 ? 0.25 : 0.12); }
       if (/\?["”]?$/.test(x.t)) { sc -= AY('soru', 0.4); }
       /* uzun kanun/karar alıntısı ("…şöyle düzenlenmiştir: “(1) … (2) …”"): metnin çoğu tırnak içindeyse kitabın kendi anlatımı değildir */
       var tirIc = 0, tm, reT = /[“"«]([^”"»]{20,})[”"»]?/g;
@@ -2593,6 +2596,17 @@ var LEXOZET = (function () {
         ekler.push(ib + 1); secildiMi[ib + 1] = 1; ekS++;
       }
       secilen = secilen.concat(ekler);
+    }
+    /* sayım çifti ayrılmaz: "…üçe ayrılır." + "Bunlar; edim, müdahale ve umulmayan olaydır." */
+    if (AY('sayimEk', 1)) {
+      var ekT2 = Math.max(2, Math.round(secilen.length * 0.1)), ekS2 = 0, ekler2 = [];
+      var yakin = function (a0, b0) { var ua = units[a0], ub = units[b0]; return ua && ub && vecOf[b0] && !secildiMi[b0] && ua.sec === ub.sec && !ub.test && !ub.dipnot && Math.abs((ua.sayfa || 0) - (ub.sayfa || 0)) <= 1 && ub.wc <= 70; };
+      for (i = 0; i < secilen.length && ekS2 < ekT2; i++) {
+        var si = secilen[i], tr = sayimTuru(units[si]);
+        if (tr === 'liste' && RE_SAYIM_BAS.test(lc(units[si].t)) && yakin(si, si - 1) && /[.:]$/.test(units[si - 1].t)) { ekler2.push(si - 1); secildiMi[si - 1] = 1; ekS2++; }
+        else if (tr === 'giris' && yakin(si, si + 1) && sayimTuru(units[si + 1]) === 'liste') { ekler2.push(si + 1); secildiMi[si + 1] = 1; ekS2++; }
+      }
+      secilen = secilen.concat(ekler2);
     }
     secilen.sort(function (a, b) { return a - b; });
     var out = [];
@@ -3818,6 +3832,16 @@ var LEXOZET = (function () {
     if (m && !/\bm(d|ad)?\.\s*\d+\s*[.,]?\s*$/i.test(t) && !/(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık|yıl[ıi]?|sayılı)[\s,]*\d{4,5}\s*[.,]?\s*$/i.test(t)) t = t.slice(0, m.index + m[1].length) + '.';
     else if ((m = t.match(RE_YAPIK_NO))) t = t.slice(0, m.index + m[1].length) + '.';
     return t;
+  }
+  /* sayım cümlesi: "Bunlar; A, B ve C'dir." (liste) ya da ona giriş "…üçe ayrılır." / "…şartları şunlardır:" (giris) */
+  var RE_SAYIM_BAS = /^["“(]?bunlar[\s,;:]/;
+  var RE_SAYIM_GIRIS = /((ikiye|üçe|dörde|beşe|altıya)\s+ayrıl|şunlardır|şöyle sıralan|şöyledir\s*:|(iki|üç|dört|beş|altı)\s+(temel\s+)?(şart|unsur|koşul|tür|çeşit|ilke|aşama)\S*\s+(vardır|bulunmaktadır|aranır|aranmaktadır))/;
+  function sayimTuru(u) {
+    if (!u || !u.t) return '';
+    var l = lc(u.t), ayr = (l.match(/[,;]\s/g) || []).length + (/\s(ve|ile|veya)\s/.test(l) ? 1 : 0);
+    if (RE_SAYIM_BAS.test(l) && ayr >= 2 && u.wc >= 5 && u.wc <= 60) return 'liste';
+    if (RE_SAYIM_GIRIS.test(l) && u.wc <= 40) return 'giris';
+    return '';
   }
   /* kaynakça kırıntısı: dipnottan kopan "66l vd.; Von Tuhr…", "211 vd.da…", "565; Kılıçoğlu…" */
   var RE_KAYNAKCA_BAS = /^\s*\d{1,4}[lI]?\s*(vd\.?|vs\.|v\.\s*;|;)/;

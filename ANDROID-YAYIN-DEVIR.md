@@ -1,6 +1,31 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 6 Aralık 2026 · Son web/APK sürümü: **v276**
+Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v277** (derlemesi başarılı; ilk deneme Maven 429 ile düştü, yeniden çalıştırınca geçti)
+
+## SONRAKİ OTURUM: önce performans taraması, sonra Play hazırlığı
+Sıra: **(A) bütün uygulamanın performans taraması ve gerekli optimizasyonlar → (B) Play Store yayın hazırlığı** (aşağıdaki "Yayından önce yapılacaklar" listesi).
+
+### Ekip ve kota kuralı (Mustafa'nın isteği)
+- İş **Sonnet ve Haiku alt ajanlarıyla ortak** yapılır; kota tüketimi makul kalmalı.
+- **Haiku:** mekanik işler. Dosya boyutu/istek listesi çıkarma, grep taramaları, `sw.js` DOSYALAR ile diskteki dosyaları karşılaştırma, kullanılmayan CSS seçicisi/JS fonksiyonu adayı listeleme.
+- **Sonnet:** ölçüm ve uygulama. Playwright ile açılış/sekme geçişi ölçümleri, belirli bir dosyada net tarif edilmiş optimizasyonu uygulama ve test etme.
+- **Opus (ana oturum):** neyin optimize edileceğine karar, riskli değişikliklerin (özet motoru, Ufuk sahnesi, tapınak) gözden geçirilmesi, sonuçların Mustafa'ya özeti.
+- Ajanlara dar ve kendi içinde tam görev verilir (dosya yolu, ölçüt, bitti tanımı). Aynı dosyaya iki ajan aynı anda dokunmaz. Kullanıcı araya girerse yarım kalan değişiklik `git checkout` ile geri alınır.
+
+### (A) Performans taraması: bakılacaklar
+Bilinen boyutlar (v277): `js/12-kutuphane.js` 237 KB, `ozet.js` 244 KB, `css/uygulama.css` 292 KB, `index.html` 84 KB, `lib/jspdf.umd.min.js` 420 KB, `lib/pdf-lib.min.js` 525 KB, `img/` 2.2 MB, `ses/` 5.5 MB (müzik ayrı önbellekte, ilk çalışta iner).
+1. **Açılış:** ilk boyama ve etkileşime hazır olma süresi (orta seviye Android profili, CPU yavaşlatma 4x). `index.html` içindeki 27 `<script>`ten hangileri açılışta gerekmiyor (jspdf/pdf-lib yalnız PDF üretiminde, tapınak/Ufuk yalnız o sekmede) → gerektiğinde yükleme (lazy) adayı.
+2. **Service worker:** `DOSYALAR` ön önbelleği ilk kurulumda ne kadar indiriyor; büyük ama nadir kullanılan dosyalar (tapınak görselleri, PDF kütüphaneleri) ön önbellekten çıkarılıp ilk kullanımda önbelleğe alınabilir mi. APK içinde dosyalar zaten yerel, bu yüzden asıl kazanç web tarafında.
+3. **Çalışma anı:** Ufuk sahnesi (SVG katman + kar/fişek canvas), tapınak (alev/yansıma animasyonları, kar canvas), kadran sayacı. Görünmezken (sekme değişince, `document.hidden`) tüm `requestAnimationFrame` döngüleri ve `setInterval`'ler duruyor mu? Bellek sızıntısı: odalar/sekmeler arasında gidip gelince dinleyici ve canvas birikiyor mu?
+4. **Özet motoru:** büyük PDF'te işçi (`ozet-isci.js`) süresi ve ana iş parçacığının donup donmadığı. Motor mantığına dokunulmaz, yalnız ölçülür.
+5. **CSS:** 292 KB'ın ne kadarı kullanılmıyor (Chrome coverage). Silme yalnız kesin kullanılmayan seçicilerde ve ekran görüntüsü karşılaştırmasıyla.
+6. **Görseller:** webp kalite/boyut, ekrandan büyük görsel var mı.
+7. **Android kabuk:** APK boyutu, WebView açılış süresi, ML Kit modelinin APK'ya etkisi.
+Kural: her optimizasyondan önce ve sonra ölçüm; görünür bir fark yoksa değişiklik yapılmaz. Ekran görüntüsüyle görsel gerileme kontrolü. Her yayın `[apk]` ile.
+
+### Not
+- Önceki oturumun çalışma dosyaları (`/home/claude/ozet-test/`, `/home/claude/tabularium/`, müzik araçları) yeni oturumda olmayabilir. Playwright testi için: `python3 -m http.server 8121` + `/usr/bin/google-chrome`, localhost dışı istekler `route.abort` ile kesilir. Tarih denemesi: localStorage `lex-tarih-dene = 'YYYY-MM-DD'`.
+- Mevsim takvimi (`LEX_MEVSIM`): kış 1 Ara–Şub sonu (yolda ve Tabularium'da kar), yılbaşı müziği 20 Ara–6 Oca, alınlıkta yıl 28 Ara–6 Oca, fişek 31 Ara–2 Oca.
 
 ## Durum özeti
 - Repo: `mustafaktoriyel-11/lexodak` (public). Web sürümü kökte (lexodak.com), Android sürümü Capacitor 8.6 kabuğu.

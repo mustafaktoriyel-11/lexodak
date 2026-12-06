@@ -1431,9 +1431,16 @@ var LEXOZET = (function () {
       /* "1) İşlemin yapılması bakımından süreler." — kısa, tek satırlık, tek cümlelik numaralı alt başlık (uzun liste maddesi değil) */
       m = /^(\d{1,2})\)\s+([A-ZÇĞİÖŞÜ][^.;:]{3,70})\.?$/.exec(t);
       if (m && len <= 75 && kelimeSay(t) <= 9 && oncekiBitti && !/[,;-]$/.test(t) && !/(d[ıiuü]r|t[ıiuü]r|m[ae]kt[ae]d[ıi]r)\.?$/.test(lc(t)) &&
-          (/\.$/.test(t) || !sonraki || sonraki.gap) && (!sonraki || sonraki.gap || bykMi(sonraki.t.charAt(0)) || /^\d{1,2}\)\s/.test(sonraki.t))) {
+          (/\.$/.test(t) || !sonraki || sonraki.gap) && (!sonraki || sonraki.gap || bykMi(sonraki.t.charAt(0)) || /^(\d{1,2}|[a-zçğıöşü])\)\s/.test(sonraki.t))) {
         var nn2 = parseInt(m[1], 10), snL = sonraki && /^(\d{1,2})\)\s/.exec(sonraki.t);
         if (!(snL && parseInt(snL[1], 10) === nn2 + 1)) { return { kind: 'sayi', lv: 3 }; }
+      }
+      /* "a) Sanığın veya kanunî temsilcisinin “müdafi” seçmesi." — noktayla biten kısa harfli alt başlık (cümle değil) */
+      m = /^([a-zçğıöşü]{1,2})\)\s+([A-ZÇĞİÖŞÜ“"][^.;:]{3,75})\.$/.exec(t);
+      if (m && len <= 85 && kelimeSay(t) <= 11 && oncekiBitti && !/(d[ıiuü]r|t[ıiuü]r|m[ae]kt[ae]d[ıi]r|[ıiuü]r|[ae]r)\.$/.test(lc(t)) &&
+          sonraki && (sonraki.gap || bykMi(sonraki.t.charAt(0)) || /^(\d{1,2}|[a-zçğıöşü]{1,2})\)\s/.test(sonraki.t))) {
+        var sn3 = sonraki && /^([a-zçğıöşü])\)\s/.exec(sonraki.t);
+        if (!(sn3 && sn3[1].charCodeAt(0) === m[1].charCodeAt(0) + 1 && sonraki.t.length < 60 && !/\.$/.test(sonraki.t))) { return { kind: 'harfalt', lv: 5 }; }
       }
       /* a) Alt baslik (bos satirdan sonra, noktalamasiz) */
       m = /^(?:([a-zçğıöşü])\1{0,2}|\d\/[a-zçğıöşü])\)\s+([A-ZÇĞİÖŞÜ].*)$/.exec(t);   /* a) / aa) / aaa) / 1/a) */

@@ -264,7 +264,9 @@ var LEXOZET = (function () {
       while (m < n && text.charAt(m) === ' ') { m++; }
       if (m >= n) { i = n; break; }
       /* acik tirnak/parantez icindeyse bolme (cok uzun degilse) */
-      if ((qd2 || gd2 || pd2 || sq2) && (k - bas) < 700) { i = j; continue; }
+      /* açık tırnak/parantez içindeyse bölme; ama OCR'da kapanışı kaybolmuş tırnak ("«Yunanların…" / "“demokratlar") sayfalarca
+         cümleyi yutmasın: tırnak için sınır daha kısa */
+      if ((pd2 && (k - bas) < 700) || ((qd2 || gd2 || sq2) && (k - bas) < AY('tirnakSinir', 550))) { i = j; continue; }
       var r = m;
       while (r < n && reAc.test(text.charAt(r))) { r++; }
       var rc = text.charAt(r);
@@ -945,6 +947,18 @@ var LEXOZET = (function () {
       for (k in sy) { if (sy.hasOwnProperty(k) && sy[k] >= uye.length * 0.5) { T[k] = 1; tn++; } }
       if (tn >= 3) { sablonlar.push({ T: T, n: tn }); }
     }
+    /* kısa üst bilgi ("Dünya Tarihi" / "Dùnya Tarihi"): 2-4 kelimelik, aynı kök imzalı satır birçok sayfada varsa nerede olursa olsun silinir */
+    var imzaSay = {}, imzaOf = function (t) {
+      var w = t.split(/\s+/).filter(Boolean); if (w.length < 2 || w.length > 4) { return ''; }
+      var ks = w.map(k4).filter(Boolean); if (ks.length < 2) { return ''; }
+      return ks.sort().join('|');
+    };
+    for (pi = 0; pi < np; pi++) {
+      var gor0 = {};
+      for (li = 0; li < P[pi].length; li++) { var im = imzaOf(P[pi][li].t); if (im && !gor0[im]) { gor0[im] = 1; imzaSay[im] = (imzaSay[im] || 0) + 1; } }
+    }
+    var esik = Math.max(3, Math.round(np * 0.25));
+    for (pi = 0; pi < np; pi++) { P[pi] = P[pi].filter(function (l) { var im = imzaOf(l.t); return !(im && imzaSay[im] >= esik); }); }
     if (!sablonlar.length) { return; }
     for (pi = 0; pi < np; pi++) {
       var yeni = [];
@@ -965,7 +979,7 @@ var LEXOZET = (function () {
             if (say >= gerek) { ws.splice(a, b - a); degisti = true; } else { a++; }
           }
         });
-        if (degisti) { ln.t = ws.join(' ').replace(/\s+/g, ' ').trim(); if (!ln.t) { continue; } }
+        if (degisti) { ln.t = ws.join(' ').replace(/\s+/g, ' ').trim(); if (!ln.t || !ws.some(function (w) { return k4(w); })) { continue; } }
         yeni.push(ln);
       }
       P[pi] = yeni;

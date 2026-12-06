@@ -452,14 +452,21 @@ var LEXOZET = (function () {
   /* ---- deneme sinavi / cevap anahtari bolumleri ---- */
   var RE_SINAV_BASLA = /^(?:(?:bölüm|kısım|ek)\s+[a-zçğıöşü0-9]+\s*[–—:.\-]\s*)?(?:deneme\s+sınav|deneme\s+test|örnek\s+sınav|çıkmış\s+soru|soru\s+bankası|alıştırma\s+soru|tekrar\s+soru|cevap\s+anahtar|sınav\s+soruları)/;
   var RE_BOLUM = /^(?:bölüm|kısım)\s+[a-zçğıöşü0-9]+\s*[–—:.\-]/;
-  function sinavBaslaMi(ln) {
+  function sinavBaslaMi(ln, L, i) {
     var t = ln.t;
-    return t.length <= 90 && !/[.?!,;]$/.test(t) && kelimeSay(t) <= 9 && RE_SINAV_BASLA.test(lc(t));
+    if (t.length <= 90 && !/[.?!,;]$/.test(t) && kelimeSay(t) <= 9 && RE_SINAV_BASLA.test(lc(t))) { return true; }
+    /* yalın "Sorular" / "Test Soruları" / "Cevaplar": ardından çoktan seçmeli şıklar geliyorsa soru bölümüdür */
+    if (L && /^(?:(?:test|örnek|konu|ünite)\s+)?(?:soruları?|sorular\s+ve\s+cevaplar[ıi]?|cevaplar|testler?)\s*:?$/.test(lc(t).replace(/^\d+\.\s*/, ''))) {
+      var sik = 0, k;
+      for (k = i + 1; k < Math.min(L.length, i + 60); k++) { if (/^[A-E][).]\s/.test(L[k].t)) { sik++; } }
+      return sik >= 4;
+    }
+    return false;
   }
   function sinavBolgeleriniAyir(L, bodyH) {
     var out = [], reg = [], i = 0, N = L.length;
     while (i < N) {
-      if (sinavBaslaMi(L[i])) {
+      if (sinavBaslaMi(L[i], L, i)) {
         var j = i;
         while (j < N) {
           var ln = L[j];
@@ -1257,6 +1264,17 @@ var LEXOZET = (function () {
       if (ln.gap || len > 170) { return null; }
       /* madde işaretiyle başlayan ya da ünlemle biten satır vurgu/uyarıdır, başlık değil ("- YALNIZCA ... BAŞVURULABİLİR!", "• Takibi Durdurur!") */
       if (/^[-•–·▪►→]\s*/.test(t) || /!["”)]*$/.test(t)) { return null; }
+      /* çoktan seçmeli şık ("A) I, II, III", "E) Alenilik ilkesi"): yakınında başka harfli şıklar varsa başlık değil;
+         tamamen parantez içi satır ("(İcra Hukuku) (İflas Hukuku)") de başlık değil */
+      if (/^[A-E]\)\s/.test(t)) {
+        var siklar = {}, sk;
+        for (sk = Math.max(0, i - 6); sk <= Math.min(N - 1, i + 6); sk++) {
+          if (sk !== i && /^([A-E])\)\s/.test(L[sk].t)) { siklar[RegExp.$1] = 1; }
+        }
+        delete siklar[t.charAt(0)];
+        if (Object.keys(siklar).length >= 2) { return null; }
+      }
+      if (/^\([^()]+\)(\s*\([^()]+\))*$/.test(t)) { return null; }
       /* dipnot/atıf satırı asla başlık değildir: "Von Tuhr/Peter, sh. 514 vd." */
       if (/(^|[\s(])(sh|vd|s|a\.g\.e|age)\.\s*\d/i.test(t) || /\bvd\.(\s|$|[:;,)])/.test(t) ||
           /[A-ZÇĞİÖŞÜ][a-zçğıöşü]+\s*\/\s*[A-ZÇĞİÖŞÜ][a-zçğıöşü]+/.test(t)) { return null; }
@@ -2415,8 +2433,15 @@ var LEXOZET = (function () {
       var ks = u0.sec;
       if (u0.sec >= 0 && katil[u0.sec] !== undefined) {
         ks = katil[u0.sec];
-        if (!ilkGor[u0.sec]) { ilkGor[u0.sec] = 1; u0._liste = heads[u0.sec].t.replace(/\s*:\s*$/, ''); }
-        else { continue; }   /* liste maddesi: yalnızca ilk cümlesi */
+        if (!ilkGor[u0.sec]) { ilkGor[u0.sec] = u0; u0._liste = heads[u0.sec].t.replace(/\s*:\s*$/, ''); u0._lt = u0.t; }
+        else {
+          /* liste maddesi: yalnızca ilk cümlesi; ilk parça ";" / "," ile yarım kaldıysa cümle bitene kadar ekle */
+          var ilk0 = ilkGor[u0.sec];
+          if (ilk0._lt && !/[.!?]["”)]*$/.test(ilk0._lt) && ilk0._lt.length < 320 && (ilk0._ek || 0) < 4) {
+            ilk0._lt += ' ' + u0.t; ilk0._ek = (ilk0._ek || 0) + 1;
+          }
+          continue;
+        }
       }
       u0._ks = ks;
       if (!grupSec.hasOwnProperty(ks)) { grupSec[ks] = []; secSira.push(ks); }
@@ -2451,7 +2476,7 @@ var LEXOZET = (function () {
         var u = us[j], f = u.f || {};
         if (u._liste !== undefined) {
           if (sonGrup !== 'L') { grupBitir(); sonGrup = 'L'; grupItems = []; grupU = u; }
-          grupItems.push(u._yalniz || !u.t ? u._liste : u._liste + ': ' + maddeTemizle(u.t));
+          grupItems.push(u._yalniz || !u.t ? u._liste : u._liste + ': ' + maddeTemizle(u._lt || u.t));
           continue;
         }
         if (u.kaynak === 'madde') {
@@ -3303,6 +3328,38 @@ var LEXOZET = (function () {
     return cikti.slice(0, 6);
   }
 
+  /* kutulu sayfa düzeninden yanlış çıkan tablolar: madde işareti artıkları temizlenir; başlıksız dolu sütun,
+     paragraf boyu hücre ya da tek anlamlı sütun kalan tablo gösterilmez (yarım/karışık tablo güveni sarsar) */
+  function tabloSuz(T) {
+    function tem(x) {
+      return String(x || '').replace(/(^|[;\s])[•●▪◦·]+(?=[;\s]|$)/g, '$1').replace(/(\s*;\s*)+/g, '; ')
+        .replace(/^[\s;,]+|[\s;,]+$/g, '').replace(/\s+/g, ' ');
+    }
+    var out = [];
+    T.forEach(function (tb) {
+      if (!tb || !tb.sutunlar || !tb.satirlar) { return; }
+      var bas = tb.sutunlar.map(tem), sat = tb.satirlar.map(function (r) { return r.map(tem); });
+      var tut = [], c, r, iyi = true;
+      for (c = 0; c < bas.length; c++) {
+        var dolu = 0;
+        for (r = 0; r < sat.length; r++) { if (sat[r][c]) { dolu++; } }
+        if (!bas[c] && !dolu) { continue; }
+        if (!bas[c] && dolu) { iyi = false; }
+        if (bas[c].length > 90 || /^[a-zçğıöşü]/.test(bas[c]) ||
+            (bas[c].split('(').length !== bas[c].split(')').length)) { iyi = false; }
+        tut.push(c);
+      }
+      sat.forEach(function (rr) { rr.forEach(function (h) { if (h.length > 350) { iyi = false; } }); });
+      if (!iyi || tut.length < 2 || !sat.length) { return; }
+      var y = {}; for (var k in tb) { if (tb.hasOwnProperty(k)) { y[k] = tb[k]; } }
+      y.sutunlar = tut.map(function (c2) { return bas[c2]; });
+      y.satirlar = sat.map(function (rr) { return tut.map(function (c2) { return rr[c2] || ''; }); })
+        .filter(function (rr) { return rr.join('').length > 0; });
+      if (y.satirlar.length) { out.push(y); }
+    });
+    return out;
+  }
+
   function sablon(pages, opts) {
     opts = opts || {};
     var t0 = (typeof Date !== 'undefined') ? new Date().getTime() : 0;
@@ -3533,6 +3590,7 @@ var LEXOZET = (function () {
     else { R.ozet = R.mod === 'iskelet' ? iskeletOzet(units, heads, opts, R) : ozetle(units, heads, opts, bl.qaModu); }
     cikisDuzelt(R);
     try { R.semalar = sun ? [] : semaUret(units, heads); } catch (e) { R.semalar = []; }
+    R.tablolar = tabloSuz(R.tablolar || []);
     var sg = sg0;
     R.istatistik.sinyal = sg;
     R.istatistik.ozetCumle = R.ozet.length;
@@ -3630,7 +3688,8 @@ var LEXOZET = (function () {
     /* Wingdings ok/onay işaretleri metne "à", "ü", "Ø" olarak düşer ("à Tatil Halleri", "Dava KABUL EDİLİRSE ü İtirazın ...");
        yalnız madde işaretinden oluşan satırlar atılır */
     return sutunAyir(out).map(function (l) {
-      l.t = String(l.t).replace(/^\s*[àüØ§•►▪]\s+/, '').replace(/\s+[•►▪]\s*$/, '').replace(/\s[àüØ►]\s/g, ' – ');
+      l.t = String(l.t).replace(/^\s*[àüØ§•►▪]\s+/, '').replace(/\s*[àØ►]\s*$/, '').replace(/\s+[•►▪]\s*$/, '')
+        .replace(/\s[àüØ►]\s/g, ' – ').replace(/([A-Za-zÇĞİÖŞÜçğıöşü])[àØ]\s/g, '$1 – ');
       return l;
     }).filter(function (l) { return /[A-Za-zÇĞİÖŞÜçğıöşü0-9]/.test(l.t); });
   }

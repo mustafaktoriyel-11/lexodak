@@ -184,11 +184,11 @@ html.mf-gece .pm-mod button,html.mf-gece .pm-sifir,html.mf-gece .pm-sekme button
 html.mf-gece .pm-mod button.aktif,html.mf-gece .pm-sekme button.aktif{background:#762B37;color:#fff}
 html.mf-gece .pm-mod button.aktif.molada{background:#2F8A5F}
 html.mf-gece .pm-saat .iz{stroke:#42272C}
-html.mf-gece .pm-saat .pm-sure{color:#E8C77A}html.mf-gece .pm-saat.mola .pm-sure{color:#9FDCB8}
+html.mf-gece .pm-saat .pm-sure{color:#EEC35A}html.mf-gece .pm-saat.mola .pm-sure{color:#9FDCB8}
 html.mf-gece .pm-ayar label{color:#CBB6BA}
 html.mf-gece .pm-ayar select{background:#472E32;border-color:#5D333A;color:#fff}
 html.mf-gece .pm-ozet div{background:#472E32;border-color:#42272C}
-html.mf-gece .pm-ozet b{color:#E8C77A}
+html.mf-gece .pm-ozet b{color:#EEC35A}
 html.mf-gece .pm-ders .bar{background:#42272C}
 html.mf-gece .pm-hafta b{color:#E6DBDD}
 html.mf-gece .pm-hafta i{background:#DF8F9D}
@@ -1225,7 +1225,7 @@ html.mf-gece .lv .lv-y{fill:#C99A2E}
 html.mf-gece .pm-saat.mola .lv .lv-d{fill:#245E44;stroke:#3E9C6E}html.mf-gece .pm-saat.mola .lv .lv-k{fill:#245E44}html.mf-gece .pm-saat.mola .lv g.simdi .lv-r{fill:#7FD1A8}
 html.mf-gece .pm-saat.mola .lv .lv-c,html.mf-gece .pm-saat.mola .lv .lv-i,html.mf-gece .pm-saat.mola .lv g.simdi .lv-z{stroke:#3E9C6E}
 html.mf-gece .pm-saat.mola .lv .lv-ym{fill:#3E9C6E}
-html.mf-gece .pm-saat .pm-sure{color:#E8C77A}html.mf-gece .pm-saat.mola .pm-sure{color:#9FDCB8}
+html.mf-gece .pm-saat .pm-sure{color:#EEC35A}html.mf-gece .pm-saat.mola .pm-sure{color:#9FDCB8}
 .lv g.parla{animation:lvParla 1.8s ease-in-out}
 @keyframes lvParla{0%{filter:none}35%{filter:drop-shadow(0 0 3px #F6D98A) drop-shadow(0 0 9px #E2B13F)}100%{filter:none}}
 .lv g.parla .lv-d,.lv g.parla .lv-z{animation:lvKenar 1.8s ease-in-out}
@@ -1640,7 +1640,7 @@ html.mf-gece .acik > .lx-i:first-child,html.mf-gece .mt-kaynak .lx-i,html.mf-gec
 html.mf-gece .sb-pnl{background:#281619;color:#EBDFCB}
 html.mf-gece .sb-paybar{background:#3A2A22;border-bottom-color:#5A4630}
 html.mf-gece .sb-kaynak{color:#F2DDA8}
-html.mf-gece .sb-msg b,html.mf-gece .sb-bas{color:#E8C77A}
+html.mf-gece .sb-msg b,html.mf-gece .sb-bas{color:#EEC35A}
 html.mf-gece .sb-bar{background:#42272C}html.mf-gece .sb-bar i{background:#DA808F}
 html.mf-gece .sb-msg button{background:#9E3A4B}
 html.mf-gece .sb-kart{background:#34201F;background:#321E22;border-color:#42272C}
@@ -1649,7 +1649,7 @@ html.mf-gece .sb-bas::after{border-color:#9E8187}
 html.mf-gece .sb-not{background:#281619;border-color:#5D333A;color:#F4ECED}
 html.mf-gece .sb-ara button,html.mf-gece .sb-ek button{background:#472E32;border-color:#5D333A;color:#F4ECED}
 html.mf-gece .sb-ara button.on{background:#9E3A4B;border-color:#9E3A4B;color:#fff}
-html.mf-gece .sb-grup{color:#E8C77A}
+html.mf-gece .sb-grup{color:#EEC35A}
 html.mf-gece .sb-it{border-top-color:#42272C}
 html.mf-gece .sb-x{color:#9E8187}html.mf-gece .sb-x:hover{background:#472E32;color:#F2A0AC}
 html.mf-gece .sb-kn{color:#F2DDA8}
@@ -1978,7 +1978,7 @@ html:not(.mf-gece) .uf-sahne .uf-ust,html:not(.mf-gece) .uf-hero .uf-ust{color:#
 html:not(.mf-gece) .uf-hero .uf-tipsat{color:#FBF7F2;text-shadow:0 1px 3px rgba(63,18,25,.75),0 0 10px rgba(63,18,25,.55)}
 html:not(.mf-gece) .uf-hero .uf-bas h2{text-shadow:0 1px 3px rgba(63,18,25,.6),0 1px 10px rgba(63,18,25,.45)}
 html:not(.mf-gece) .uf-hero .uf-ust{text-shadow:0 1px 3px rgba(63,18,25,.7),0 0 8px rgba(63,18,25,.5)}
-.uf-sahne .uf-bas{position:absolute;left:16px;right:76px;top:16px;margin:0;padding-top:0;z-index:1100;pointer-events:none}.uf-sahne .uf-bas h2{font-size:25px}.uf-sahne .uf-ust{font-size:11px;letter-spacing:2px}html.mf-gece .uf-sahne .uf-bas h2{color:#E8C77A;text-shadow:0 1px 6px rgba(20,8,11,.7)}html.mf-gece .uf-sahne .uf-ust{color:#C9A85E}
+.uf-sahne .uf-bas{position:absolute;left:16px;right:76px;top:16px;margin:0;padding-top:0;z-index:1100;pointer-events:none}.uf-sahne .uf-bas h2{font-size:25px}.uf-sahne .uf-ust{font-size:11px;letter-spacing:2px}html.mf-gece .uf-sahne .uf-bas h2{color:#EEC35A;text-shadow:0 1px 6px rgba(20,8,11,.7)}html.mf-gece .uf-sahne .uf-ust{color:#C9A85E}
 .uf-s-asl{position:absolute;left:1%;bottom:-6px;z-index:1100;pointer-events:none;width:28%;max-width:150px}
 .uf-s-asl .uf-m,.uf-s-asl .as-buyu,.uf-s-asl .as-govde,.uf-s-asl svg{width:100%!important;height:auto!important;max-width:none!important}
 @media(min-width:700px){.uf-s-asl{width:17%;max-width:170px}}

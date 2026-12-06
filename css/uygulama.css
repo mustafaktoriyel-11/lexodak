@@ -1,3 +1,6 @@
+@font-face{font-family:'Lex Cinzel';font-weight:600;font-style:normal;font-display:swap;src:url(yazi/cinzel-600-rakam.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-weight:600;font-style:normal;font-display:swap;src:url(yazi/cormorant-600-latin.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+0131,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2026}
+@font-face{font-family:'Cormorant Garamond';font-weight:600;font-style:normal;font-display:swap;src:url(yazi/cormorant-600-ext.woff2) format('woff2');unicode-range:U+011E,U+011F,U+0130,U+015E,U+015F}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 html{background:#F4EFF0;color-scheme:light;min-height:100%}
@@ -56,7 +59,7 @@ html.mf-gece .pm-koc label{color:#CBB6BA}
 .pm-saat.mola .dolu{stroke:#2F8A5F}
 .pm-saat .pm-yazi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .pm-saat .pm-sure{font-size:48px;font-weight:800;font-variant-numeric:tabular-nums;color:#762B37;line-height:1}
-.pm-saat .pm-etiket{font-size:13px;color:#625356;margin-top:6px;max-width:64%;text-align:center;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.pm-saat .pm-etiket{font-size:14.5px;color:#625356;margin-top:6px;max-width:64%;text-align:center;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .pm-domates{text-align:center;font-size:20px;letter-spacing:4px;margin:0 0 12px;min-height:26px}
 .pm-dugmeler{display:flex;gap:10px;justify-content:center;margin:0 0 14px;position:relative}
 .pm-dugmeler button{transition:transform .16s cubic-bezier(.3,.9,.4,1),box-shadow .16s;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -1731,7 +1734,7 @@ html.mf-gece .pm-anahtar input:checked+.ray::after{background:#762B37;box-shadow
 
 .pm-saat{container-type:inline-size}
 .pm-saat .pm-sure{font-size:20cqw}
-.pm-saat .pm-etiket{font-size:max(13px,5.6cqw)}
+.pm-saat .pm-etiket{font-size:max(14.5px,6.3cqw)}
 .mv-bayrak::after{animation:none}
 body.s-mevzuat .mv-bayrak::after{animation:mvParla 5s ease-in-out 1}
 
@@ -2838,3 +2841,12 @@ html.mf-gece .sb-ask-b::before{border-color:#5D333A}
 @media (prefers-reduced-motion:reduce){.sb-ask svg,.sb-dn{animation:none}.sb-ask-b{transition:none}}
 html.mf-gece .sb-pdfu-d.tamam,html.mf-gece .sb-pdfu-d.on.tamam{border-color:#2F8452;background:linear-gradient(180deg,#2F8452,#24663F);color:#fff}
 html.mf-gece .sb-pdfu-d.hata,html.mf-gece .sb-pdfu-d.on.hata{border-color:#B8433A;background:linear-gradient(180deg,#B8433A,#962C25);color:#fff}
+/* Kadran yazıları: rakamlar Cinzel (Roma yazıtı), ders adı Cormorant */
+.pm-saat .pm-sure{font-family:'Lex Cinzel',Georgia,'Noto Serif',serif;font-weight:600;letter-spacing:0;font-variant-numeric:lining-nums tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+html.mf-gece .pm-saat .pm-sure{text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.pm-saat .pm-sure .rk{display:inline-block;width:.64em;text-align:center}.pm-saat .pm-sure .rk.ik{width:.26em}
+.pm-saat .pm-etiket{font-family:'Cormorant Garamond',Georgia,'Noto Serif',serif;font-weight:600;line-height:1.15}
+html.mf-gece .pm-saat .pm-etiket{color:#C9A85E}
+/* Basılı tutunca yanlışlıkla yazı seçilmesin; okunan metinlerde seçim açık kalır */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable],[contenteditable] *,.mv-m,.mv-m *,.mv-not,.mv-not *,.mt-yorum,.mt-yorum *,.sb-not,.imza-k,.secilebilir,.secilebilir *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}

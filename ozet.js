@@ -3211,7 +3211,39 @@ var LEXOZET = (function () {
     return y.charAt(0).toLocaleUpperCase('tr-TR') + y.slice(1);
   }
 
-  function cikisDuzelt(R) {
+  /* OCR'da boşluğu kaybolmuş bitişik kelimeler ("ikihukuki", "konusuolur", "HukukîNiteliği"): yalnız BOŞLUK eklenir,
+     harf değişmez. Bitişik kelime belgede (neredeyse) hiç geçmiyorsa ve iki parçası da belgede en az 2 kez ayrı kelime
+     olarak geçiyorsa ayrılır; küçük-büyük harf geçişi ("ZenginleşmeDavası") de ayrılır. */
+  function sozlukYap(units) {
+    var S = {};
+    (units || []).forEach(function (u) {
+      String(u.t || '').split(/[^A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+/).forEach(function (w) { if (w.length >= 2) { var k = lc(w); S[k] = (S[k] || 0) + 1; } });
+    });
+    return S;
+  }
+  var RE_EK_BAS = /^(l[ae]r|n[ıiuü]n|[dt][ae]n|[dt][ıiuü]r|s[ıiuü]n|n[dt][ae]|[dt][ae]ki|ki|m[ae]k|m[ae]s|m[ae]m|l[ıiuü]k|[cç][ıiuü]|[cç][ae]|s[ıiuü]z|y[ae]|y[ıiuü]|n[ıiuü]|ş[ae]|[ıiuü]n|[ae]r|[ıiuü]m|nc[ıiuü]|ken|c[ae]s|r[ıiuü]n|r[ıiuü]$)/;
+  var KISA_KOK = { bir: 1, iki: 1, ve: 1, ile: 1, bu: 1, şu: 1, her: 1, çok: 1, daha: 1, gibi: 1, için: 1, olan: 1, ise: 1, de: 0, da: 0 };
+  function bitisikAyir(t, SZ) {
+    if (!t || !SZ || !AY('bitisik', 1)) { return t; }
+    return t.replace(/[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]{6,}/g, function (w) {
+      /* küçük→büyük harf geçişi (kısaltma değilse) */
+      var m = /^([A-ZÇĞİÖŞÜa-zçğıöşüâîû][a-zçğıöşüâîû]{2,})([A-ZÇĞİÖŞÜ][a-zçğıöşüâîû]{2,})$/.exec(w);
+      if (m && !KISALTMA_KARISIK.test(w) && (SZ[lc(m[1])] || 0) >= 1 && (SZ[lc(m[2])] || 0) >= 1) { return m[1] + ' ' + m[2]; }
+      var wl = lc(w);
+      if ((SZ[wl] || 0) > 1 || w.length < 7) { return w; }
+      var en = null, enS = 0;
+      for (var i = 2; i <= w.length - 3; i++) {
+        var a = wl.slice(0, i), b = wl.slice(i);
+        if (a.length < 4 && !KISA_KOK[a]) { continue; }
+        if (b.length < 4 || RE_EK_BAS.test(b)) { continue; }   /* ikinci parça ek olamaz: "madde nin", "kişi ler" */
+        var sa = SZ[a] || 0, sb = SZ[b] || 0;
+        if (sa >= 2 && sb >= 2 && Math.min(sa, sb) > enS) { enS = Math.min(sa, sb); en = i; }
+      }
+      return en ? w.slice(0, en) + ' ' + w.slice(en) : w;
+    });
+  }
+
+  function cikisDuzelt(R, SZ) {
     var bgm = {};
     function bg(t) { if (!t) { return t; } if (bgm[t] === undefined) { bgm[t] = sonTemizle(baslikBicim(t)); } return bgm[t]; }
     var K = ['ozet', 'tanimlar', 'sartlar', 'listeler', 'istisnalar', 'kararlar', 'gorusler', 'ornekler', 'sinavNotlari', 'ekBilgi'];
@@ -3220,10 +3252,10 @@ var LEXOZET = (function () {
       for (j = 0; j < R[K[i]].length; j++) {
         x = R[K[i]][j];
         if (x.baslik) { x.baslik = bg(x.baslik); }
-        if (x.t) { x.t = sikistir(sonTemizle(x.t)); }
+        if (x.t) { x.t = sikistir(bitisikAyir(sonTemizle(x.t), SZ)); }
         if (x.terim) { x.terim = sonTemizle(x.terim); }
         if (x.etiket) { x.etiket = sonTemizle(x.etiket); }
-        if (x.maddeler) { x.maddeler = x.maddeler.map(function (mm) { return sikistir(sonTemizle(mm)); }); }
+        if (x.maddeler) { x.maddeler = x.maddeler.map(function (mm) { return sikistir(bitisikAyir(sonTemizle(mm), SZ)); }); }
       }
     }
     for (i = 0; i < R.basliklar.length; i++) { R.basliklar[i].t = bg(R.basliklar[i].t); }
@@ -3731,7 +3763,7 @@ var LEXOZET = (function () {
     R.mod = sun ? 'sunum' : (opts.mod === 'ozet' || opts.mod === 'iskelet' ? opts.mod : modKarar(sg0));
     if (sun) { R.ozet = []; sunumUygula(R, SK, units, heads, typeof opts.oran === 'number' ? opts.oran : 0.2); ekBolumDuzenle(R); }
     else { R.ozet = R.mod === 'iskelet' ? iskeletOzet(units, heads, opts, R) : ozetle(units, heads, opts, bl.qaModu); }
-    cikisDuzelt(R);
+    cikisDuzelt(R, sozlukYap(units));
     try { R.semalar = sun ? [] : semaUret(units, heads); } catch (e) { R.semalar = []; }
     R.tablolar = tabloSuz(R.tablolar || []);
     var sg = sg0;

@@ -2850,3 +2850,9 @@ html.mf-gece .pm-saat .pm-etiket{color:#C9A85E}
 /* Basılı tutunca yanlışlıkla yazı seçilmesin; okunan metinlerde seçim açık kalır */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,[contenteditable],[contenteditable] *,.mv-m,.mv-m *,.mv-not,.mv-not *,.mt-yorum,.mt-yorum *,.sb-not,.imza-k,.secilebilir,.secilebilir *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+
+/* Ufuk kış teması (1 Aralık – Şubat sonu) */
+.uf-s-yazi .uf-kar{display:none}.uf-sahne.kis .uf-s-yazi .uf-kar{display:inline}
+.uf-kar .kar{fill:#FFFFFF;stroke:#9FB4CF;stroke-width:1.3;paint-order:stroke}
+html.mf-gece .uf-kar .kar{fill:#EEE9F2;stroke:#9C8A96}
+.uf-kar-c{position:absolute;inset:0;pointer-events:none;z-index:1050}

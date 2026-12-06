@@ -113,7 +113,7 @@
   function giris(){
     if(window.LEX_GERI&&LEX_GERI.ust()==='mt')LEX_GERI.dus('mt');
     var U=window.LEX_UFUK,v=oku(),h=haftaNo(),bu=v[h],d=U.hesap(v,h),ys=new Date();ys.setHours(24,0,0,0);var kalS=Math.ceil((ys-Date.now())/36e5),o='',devam=!!(aktif&&aktif.h===h);
-    var soz=bu?'Tabula tamamlandı. Yarın yeni bir levha seni bekliyor.':devam?'Levha seni bekliyor. Kaldığın yerden devam edelim.':(d.seri===0&&d.set>0)?'Seri durdu, ama yolculuk bitmedi. Bugün yeniden başlayalım.':BASLA_SOZ[((h%5)+5)%5];
+    var soz=bu?'Tabula tamamlandı. Yarın yeni bir levha seni bekliyor.':devam?'Levha seni bekliyor. Kaldığın yerden devam edelim.':(d.seri===0&&d.set>0)?'Seri durdu, ama yolculuk bitmedi. Bugün yeniden başlayalım.':(window.LEX_MEVSIM&&LEX_MEVSIM.yeniYil()?'Annus novus felix! Yeni yılda yeni levhalar seni bekliyor.':BASLA_SOZ[((h%5)+5)%5]);
     var GC=gecOku(),S=window.LEX_UFUK_SAHNE,GN=[],i0=0;
     if(S){ /* 3B yol: son 30 güne kadar geçmiş, bugün, 5 gün ileri */
       var ks=Object.keys(v).concat(Object.keys(GC)).map(Number).filter(function(x){return x<h;}),ilk=ks.length?Math.max(h-30,Math.min.apply(null,ks)):h;

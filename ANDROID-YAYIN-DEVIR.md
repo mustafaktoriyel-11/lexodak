@@ -1,6 +1,6 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 6 Aralık 2026 · Son web/APK sürümü: **v273**
+Tarih: 6 Aralık 2026 · Son web/APK sürümü: **v274**
 
 ## Durum özeti
 - Repo: `mustafaktoriyel-11/lexodak` (public). Web sürümü kökte (lexodak.com), Android sürümü Capacitor 8.6 kabuğu.
@@ -24,6 +24,7 @@ Tarih: 6 Aralık 2026 · Son web/APK sürümü: **v273**
 - **v271** Gece altın tonu `#E8C77A` (kum/bej kalıyordu) → `#EEC35A` daha doygun altın: sayaç, kayıt sayıları, Odak Okuma başlıkları, Ufuk başlığı.
 - **v272** v270'teki taban düzeltmesi asimetrikti (torus ve plint yan yüzü merkeze kaymış, özellikle sağ öndeki sütunlar çarpık). Yeniden yapıldı: torus kendi merkezine göre simetrik ve görseldeki genişliği örtecek kadar geniş; plint iki yandan `.06W` genişletildi, taban yan yüz çokgeni yok.
 - **v273** Kadran yazıları: sayaç rakamları Cinzel 600 (`css/yazi/cinzel-600-rakam.woff2`, yalnız rakam ve iki nokta, 1.6 KB), her karakter sabit genişlikli `.rk` hücresinde (`yazSure` 03-cekirdek.js; rakam .64em, iki nokta .26em) → sayaç kaymaz. Ders adı ve kadrandaki Roma rakamları/yazı Cormorant Garamond 600 (`cormorant-600-latin/ext.woff2`, ~20 KB, unicode-range). Gece ders adı mat altın `#C9A85E` (kullanıcının son kararı). OFL lisansları `css/yazi/`. Basılı tutunca yanlış seçim: `body` user-select none; giriş alanları, `.mv-m` madde metni, notlar, test açıklamaları, `.secilebilir` seçilebilir. Font gömme işi Sonnet alt ajanına yaptırıldı.
+- **v274 Yılbaşı katmanları** (tarih kilitli, `LEX_MEVSIM` 22-ufuk-sahne.js): çanlı yol müziği 20 Ara–6 Oca (`ses/ufuk/yol-ezgi-yilbasi.m4a`; mevcut yol-ezgi + VSCO-2 glockenspiel, Nepal çanları, üçgen, çan ağacı; `muzik-arac/yilbasi_zil.py`, aynı uzunluk 6675108 örnek); alınlıkta Roma rakamıyla yıl ve aslanın 'Annus novus felix!' sözü 28 Ara–6 Oca; gece havai fişek 31 Ara–2 Oca (canvas `.uf-fisek`, sahne görseliyle ölçeklenir, sütunların arkasında, hareket azaltmada yok). Deneme: localStorage `lex-tarih-dene`='2026-12-31'.
 - **Beklemede: Ufuk kış teması** `kis-temasi` dalında hazır (v273 üstüne tek commit). Kullanıcı şimdilik yayımlamamaya karar verdi (6 Ara). Gece hali başarılı, gündüz beyaz mermerde kar az seçiliyor. Almak için: `git merge kis-temasi` (çakışırsa 22-ufuk-sahne.js KATMAN'daki `uf-kar` grubu ve css sonundaki kış bloğu).
 - **Fikir aşamasında:** 10/10 sınav ödülü Tabularium odası (görsel Gemini'de üretiliyor; giriş Sınav Salonu'ndaki defne tacı nişi). Seriye göre kapı açma fikrinden vazgeçildi, kapılar açık kalıyor.
 - Kalem çizgisini silip yeniden OCR denendi: kazanç çok küçük, uygulanmadı.

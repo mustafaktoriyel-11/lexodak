@@ -8,7 +8,9 @@
   'use strict';
   var ANAHTAR='lex-ufuk-muzik',KLASOR='ses/ufuk/',SES=0.6,DONGU=6675108/44100;   /* yol-ezgi döngü uzunluğu: 151,363 sn */
   var CUE={'yol':'yol-ezgi','tapinak':'tapinak'};
-  var UZUN={'yol-ezgi':DONGU,'tapinak':3247364/44100};   /* döngülerin belgedeki uzunluğu (sn): AAC başlatma boşluğu kırpılır, dikiş tıklamaz */   /* cue -> dosya (ses/ufuk/<ad>.m4a) */
+  var UZUN={'yol-ezgi':DONGU,'yol-ezgi-yilbasi':DONGU,'tapinak':3247364/44100};
+  /* 20 Aralık – 6 Ocak: aynı ezgi, glockenspiel, Nepal çanları, üçgen ve çan ağacıyla (muzik-arac/yilbasi_zil.py) */
+  try{if(window.LEX_MEVSIM&&LEX_MEVSIM.muzik())CUE.yol='yol-ezgi-yilbasi';}catch(e){}   /* döngülerin belgedeki uzunluğu (sn): AAC başlatma boşluğu kırpılır, dikiş tıklamaz */   /* cue -> dosya (ses/ufuk/<ad>.m4a) */
   var GECIS=5,MAXBUF=2,UZUN_DURAK=45000;
   function az(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
   var AC=window.AudioContext||window.webkitAudioContext;

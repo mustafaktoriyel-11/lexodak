@@ -2850,3 +2850,7 @@ html.mf-gece .pm-saat .pm-etiket{color:#C9A85E}
 /* Basılı tutunca yanlışlıkla yazı seçilmesin; okunan metinlerde seçim açık kalır */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,[contenteditable],[contenteditable] *,.mv-m,.mv-m *,.mv-not,.mv-not *,.mt-yorum,.mt-yorum *,.sb-not,.imza-k,.secilebilir,.secilebilir *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+
+/* Yılbaşı: havai fişek tuvali sahne görseliyle birlikte ölçeklenir; alınlıkta Roma rakamıyla yıl */
+.uf-s-bg .uf-fisek{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.uf-s-yazi text.uf-yil{letter-spacing:1.5px}

@@ -1,9 +1,9 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v301**
+Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v302**
 
 ## SONRAKİ OTURUM: önce Kütüphane takılması, sonra Play hazırlığı
-Son sürüm **v301** (APK ve web yayında). Kütüphane akıcılığı Mustafa'nın telefonunda tamam (v289 raporu: ilk kare 1–14 ms). Bu oturumda yapılanların ayrıntısı aşağıda, v278–v288 maddelerinde.
+Son sürüm **v302** (APK ve web yayında). Kütüphane akıcılığı Mustafa'nın telefonunda tamam (v289 raporu: ilk kare 1–14 ms). Bu oturumda yapılanların ayrıntısı aşağıda, v278–v288 maddelerinde.
 
 ### 1) AÇIK SORUN: Kütüphane'ye geçişte takılma (Mustafa'nın telefonunda sürüyor)
 - **Belirti:** Alt düğmeyle geçişte belirgin gecikmeli tepki var, kaydırarak geçişte giriş ve çıkış takılıyor. MF Odak'ta aynı deri görünüm takılmıyor. **Deri görünümden vazgeçilmeyecek.** Gerekirse raf ve kapaklar hazır resme çevrilecek (Mustafa onayladı).
@@ -89,6 +89,7 @@ Aşağıdaki "Yayından önce yapılacaklar" listesi, ilk adım yükleme anahtar
 - **v299** Ufuk'a ilk girişte sınıf soran kart (`lex-dr-p`, 'sor' modu) aşağı kaydırma ve arka plana dokunmayla da kapanır = "Şimdilik atla" (`bitirDr(false)`, atlama kaydı yazılır, akış devam eder). v290'da kasıtlı kapalıydı; Mustafa istedi.
 - **v300 Alarm titreşimi (sessizde de).** Lex APK'da `VIBRATE` izni yoktu → `navigator.vibrate` hiç çalışmıyordu (düğme dokunuşları dahil). MF Odak'tan taşındı: `android-ayar/LexTitresimPlugin.java` (Capacitor `LexTitresim`: kur/iptal/titret/dur; USAGE_ALARM, sessiz modda da titrer), `LexTitresimAlici.java` (arka planda bitişte ~34 sn: 3 sn titreşim + 1,2 sn ara ×8; uygulama son 5 sn'de titrettiyse atlar). Zamanlama `AlarmManager.setAlarmClock` (izinsiz, Doze'da da tam; yan etkisi: sayaç çalışırken durum çubuğunda alarm simgesi). MF Odak exact alarm kullanıyor, Lex `SCHEDULE_EXACT_ALARM` istemiyor. JS: `03-cekirdek.js` `lxtKur` (kaydet'te), `LEX_TITRET`/`LEX_TITRET_DUR`, yoksa navigator.vibrate. android.yml: VIBRATE + receiver + java kopyası + MainActivity `registerPlugin(LexTitresimPlugin.class)`. Arka planda bitişte ses/bildirim yok (yalnız titreşim).
 - **v301 Tapınak göz kırpmasının asıl sebebi (Mustafa'nın ekran kaydından).** Salon göründükten ~0,5 sn sonra 2–3 kare yalnız arka duvar yamuğu koyu zeminde kalıyordu, alt köşeden koyu dikdörtgen büyüyordu: `derinKur` ham görseli (`ph`) sabit 520 ms'de kaldırıyor, telefonda 2.5D katmanların dokuları giriş animasyonu sırasında henüz çizilmemiş oluyordu. Artık ham görsel katmanların altında 3200 ms kalıyor (çizilmeyen katman parçasının altından aynı resim görünür). Odadan dönüşte ~0,2 sn koyu geçiş ayrıca var (`goster` `tp-gir` kararıp açılma); kapıdan geçiş efekti olabilir, Mustafa'ya soruldu. v297'deki karmaşık çapraz geçiş geri alınmıştı (telefonda kötüleştirmişti).
+- **v302 Tapınak kapı geçişleri.** v301 kaydında kalan "göz kırpma": kapıya yürüyüşte sahne opaklığı 0'a iniyor, oda koyu zeminde `tpGir` ile beliriyordu (~0,25 sn tam koyu; dönüşte de). Artık yürüyüş .45'e kadar soluklaşır; `goster` eski `.tp-kutu`'yu `tp-eski` (z-index 0) yapıp 450 ms altta tutar, yeni kutu (z-index 1) üstünde belirir. Ayrıca Mustafa'nın şüphesi (v290 sonrası başladı) için: tapınak açıkken `05-olcu.js`'teki belge düzeyi pasif olmayan touchmove dinleyicisi kaldırılır ve gövde MutationObserver'ı susar (`LEX_TP_DURUM`/`LEX_TP_ACIK`). Göz kırpma sürerse sebep bunlar değil.
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 
 ## Derleme düzeni (hazır)

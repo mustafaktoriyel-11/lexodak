@@ -90,13 +90,18 @@
   function ilgili(e){return e.nodeType===1&&(e.matches(HEP)||!!e.querySelector(HEP));}
   function tara(){var o=document.querySelector(ACIK)?1:0;if(o!==oto){oto=o;uygula();}}
   if(window.MutationObserver)new MutationObserver(function(ms){
+    if(window.LEX_TP_ACIK)return;   /* Tapınak açıkken kendi kilidi var; büyük DOM değişimlerinde tarama yapılmaz */
     for(var i=0;i<ms.length;i++){var m=ms[i];
       if(m.type==='attributes'){if(m.target.matches(HEP)){tara();return;}}
       else{var l=[].slice.call(m.addedNodes).concat([].slice.call(m.removedNodes));for(var j=0;j<l.length;j++)if(ilgili(l[j])){tara();return;}}}
   }).observe(document.body,{attributes:true,attributeFilter:['class','hidden'],childList:true,subtree:true});
   tara();
   /* arka plan (karartılmış alan) üstünde sürüklemek sayfayı kaydırmasın */
-  document.addEventListener('touchmove',function(e){if(n+oto&&e.cancelable&&e.target.nodeType===1&&e.target.matches(HEP))e.preventDefault();},{passive:false});
+  function tmDur(e){if(n+oto&&e.cancelable&&e.target.nodeType===1&&e.target.matches(HEP))e.preventDefault();}
+  var tmVar=false;function tmBagla(v){if(v===tmVar)return;tmVar=v;if(v)document.addEventListener('touchmove',tmDur,{passive:false});else document.removeEventListener('touchmove',tmDur,{passive:false});}
+  tmBagla(true);
+  /* Tapınak açıkken belge düzeyindeki pasif olmayan touchmove dinleyicisi kaldırılır (dokunuşlar ana iş parçacığını beklemesin) ve gözlemci susar; kapanınca geri gelir */
+  window.LEX_TP_DURUM=function(acik){window.LEX_TP_ACIK=!!acik;tmBagla(!acik);if(!acik)tara();};
 
   /* LEX_ASAGI(sayfa,kapatFn,o): sayfa = karartma katmanı, panel = o.pan (varsayılan '.sheet-k'). Panel parmağı izler, bırakınca ya kapatFn çağrılır ya yerine döner.
      o.izin(): false dönerse (arka plana dokunarak kapanma kapalı pencereler) kaydırarak da kapanmaz. o.tut: kaydırma içerikte olsa da tutacak sayılan alan (varsayılan '.sheet-tut').

@@ -203,7 +203,7 @@ body.s-mevzuat .pg-mevzuat,body:not(.s-program):not(.s-istat):not(.s-mantik):not
 .pg.onizle{display:flow-root;position:absolute;pointer-events:none}
 html,body{overflow-x:clip}
 .pg-istat #pm-acc{margin-top:60px}
-.alt-nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:center;gap:0;background:rgba(253,252,252,.97);border-top:1px solid #F5E6E9;padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
+.alt-nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:center;gap:0;background:#FDFCFC;border-top:1px solid #F5E6E9;padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
 .alt-nav button{position:relative;flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:#6E5C5F;font:inherit;font-size:12px;font-weight:700;padding:6px 0;cursor:pointer;border-radius:14px}
 .alt-nav button.on{color:#762B37}
 .alt-nav button.on svg{background:#F7EBED;border-radius:999px;padding:3px 16px;width:56px;height:30px;box-sizing:border-box}
@@ -219,7 +219,7 @@ html,body{overflow-x:clip}
 .alt-nav button.on .nav-roz{background:#F7EBED}html.mf-gece .alt-nav button.on .nav-roz{background:#46252A}
 .alt-nav button.on .nav-roz{box-shadow:0 0 14px 2px rgba(226,177,63,.45),inset 0 0 10px rgba(226,177,63,.3)}.alt-nav button.on .nav-roz::before{width:44px;height:44px;margin:-22px 0 0 -22px;background:radial-gradient(circle,rgba(226,177,63,.8) 0,rgba(226,177,63,.3) 40%,transparent 70%)}
 @media (prefers-reduced-motion:reduce){.nav-roz::before,.nav-roz.yeni{animation:none}}
-html.mf-gece .alt-nav{background:rgba(57,35,39,.97);border-color:#42272C}
+html.mf-gece .alt-nav{background:#392327;border-color:#42272C}
 html.mf-gece .alt-nav button.on{color:#E9CDD1}html.mf-gece .alt-nav button.on svg{background:#46252A}
 .prg-s{padding:10px 0;border-bottom:1px solid #F3EAEB}.prg-s:last-child{border-bottom:0}
 .prg-u{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}

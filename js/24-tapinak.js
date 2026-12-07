@@ -242,13 +242,16 @@
     setTimeout(function(){fn(h);},az()||!mv?0:380);
   }
   /* ---- eser kartı ve sınav (alttan pencere) ---- */
+  var kartG=false;   /* kart/sınav açıkken geri kaydı ('tpn-kart'): geri tuşu yalnız kartı kapatır, Tapınak'ı değil */
   function pencere(html,cls){
     var o=bul('.tp-ort');o.className='tp-ort '+(cls||'');o.hidden=false;
     o.querySelector('.tp-kart').innerHTML=html;
     requestAnimationFrame(function(){requestAnimationFrame(function(){if(o)o.classList.add('gor');});});
+    if(!kartG){kartG=true;geriEkle('tpn-kart',function(){kartG=false;sinavKapat();kartKapat(false,true);});}
     return o;}
-  function kartKapat(hizli){
+  function kartKapat(hizli,geriden){
     var o=bul('.tp-ort');if(!o||o.hidden)return;
+    if(kartG){kartG=false;if(!geriden)geriDus('tpn-kart');}
     var b=kartAc;kartAc=null;o.classList.remove('gor');
     if(hizli){o.hidden=true;o.querySelector('.tp-kart').innerHTML='';}
     else setTimeout(function(){if(!kartAc&&!sinav){o.hidden=true;o.querySelector('.tp-kart').innerHTML='';}},260);
@@ -585,12 +588,13 @@
     el.innerHTML='<div class="tp-ust"><button type="button" class="tp-geri" hidden>‹ Ana salon</button><div class="tp-bas"><b>Tapınak</b><small></small></div>'+(window.LEX_UFUK_MUZIK?LEX_UFUK_MUZIK.dugme():'')+'<button type="button" class="tp-x" aria-label="Tapınaktan çık">×</button></div>'+
       '<div class="tp-sahne" role="group" tabindex="-1"><div class="tp-zk z1" role="group" aria-label="Yakınlaştırma"><button type="button" class="tp-z" data-z="+" aria-label="Yakınlaştır">+</button><button type="button" class="tp-z" data-z="-" aria-label="Uzaklaştır">−</button><button type="button" class="tp-z tp-z1" data-z="0" aria-label="Sığdır">1x</button></div></div><div class="tp-chip" role="group" aria-label="Kapılar ve eserler"></div>'+
       '<div class="tp-ort" hidden><div class="tp-kart" role="dialog" aria-modal="true"></div></div>';
-    document.body.appendChild(el);document.body.classList.add('uf-kilit');
+    document.body.appendChild(el);if(window.LEX_KILIT)LEX_KILIT(true);
     yonAc();
     var kp=el;
     requestAnimationFrame(function(){if(kp===el)el.classList.add('ac');});
     bagla();
     geriEkle('tpn',function(){kapat(false,true);});
+    if(window.LEX_ASAGI)LEX_ASAGI(bul('.tp-ort'),function(){sinavKapat();kartKapat();},{pan:'.tp-kart',tut:'.tp-tut,.tp-ku',izin:function(){return !sinav;}});   /* kartı/sınavı aşağı kaydırarak kapat */
     var ilk=odaId&&D&&D.odalar[odaId]?odaId:null;
     return veri().then(function(){
       if(el!==kp)return;
@@ -645,14 +649,16 @@
     setTimeout(function(){
       if(e.parentNode)e.parentNode.removeChild(e);
       kapaniyor=false;
-      var U=window.LEX_UFUK;if(!(U&&U.aktifToren&&U.aktifToren()))document.body.classList.remove('uf-kilit');
+      if(window.LEX_KILIT)LEX_KILIT(false);
       try{if(odak0&&odak0.isConnected)odak0.focus();}catch(x){}
       var f=onk;onk=[];f.forEach(function(g){try{g();}catch(x){}});
     },az()?0:240);
     animIptal();clearTimeout(bekle);bekle=null;z=1;cw=0;el=null;oda=null;kartAc=null;sinav=null;
+    var kg=kartG;kartG=false;
     if(geriden)return;
     /* geçmiş kayıtlarını düşür: önce oda (varsa), popstate bitince ana salon */
     var zincir=(odada?(tabda?['tpn-tab','tpn-oda','tpn']:['tpn-oda','tpn']):['tpn']);
+    if(kg)zincir.unshift('tpn-kart');
     (function adim(){var k=zincir.shift();geriDus(k);if(!zincir.length)return;var f=function(){removeEventListener('popstate',f);setTimeout(adim,0);};addEventListener('popstate',f);})();
   }
   window.LEX_TAPINAK={ac:ac,kapat:function(){kapat(true);},acik:function(){return !!el||kapaniyor;},derin:function(){return P25?{sx:P25.sx,walk:P25.walk,hedef:derinHedef(),gy:kS.gy,drag:kS.drag,calisiyor:!!kRaf}:null;},sonra:function(f){if(el||kapaniyor)onk.push(f);else f();},

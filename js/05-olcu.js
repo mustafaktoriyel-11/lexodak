@@ -21,7 +21,9 @@
   function bos(){clearTimeout(bekT);bek=0;Q.splice(0).forEach(function(x){it(x.k,x.fn);});}
   function bekle(){bek=1;clearTimeout(bekT);bekT=setTimeout(bos,700);}   // popstate hiç gelmezse (güvenlik) kuyruk yine de boşalır
   function ekle(k,fn){if(bek)Q.push({k:k,fn:fn});else it(k,fn);}
-  function dus(k){var u=ust();if(u&&!u.iptal&&(!k||u.k===k)){u.iptal=true;bekle();history.back();return true;}return false;}
+  /* dus(k): en üstteki canlı kaydı düşürür. Üstte geri alınmayı bekleyen (iptal) kayıt varsa onu atlar; popstate sonunda iptal zinciri zaten history.go ile temizlenir */
+  function dus(k){var i=G.length-1;while(i>=0&&G[i].iptal)i--;var u=G[i];
+    if(u&&(!k||u.k===k)){u.iptal=true;if(i===G.length-1){bekle();history.back();}return true;}return false;}
   function hepsi(){if(!G.length)return;G.forEach(function(x){x.iptal=true;});bekle();history.go(-G.length);}
   addEventListener('popstate',function(e){
     var d=(e.state&&e.state.lex)||0,cal=[];
@@ -73,4 +75,100 @@
   })();
   var nav=document.getElementById('alt-nav');
   if(nav)nav.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-s]');if(b)sekmeGec(b.dataset.s);},true);
+})();
+
+// ================= ALT PENCERE ORTAKLARI: arka plan kilidi, aşağı kaydırarak kapatma, geri tuşu =================
+(function(){
+  var H=document.documentElement,n=0,oto=0;
+  /* LEX_KILIT(true/false): sayaçlı arka plan kaydırma kilidi (html.lex-kilit → css: html+body overflow:hidden). Çağıran her true için bir kez false verir.
+     Kilit ayrıca açık alt pencere/kart görününce kendiliğinden uygulanır (aşağıdaki gözlemci; sayaçtan bağımsız, sızamaz). */
+  function uygula(){H.classList.toggle('lex-kilit',n>0||oto>0);}
+  var KILIT=window.LEX_KILIT=function(a){n=Math.max(0,n+(a?1:-1));uygula();return n;};
+  KILIT.say=function(){return n+oto;};
+  var ACIK='.pm-sheet.acik,#alarm.acik,#sik-sor.acik,#sik-izn.acik,#pm-curu.acik,#koc-onay.acik,#pm-not.acik,#pm-dnm.acik,#sil-p.acik,.kt-ort:not([hidden]),.sb-pnl:not([hidden]),.uf-rk,.tp-ort:not([hidden])';
+  var HEP='.pm-sheet,#alarm,#sik-sor,#sik-izn,#pm-curu,#koc-onay,#pm-not,#pm-dnm,#sil-p,.kt-ort,.sb-pnl,.uf-rk,.tp-ort';
+  function ilgili(e){return e.nodeType===1&&(e.matches(HEP)||!!e.querySelector(HEP));}
+  function tara(){var o=document.querySelector(ACIK)?1:0;if(o!==oto){oto=o;uygula();}}
+  if(window.MutationObserver)new MutationObserver(function(ms){
+    for(var i=0;i<ms.length;i++){var m=ms[i];
+      if(m.type==='attributes'){if(m.target.matches(HEP)){tara();return;}}
+      else{var l=[].slice.call(m.addedNodes).concat([].slice.call(m.removedNodes));for(var j=0;j<l.length;j++)if(ilgili(l[j])){tara();return;}}}
+  }).observe(document.body,{attributes:true,attributeFilter:['class','hidden'],childList:true,subtree:true});
+  tara();
+  /* arka plan (karartılmış alan) üstünde sürüklemek sayfayı kaydırmasın */
+  document.addEventListener('touchmove',function(e){if(n+oto&&e.cancelable&&e.target.nodeType===1&&e.target.matches(HEP))e.preventDefault();},{passive:false});
+
+  /* LEX_ASAGI(sayfa,kapatFn,o): sayfa = karartma katmanı, panel = o.pan (varsayılan '.sheet-k'). Panel parmağı izler, bırakınca ya kapatFn çağrılır ya yerine döner.
+     o.izin(): false dönerse (arka plana dokunarak kapanma kapalı pencereler) kaydırarak da kapanmaz. o.tut: kaydırma içerikte olsa da tutacak sayılan alan (varsayılan '.sheet-tut').
+     Panelin içinde kaydırılmış bir alan varsa dokunma o alanın olur (kapanmaz). o.fare: fareyle sürüklemeye de izin ver. */
+  window.LEX_ASAGI=function(sayfa,kapatFn,o){
+    o=o||{};var pan=o.pan?sayfa.querySelector(o.pan):(sayfa.querySelector(':scope>.sheet-k')||sayfa.firstElementChild),fon=sayfa;if(!pan)return;
+    var tutS=o.tut||'.sheet-tut',y0=null,x0=0,dy=0,t0=0,basladi=false,yut=false,h=0,bg=[39,19,22,.55];
+    function renk(){var m=/rgba?\(([^)]+)\)/.exec(getComputedStyle(fon).backgroundColor);if(!m)return [39,19,22,.55];var p=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return [p[0],p[1],p[2],p.length>3?p[3]:1];}
+    function kaydirilabilir(t){for(var e=t;e&&e.nodeType===1;e=e.parentNode){if(e.scrollTop>0)return true;if(e===pan)break;}return false;}
+    function bas(e){
+      if(e.touches&&e.touches.length>1){y0=null;return;}
+      var t=e.target;if(!t.closest||t.closest('input,select,textarea,a,[contenteditable]'))return;
+      if(o.izin&&!o.izin())return;
+      if(!(tutS&&t.closest(tutS))&&kaydirilabilir(t))return;
+      var p=e.touches?e.touches[0]:e;y0=p.clientY;x0=p.clientX;dy=0;t0=Date.now();basladi=false;}
+    function hareket(e){
+      if(y0===null)return;var p=e.touches?e.touches[0]:e,d=p.clientY-y0,dx=Math.abs(p.clientX-x0);
+      if(!basladi){
+        if(d>8&&d>dx){basladi=true;h=pan.offsetHeight||400;bg=renk();pan.style.transition='none';fon.style.transition='none';}
+        else if(Math.abs(d)>8||dx>8){y0=null;return;}
+        else return;}
+      dy=Math.max(0,d);pan.style.transform='translateY('+dy+'px)';
+      fon.style.backgroundColor='rgba('+bg[0]+','+bg[1]+','+bg[2]+','+(bg[3]*Math.max(0,1-dy/h)).toFixed(3)+')';
+      if(e.cancelable)e.preventDefault();}
+    function bitir(){
+      if(y0===null)return;y0=null;if(!basladi)return;basladi=false;
+      yut=true;setTimeout(function(){yut=false;},350);
+      var hiz=dy/Math.max(1,Date.now()-t0);
+      pan.style.transition='transform .2s ease-out';fon.style.transition='background-color .2s';
+      if(dy>h*.25||(hiz>.5&&dy>30)){
+        pan.style.transform='translateY('+(pan.offsetHeight+dy)+'px)';fon.style.backgroundColor='rgba('+bg[0]+','+bg[1]+','+bg[2]+',0)';
+        setTimeout(function(){yut=false;try{kapatFn();}finally{pan.style.transition='';pan.style.transform='';fon.style.transition='';fon.style.backgroundColor='';}},200);
+      }else{pan.style.transform='';fon.style.backgroundColor='';setTimeout(function(){pan.style.transition='';fon.style.transition='';},220);}}
+    pan.addEventListener('touchstart',bas,{passive:true});pan.addEventListener('touchmove',hareket,{passive:false});
+    pan.addEventListener('touchend',bitir);pan.addEventListener('touchcancel',bitir);
+    if(o.fare){pan.addEventListener('mousedown',bas);addEventListener('mousemove',function(e){if(y0!==null&&e.buttons)hareket(e);});addEventListener('mouseup',bitir);}
+    sayfa.addEventListener('click',function(e){if(yut){e.stopImmediatePropagation();e.preventDefault();}},true);
+  };
+
+  /* LEX_SHEET(p,o): alt pencereye aşağı kaydırma + (o.geri!==false ise) geri tuşu kaydı ekler. Pencerenin açılıp kapanması sınıftan (acik/gor, ya da o.acik(p)) izlenir:
+     açılınca LEX_GERI'ye kayıt eklenir, kapanınca (düğme, arka plan, kaydırma, kaydedip kapatma...) kayıt düşer; geri tuşuyla gelindiyse o.kapat çağrılır.
+     o.kapat: varsayılan arka plana tıklamak (pencerenin kendi kapatma mantığı); izin/pan/tut/fare: LEX_ASAGI'ye gider.
+     Zaten kendi LEX_GERI kaydı olan pencerelerde geri:false ver. o.kaydir:false → kaydırarak kapatma eklenmez. */
+  var SIRA=[];   // açık LEX_SHEET pencereleri (en üstteki sonda); Escape en üsttekini kapatır
+  addEventListener('keydown',function(e){if(e.key!=='Escape'||e.defaultPrevented||!SIRA.length)return;var u=SIRA[SIRA.length-1];e.preventDefault();try{u();}catch(x){}});
+  window.LEX_SHEET=function(p,o){
+    if(!p)return;o=o||{};
+    var kap=o.kapat||function(){p.click();},ac=o.acik||function(x){return x.classList.contains('acik');},k=o.k||p.id||'sheet';
+    if(o.kaydir!==false&&(o.pan||p.querySelector('.sheet-k')))window.LEX_ASAGI(p,kap,o);
+    if(!window.MutationObserver)return;
+    var d=0,en=null,kp=false;   // d: 0 kapalı, 1 açık, 2 açık ve 'gor' görüldü; kp: kapanış animasyonu sürüyor (acik henüz kalkmadı)
+    function bak(){
+      var a=ac(p),g=p.classList.contains('gor');
+      if(!a)kp=false;else if(kp){if(g)kp=false;else return;}
+      if(!d&&a){d=1;SIRA.push(kap);
+        if(o.geri!==false){en={c:true};var e=en;if(window.LEX_GERI)window.LEX_GERI.ekle(k,function(){e.c=false;try{kap();}catch(x){}});}}
+      if(d===1&&g)d=2;
+      if(d&&(!a||(d===2&&!g))){d=0;var i=SIRA.lastIndexOf(kap);if(i>=0)SIRA.splice(i,1);
+        var e2=en;en=null;if(e2&&e2.c){e2.c=false;if(window.LEX_GERI)window.LEX_GERI.dus(k);}kp=a;}
+    }
+    new MutationObserver(bak).observe(p,{attributes:true,attributeFilter:['class','hidden']});
+    bak();
+  };
+  /* geri tuşuyla kapanacak, ortada duran uyarı pencereleri (arka plana tıklamayla kapanmayanlar) için güvenli düğme */
+  function dg(id){return function(){var b=document.getElementById(id);if(b)b.click();};}
+  var P=function(id,o){window.LEX_SHEET(document.getElementById(id),o);};
+  ['pm-ses-p'].forEach(function(id){P(id,{fare:true});});
+  ['pr-p','ders-p','an-p','yazi-p','lex-sn-p'].forEach(function(id){P(id);});
+  P('ayar-p',{geri:false});        // kendi LEX_GERI kaydı 10-bildirim.js'te
+  P('sil-p',{kaydir:false});
+  P('pm-curu',{kaydir:false,kapat:dg('pm-curu-tamam')});
+  P('sik-izn',{kaydir:false,kapat:dg('sik-izn-sonra')});
+  P('sik-sor',{kaydir:false,kapat:dg('sik-sor-kilit')});
+  P('pm-dnm',{kaydir:false,kapat:dg('dnm-gec')});
 })();

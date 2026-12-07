@@ -699,12 +699,8 @@
     }
     return pdfjsP;
   }
-  var kilitEski=null;
-  function kilitle(k){
-    var h=document.documentElement,b=document.body;
-    if(k){kilitEski=[h.style.overflow,b.style.overflow];h.style.overflow='hidden';b.style.overflow='hidden';}
-    else if(kilitEski){h.style.overflow=kilitEski[0];b.style.overflow=kilitEski[1];kilitEski=null;}
-  }
+  var kilitA=false;
+  function kilitle(k){if(k===kilitA)return;kilitA=k;if(window.LEX_KILIT)window.LEX_KILIT(k);}   // ortak sayaçlı kilit (05-olcu.js); çift çağrı sayacı bozmaz
   function mesaj(t,dugme){
     msg.hidden=false;msg.innerHTML='';
     var p=document.createElement('div');p.textContent=t;msg.appendChild(p);

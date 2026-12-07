@@ -64,6 +64,7 @@
   function ac(){SB=sablonlar();SEC='';ciz();p.classList.add('acik');requestAnimationFrame(function(){requestAnimationFrame(function(){p.classList.add('gor');});});
     if(window.LEX_GERI)window.LEX_GERI.ekle('sb-p',function(){kapat(true);});}
   function kapat(geriden){if(!p.classList.contains('acik'))return;p.classList.remove('gor');setTimeout(function(){p.classList.remove('acik');},280);if(!geriden&&window.LEX_GERI)window.LEX_GERI.dus('sb-p');}
+  if(window.LEX_SHEET)LEX_SHEET(p,{geri:false});   // aşağı kaydırma + Escape (05-olcu.js); geri kaydı yukarıda
   $('sb-ac').addEventListener('click',function(){(window.LEX_SINIF_SOR||function(a,f){f();})('sablon',ac);});
   window.MF_SB_AC=function(){if(window.MF_SAYFA)window.MF_SAYFA('program');window.scrollTo(0,0);(window.LEX_SINIF_SOR||function(a,f){f();})('sablon',ac);};
   p.addEventListener('click',function(e){

@@ -163,7 +163,7 @@
       '<div class="tr-ic" aria-hidden="true"><img src="img/ufuk-ic.webp" alt=""><svg class="tr-huzme" viewBox="0 0 2431 1512" preserveAspectRatio="none"><defs><linearGradient id="trh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D98A" stop-opacity=".42"/><stop offset="1" stop-color="#FFF3CF" stop-opacity=".55"/></linearGradient><radialGradient id="trd"><stop offset="0" stop-color="#FFF6DA" stop-opacity=".9"/><stop offset="1" stop-color="#FFF6DA" stop-opacity="0"/></radialGradient></defs><path d="M1038 1012 L1396 1012 L1455 1150 L975 1150 Z" fill="url(#trh)"/><ellipse cx="1215" cy="1150" rx="300" ry="62" fill="url(#trd)"/></svg>'+
       '<div class="tr-m"><div class="tr-m1"></div><div class="tr-m2"></div></div></div><div class="tr-kara" aria-hidden="true"></div>'+
       '<div class="tr-yazi"><div class="uf-tr-st">Yeni rütbe</div><div class="tr-lat">'+esc(u[0])+'</div><div class="uf-tr-ad" role="status">'+esc(u[1])+(yeni===UST?'':' oldun')+'</div><p>'+esc(u[2])+'</p><button type="button" class="tr-devam" hidden>Devam et</button></div>';
-    document.body.appendChild(o);document.body.classList.add('uf-kilit');
+    document.body.appendChild(o);if(window.LEX_KILIT)LEX_KILIT(true);
     if(window.LEX_UFUK_MUZIK)LEX_UFUK_MUZIK.toren();
     try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();o.focus();}catch(e){}
     ['keydown','keyup','keypress'].forEach(function(t){document.addEventListener(t,tEngel,true);});
@@ -199,7 +199,7 @@
       tAktif=false;tZ=[];
       kayitYaz({v:2,r:yeni});
       ['keydown','keyup','keypress'].forEach(function(t){document.removeEventListener(t,tEngel,true);});
-      if(o.parentNode)o.parentNode.removeChild(o);document.body.classList.remove('uf-kilit');
+      if(o.parentNode)o.parentNode.removeChild(o);if(window.LEX_KILIT)LEX_KILIT(false);
       if(window.LEX_GERI)LEX_GERI.dus('ufk-toren');
       if(window.LEX_UFUK_MUZIK)LEX_UFUK_MUZIK.torenBitti();
       sinifGuncelle();if(bitti)bitti();
@@ -213,11 +213,12 @@
     UNV.forEach(function(u,i){var n=RS[i],sart=i===0?'Başlangıç':i===1?'İlk set':n[0]+' set'+(n[1]?' · '+n[1]+' günlük seri':''),dur=i<r?'gecti':i===r?'simdi':'';
       o+='<li class="'+dur+'"><div class="uf-rk-m">'+maskot(56,'',i)+'</div><div class="uf-rk-t"><span class="uf-rk-n">'+rom(i+1)+(i===r?' · şu an buradasın':'')+'</span><b>'+esc(u[0])+'</b> <i>'+esc(u[1])+'</i><p>'+esc(u[2])+'</p><small>'+esc(sart)+'</small></div></li>';});
     o+='</ol>'+(d?'<p class="uf-rk-d">Şu ana kadar: '+d.set+' set · en uzun seri '+d.uzun+' gün</p>':'')+'</div></div>';
-    var w=document.createElement('div');w.innerHTML=o;var el=w.firstChild;document.body.appendChild(el);document.body.classList.add('uf-kilit');
-    function kapat(){if(el.parentNode)el.parentNode.removeChild(el);document.body.classList.remove('uf-kilit');if(window.LEX_GERI)LEX_GERI.dus('ufk-rk');}
+    var w=document.createElement('div');w.innerHTML=o;var el=w.firstChild;document.body.appendChild(el);   // arka plan kilidi 05-olcu.js gözlemcisinden (.uf-rk görününce)
+    function kapat(){if(el.parentNode)el.parentNode.removeChild(el);if(window.LEX_GERI)LEX_GERI.dus('ufk-rk');}
     el.querySelector('.uf-rk-x').addEventListener('click',kapat);el.addEventListener('click',function(e){if(e.target===el)kapat();});
     el.addEventListener('keydown',function(e){if(e.key==='Escape')kapat();});
     if(window.LEX_GERI)LEX_GERI.ekle('ufk-rk',kapat);
+    if(window.LEX_ASAGI)LEX_ASAGI(el,kapat,{pan:'.uf-rk-k',tut:'.uf-rk-u'});   // aşağı kaydırarak kapat
     var s=el.querySelector('li.simdi');if(s)setTimeout(function(){s.scrollIntoView({block:'center'});},30);
     el.querySelector('.uf-rk-x').focus();
   }

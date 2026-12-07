@@ -8,39 +8,6 @@
   var IK_KITAP='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></svg>';
   var IK_SAAT='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4M12 2v3"/></svg>';
 
-  // çizgiden aşağı kaydırınca kapanır (MF Odak'taki ksKapat'ın aynısı, Lex renkleriyle)
-  function asagiKapat(sayfa,kapatFn){
-    var pan=sayfa.querySelector(':scope>.sheet-k')||sayfa,fon=sayfa;
-    var y0=null,x0=0,dy=0,t0=0,basladi=false,yut=false,h=0,baz=.55;
-    function bgA(){var m=/([\d.]+)\)\s*$/.exec(getComputedStyle(fon).backgroundColor);return m?+m[1]:.55;}
-    function kaydirilabilir(t){for(var n=t;n&&n.nodeType===1;n=n.parentNode){if(n.scrollTop>0)return true;if(n===pan)break;}return false;}
-    function bas(e){
-      if(e.target.closest&&e.target.closest('input,select,textarea,a,[contenteditable]'))return;
-      if(kaydirilabilir(e.target))return;
-      var p=e.touches?e.touches[0]:e;y0=p.clientY;x0=p.clientX;dy=0;t0=Date.now();basladi=false;}
-    function hareket(e){
-      if(y0===null)return;var p=e.touches?e.touches[0]:e,d=p.clientY-y0,dx=Math.abs(p.clientX-x0);
-      if(!basladi){
-        if(d>8&&d>dx){basladi=true;h=pan.offsetHeight||400;baz=bgA();pan.style.transition='none';fon.style.transition='none';}
-        else if(Math.abs(d)>8||dx>8){y0=null;return;}
-        else return;}
-      dy=Math.max(0,d);pan.style.transform='translateY('+dy+'px)';
-      fon.style.background='rgba(39,19,22,'+(baz*Math.max(0,1-dy/h)).toFixed(3)+')';
-      if(e.cancelable)e.preventDefault();}
-    function bitir(){
-      if(y0===null)return;y0=null;if(!basladi)return;basladi=false;
-      yut=true;setTimeout(function(){yut=false;},350);
-      var hiz=dy/Math.max(1,Date.now()-t0);
-      pan.style.transition='transform .2s ease-out';fon.style.transition='background .2s';
-      if(dy>h*.25||(hiz>.5&&dy>30)){
-        pan.style.transform='translateY('+(pan.offsetHeight+dy)+'px)';fon.style.background='rgba(39,19,22,0)';
-        setTimeout(function(){yut=false;kapatFn();pan.style.transition='';pan.style.transform='';fon.style.transition='';fon.style.background='';},200);
-      }else{pan.style.transform='';fon.style.background='';setTimeout(function(){pan.style.transition='';fon.style.transition='';},220);}}
-    pan.addEventListener('touchstart',bas,{passive:true});pan.addEventListener('touchmove',hareket,{passive:false});
-    pan.addEventListener('touchend',bitir);pan.addEventListener('touchcancel',bitir);
-    sayfa.addEventListener('click',function(e){if(yut){e.stopImmediatePropagation();e.preventDefault();}},true);
-  }
-
   function sayfa(id,baslik){var p=document.createElement('div');p.id=id;p.className='pm-sheet sc-p';p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');
     p.innerHTML='<div class="sheet-k"><div class="sheet-tut"></div><div class="sheet-ust"><b>'+baslik+'</b></div><div class="sc-ic"></div><button type="button" class="mt-btn sc-tamam">Tamam</button></div>';
     document.body.appendChild(p);var acik=false;
@@ -48,7 +15,7 @@
     function kapat(){if(!acik)return;acik=false;p.classList.remove('gor');setTimeout(function(){if(!acik)p.classList.remove('acik');},280);}
     function kapatT(){if(window.LEX_GERI&&LEX_GERI.dus)LEX_GERI.dus(id);kapat();}
     p.addEventListener('click',function(e){if(e.target===p)kapatT();});p.querySelector('.sc-tamam').addEventListener('click',kapatT);
-    asagiKapat(p,kapatT);
+    LEX_SHEET(p,{geri:false,kapat:kapatT});   // aşağı kaydırma + Escape (05-olcu.js); geri kaydı yukarıda
     return {el:p,ust:p.querySelector('.sheet-ust'),ic:p.querySelector('.sc-ic'),ac:ac,kapat:kapatT};}
   var D=sayfa('sc-dp','Hangi dersi çalışıyorsun?'),S=sayfa('sc-sp','Odak süresi');
   D.ic.appendChild(dk);S.ic.appendChild(ok);if(oz)S.ic.appendChild(oz);

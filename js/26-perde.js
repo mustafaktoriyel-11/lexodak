@@ -107,7 +107,8 @@
     var d=document.createElement('div');d.className='pr-kok';d.setAttribute('aria-hidden','true');
     d.innerHTML='<div class="pr-k pr-sol"><div class="pr-ky"></div></div><div class="pr-k pr-sag"><div class="pr-ky"></div></div><div class="pr-vl"><div class="pr-vs"></div><div class="pr-ro">'+ROZET+'</div></div>';
     /* perde kapalıyken altındaki sahneye dokunma ve yatay sekme kaydırması geçmesin */
-    ['touchstart','touchmove','pointerdown','click'].forEach(function(t){d.addEventListener(t,function(e){e.stopPropagation();},{passive:true});});
+    ['touchstart','pointerdown','click'].forEach(function(t){d.addEventListener(t,function(e){e.stopPropagation();},{passive:true});});
+    d.addEventListener('touchmove',function(e){e.stopPropagation();if(e.cancelable)e.preventDefault();},{passive:false});
     document.body.appendChild(d);kok=d;t0=performance.now();acildi=false;hazir=false;
     yer();window.addEventListener('resize',yer);
     try{sessionStorage.setItem('lex-perde','1');}catch(e){}

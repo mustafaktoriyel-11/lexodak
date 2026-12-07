@@ -142,27 +142,53 @@
     p.push(w.slice(b));
     return p.length>1&&p[p.length-1].length<2?p.slice(0,-2).concat([p[p.length-2]+p[p.length-1]]):p;
   }
-  var KB_OLCU={};
-  function kbSigdir(){
-    var _t=performance.now(),l=document.querySelectorAll('#pg-kutuphane .kb-ad'),i,ek='|'+innerWidth+'|'+(document.documentElement.classList.contains('mf-gece')?1:0);   /* ortak anahtar parçası döngü dışında bir kez */
-    for(i=0;i<l.length;i++)try{kbTek(l[i],ek);}catch(e){}
+  var KB_OLCU={},KB_SIRA=[],KB_YUK=false,KB_FP='',KB_KIR=false,KB_ST=0,KB_LS='lex-kb-olcu',KB_MAX=300;
+  /* Ölçüler yeniden açılışta da geçerli kalsın (ilk Kütüphane girişinde ~300 ms ölçüm yerine saklıdan okunur).
+     Geçerlilik: başlık yazı biçimi + ekran yoğunluğu parmak izi (CSS değişirse değişir) ve biliniyorsa sürüm no (Ayarlar'daki yazı, sw.js'ten).
+     Yalnız yazı tipleri yüklendikten sonra hesaplananlar saklanır (bitti kuralı); en eski girdiler atılır (300) */
+  function kbSurum(){var e=document.getElementById('ayar-surum'),m=e&&/\d+/.exec(e.textContent||'');return m?m[0]:'';}
+  function kbYukle(el){
+    if(!el.closest('#kt-kitaplar'))return;KB_YUK=true;   /* parmak izi yalnız raf başlığından (her oturumda aynı öğe türü) */
+    try{var cs=getComputedStyle(el);KB_FP=[cs.fontFamily,cs.fontSize,cs.fontWeight,cs.lineHeight,cs.letterSpacing,window.devicePixelRatio||1].join('/');
+      var o=JSON.parse(localStorage.getItem(KB_LS)||'null'),sv=kbSurum();
+      if(o&&o.fp===KB_FP&&o.d&&(!sv||!o.sv||o.sv===sv)){KB_OLCU=o.d;KB_SIRA=Object.keys(o.d);}
+      else if(o)localStorage.removeItem(KB_LS);}catch(e){}
+  }
+  function kbSakla(){
+    KB_ST=0;if(!KB_KIR||!KB_FP)return;KB_KIR=false;
+    try{localStorage.setItem(KB_LS,JSON.stringify({fp:KB_FP,sv:kbSurum(),d:KB_OLCU}));}catch(e){}
+  }
+  var KB_SON='';
+  /* zorla: boyut gözlemcisi (raf genişliği değişti) atlama kuralını aşar */
+  function kbSigdir(zorla){
+    var _t=performance.now(),l=document.querySelectorAll('#pg-kutuphane .kb-ad'),i,n=l.length,ek='|'+innerWidth+'|'+(document.documentElement.classList.contains('mf-gece')?1:0),sig=ek+'|'+n,hep=n>0,W=[],P=[],e,ad,hz;
+    for(i=0;i<n&&hep;i++)if(!l[i]._kb)hep=false;
+    if(hep&&!zorla&&KB_SON===sig){if(window.LEX_OLC_IS)LEX_OLC_IS('başlık sığdırma',_t);return;}   /* hepsi o pencerede/temada sığdırılmış: yerleşim okumadan çık */
+    for(i=0;i<n&&!KB_YUK;i++)kbYukle(l[i]);
+    /* önce hepsinin genişliği tek yerleşimle okunur; önbellekte olanlar sonra yalnız yazılır (öğe başına yaz-oku → N yerleşim idi) */
+    for(i=0;i<n;i++)W[i]=l[i].clientWidth;
+    for(i=0;i<n;i++){e=l[i];ad=e.getAttribute('data-ad');if(ad==null)ad=e.textContent;P[i]=W[i]&&KB_OLCU[ad+'|'+W[i]+ek]?W[i]:null;}
+    for(i=0;i<n;i++)try{kbTek(l[i],ek,P[i]);}catch(x){}
+    hep=n>0;for(i=0;i<n&&hep;i++)if(!l[i]._kb)hep=false;
+    KB_SON=hep?sig:'';
+    if(KB_KIR&&!KB_ST)KB_ST=setTimeout(function(){(window.requestIdleCallback||setTimeout)(kbSakla);},2000);   /* yazma boşta, girişi geciktirmesin */
     if(window.LEX_OLC_IS)LEX_OLC_IS('başlık sığdırma',_t);
   }
-  function kbTek(el,ek){
+  function kbTek(el,ek,w0){
     var ad=el.getAttribute('data-ad');
     if(ad==null){ad=el.textContent;el.setAttribute('data-ad',ad);}
     var ws;
     function kur(sh){ws=ws||ad.split(/\s+/).filter(Boolean);el.innerHTML=ws.map(function(w){return '<span class="kw">'+esc(sh?hece(w).join('­'):w)+'</span>';}).join(' ');}
     /* sekme geçişinde her başlık baştan ölçülmesin (0,5 px adımlı döngü her adımda yerleşim hesaplatıyordu → Kütüphane'ye geçişte takılma):
        aynı ad + aynı genişlik + aynı pencere için sonuç saklanır; öğe zaten o sonuçla duruyorsa hiç dokunulmaz */
-    var W0=el.clientWidth;if(!W0)return; // gizli: sonra yeniden denenir
+    var W0=w0!=null?w0:el.clientWidth;if(!W0)return; // gizli: sonra yeniden denenir
     var key=ad+'|'+W0+(ek!=null?ek:'|'+innerWidth+'|'+(document.documentElement.classList.contains('mf-gece')?1:0)),hz=KB_OLCU[key];
     if(hz){if(el._kb===key)return;
       el.style.cssText='';kur(hz.sh);el.style.overflowWrap='normal';el.style.wordBreak='normal';el.style.webkitHyphens='manual';el.style.hyphens='manual';el.style.fontSize=hz.fs+'px';el._kb=key;return;}
     el.style.cssText='';kur(false);
     var cs=getComputedStyle(el),ilk=parseFloat(cs.fontSize)||14,W=el.clientWidth;
     if(!W)return;
-    var bitti=function(sh){if(!document.fonts||document.fonts.status==='loaded'){KB_OLCU[key]={fs:parseFloat(el.style.fontSize)||ilk,sh:sh};el._kb=key;}};
+    var bitti=function(sh){if(!document.fonts||document.fonts.status==='loaded'){if(!KB_OLCU[key]){KB_SIRA.push(key);if(KB_SIRA.length>KB_MAX)delete KB_OLCU[KB_SIRA.shift()];}KB_OLCU[key]={fs:parseFloat(el.style.fontSize)||ilk,sh:sh};el._kb=key;KB_KIR=true;}};
     el.style.overflowWrap='normal';el.style.wordBreak='normal';el.style.webkitHyphens='manual';el.style.hyphens='manual';
     var sp=el.querySelectorAll('.kw'),fs=ilk,taban=Math.floor(ilk*.6);
     function sigdi(){
@@ -3932,7 +3958,7 @@ var SEKIL = (function () {
 
   (function(){
     var raf=$('kt-raf'),w=0,t=0;if(!raf)return;
-    function yokla(){var n=raf.clientWidth;if(n&&n!==w){w=n;dolgu();}kbSigdir();}
+    function yokla(){var n=raf.clientWidth,d=!!n&&n!==w;if(d){w=n;dolgu();}kbSigdir(d);}   /* genişlik değişmediyse ve hepsi sığdırılmışsa (sekmeye dönüş) yeniden okunmaz */
     if(window.ResizeObserver)new ResizeObserver(function(){clearTimeout(t);t=setTimeout(yokla,60);}).observe(raf);
     else window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(yokla,120);});
   })();

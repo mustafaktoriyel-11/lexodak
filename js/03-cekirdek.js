@@ -230,6 +230,14 @@
       if(!wosc){wosc=wac.createOscillator();var g=wac.createGain();wosc.frequency.value=10;g.gain.value=0.0015;wosc.connect(g);g.connect(wac.destination);wosc.start();}}catch(e){}
   }
   function waDur(){try{if(wosc){wosc.stop();wosc.disconnect();wosc=null;}if(wac&&wac.state==='running')wac.suspend();}catch(e){}}
+  // 12 sn'lik sessiz dalga ilk basışta üretilince (zayıf telefonda ~50 ms) takılıyordu: açılıştan sonra boşta hazırlanır (çalmaz)
+  function tutKur(){
+    if(tutA)return;var sr=8000,o=new Float32Array(sr*12);for(var i=0;i<o.length;i++)o[i]=Math.sin(6.283185307*10*i/sr)*0.0015;
+    tutA=new Audio(wavUrl(sr,o));tutA.loop=true;tutA.preload='auto';
+    // baska bir uygulama (YouTube vb.) sesi aldiysa geri alma, yedek tutucuya gec
+    tutA.addEventListener('pause',function(){if(tutBiz){tutBiz=false;return;}tutDis=true;waBaslat();});
+  }
+  setTimeout(function(){(window.requestIdleCallback||setTimeout)(function(){try{tutKur();}catch(e){}});},3000);
   function tutGuncelle(){
     var gerek=d.calisiyor||!!alarmT;
     if(!gerek){
@@ -238,10 +246,7 @@
       return;
     }
     // 10 Hz: insan kulaginin duyamayacagi kadar alcak; tarayici yine de "ses caliyor" sayar. 12 sn = tam 120 dalga, dongu atlamasiz
-    if(!tutA){var sr=8000,o=new Float32Array(sr*12);for(var i=0;i<o.length;i++)o[i]=Math.sin(6.283185307*10*i/sr)*0.0015;
-      tutA=new Audio(wavUrl(sr,o));tutA.loop=true;tutA.preload='auto';
-      // baska bir uygulama (YouTube vb.) sesi aldiysa geri alma, yedek tutucuya gec
-      tutA.addEventListener('pause',function(){if(tutBiz){tutBiz=false;return;}tutDis=true;waBaslat();});}
+    tutKur();
     if(tutDis){waBaslat();return;}
     if(tutA.paused){var p=tutA.play();if(p&&p.catch)p.catch(function(){tutDis=true;waBaslat();});}
   }
@@ -421,6 +426,7 @@
   var seansDurum=false,seansT=null;
   function seansGizle(g){if(g===seansDurum)return;seansDurum=g;clearTimeout(seansT);
     var el=['pm-ders-k','pm-odak-k','pm-ozel-k'].map($);
+    if(window.LV_TOPLU){LV_TOPLU(el,g);return;}   /* üçü tek ölç-yaz-akış turunda */
     if(window.LV_KATLA){el.forEach(function(e){LV_KATLA(e,g);});return;}
     el.forEach(function(e){e.classList.toggle('seans-gizli',g);});}
   function cipGuncelle(){

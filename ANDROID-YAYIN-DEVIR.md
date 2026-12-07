@@ -1,6 +1,6 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 7 Aralık 2026 (akşam) · Son web/APK sürümü: **v317**
+Tarih: 7 Aralık 2026 (akşam) · Son web/APK sürümü: **v318**
 
 ## SONRAKİ OTURUM: kapsamlı renk + performans taraması, sonra Play hazırlığı
 Son sürüm **v308** (web ve test APK yayında). 7 Aralık'ta v289–v308 yapıldı (ayrıntı aşağıda, sürüm maddelerinde).
@@ -120,6 +120,8 @@ Aşağıdaki "Yayından önce yapılacaklar" listesi, ilk adım yükleme anahtar
 - **v316** Tapınak oda görselleri (t01–t07, t08-tabularium) 3600x2239 → 2400x1493 (webp q86; toplam ~1.29 MB → ~0.92 MB, çözülmüş bellek oda başına ~32 → ~14 MB). Mustafa B seçeneğini seçti (herkes için küçük sürüm; 2x zumda fark görülmedi). Koordinatlar 1600x995 sabit alanda (`IW/IH`), görsel boyutundan bağımsız. `t08-kis.webp` (700x800) dokunulmadı, hizası doğru.
 - **v317 J8 takılmaları** (Sonnet, CPU 6x, 411x774 @1.75, dolu kayıtlarla; tıklamadan sonraki kareye ms): Kütüphane→Takip 263→63, Ufuk→Takip 229→57, sayaç çalışırken Çalışma'ya dönüş 166–192→113–121. `03-cekirdek.js`: `kay()` ayrıştırılmış `pm-kayit` önbelleği (çizim başına ~40 JSON.parse), `ciz2` imza aynıysa yeniden çizmez, istat halka ölçümü yazımlardan sonra. `17-sayac-katla.js`: `katla1`+`toplu` (önce hepsini ölç, sonra yaz, tek yerleşim), anında modda ölçüm yok; `olc` pencere boyutu değişmedikçe ölçmez (`olK`; resize/orientationchange/visualViewport/fonts loadingdone sıfırlar). `12-kutuphane.js` `kbSigdir` anahtar parçaları bir kez. Değişmeyenler: sayaç başlat/duraklat (`lv-odak` ölçüm bloğu 2–3 yerleşim, dokunulmadı), İstatistik, Ufuk girişi (~50 ms `22-ufuk-sahne.js` `boyut`), Kütüphane ilk girişi (`KB_OLCU` bellekte; kalıcı yapılmadı). Raporda 'başlık sığdırma' satırlarının başka geçişlerde görünmesi ölçüm penceresinin (-0,9/+1,5 sn) komşu geçişi yakalaması. `28-olcum.js`: sayaç düğmeleri raporda 'sayaç Başlat→Duraklat' satırı.
 - v316 A35 raporu: odalar 17–133 ms, sekmeler 33–50 ms (iyi).
+- **J8 v317 raporu:** sayaç başlat/duraklat katlama 120–185 ms (kare 150–200), Kütüphane ilk giriş başlık sığdırma 320 ms (sonra ~59).
+- **v318** (Sonnet, CPU 6x): asıl maliyet yerleşim değil, `body` sınıf değişimlerinin (`oe-olc`, `lv-odak`) tetiklediği belge çapında stil hesaplaması. `17-sayac-katla.js`: katlanan öğelerin ve maskotun açık yükseklikleri boşta ölçülüp önbellekte (`gec/sakla/prime`; resize, orientation, visualViewport, fonts loadingdone, html sınıf değişimi ve katlanan öğe içerik değişiminde geçersiz), duraklatmada ölçüm bloğu önbellek geçerliyse atlanır, `toplu` maskotu da aynı turda katlar ve yerleşim yerine stil zorlaması kullanır, `maskot()` innerHTML yalnız seçim değişince, FLIP okumaları yalnız `innerWidth>=760`. `03-cekirdek.js`: `seansGizle` `LV_TOPLU` ile tek turda; `tutKur` sessiz wav tamponu açılıştan 3 sn sonra boşta. `12-kutuphane.js`: `KB_OLCU` localStorage `lex-kb-olcu` {fp (yazı tipi ve DPR parmak izi), sv (#ayar-surum), d}, en fazla 300; genişlikler tek geçişte okunur sonra yazılır; değişiklik yoksa erken çıkış. Ölçüm (6x): başlat katlama 84–93→45–58, duraklat 107–135→31–35 ms; Kütüphane ilk giriş 644→192 ms. Risk: bayat önbellek yüksekliği animasyon başında küçük zıplama yapabilir (son durum hep doğru).
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 
 ## Derleme düzeni (hazır)

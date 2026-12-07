@@ -2860,8 +2860,14 @@ input,textarea,select,[contenteditable],[contenteditable] *,.mv-m,.mv-m *,.mv-no
 .uf-s-yazi text.uf-yil{letter-spacing:1.5px}
 /* Ufuk kış teması (1 Aralık – Şubat sonu) */
 .uf-s-yazi .uf-kar{display:none}.uf-sahne.kis .uf-s-yazi .uf-kar{display:inline}
-.uf-kar .kar{fill:#FFFFFF;stroke:#9FB4CF;stroke-width:1.3;paint-order:stroke}
-html.mf-gece .uf-kar .kar{fill:#EEE9F2;stroke:#9C8A96}
+.uf-kar .kar{fill:#FFFFFF;stroke:#B4C4D8;stroke-width:.9;stroke-linejoin:round;paint-order:stroke}
+html.mf-gece .uf-kar .kar{fill:#EEE9F2;stroke:#8E7E8E}
+.uf-kar .kar-g{fill:#D3DFEC;opacity:.28}
+html.mf-gece .uf-kar .kar-g{fill:#B9AEC4;opacity:.32}
+.uf-kar .buz{fill:url(#uf-buz);stroke:#C3D4E6;stroke-width:.5;stroke-linejoin:round}
+html.mf-gece .uf-kar .buz{stroke:#8F8AA6}
+.uf-kar .bz1{stop-color:#FFFFFF;stop-opacity:1}.uf-kar .bz2{stop-color:#EAF3FB;stop-opacity:.95}.uf-kar .bz3{stop-color:#CFE2F3;stop-opacity:.55}
+html.mf-gece .uf-kar .bz1{stop-color:#EDE8F3}html.mf-gece .uf-kar .bz2{stop-color:#C6C0DA}html.mf-gece .uf-kar .bz3{stop-color:#A9A2C6}
 .uf-kar-c{position:absolute;inset:0;pointer-events:none;z-index:1050}
 
 /* Tabularium (js/24-tapinak.js): defne tacı nişi, bronz levha yazıtı, onur levhası kartı */

@@ -26,10 +26,12 @@
     g.lt=lt.length;g.ltT=Math.round(lt.reduce(function(s,x){return s+x.d;},0));g.ltM=Math.round(lt.reduce(function(m,x){return Math.max(m,x.d);},0));
     g.ol=Object.keys(ol).map(function(k){return k.replace(/^(LEX_|MF_)/,'')+' '+Math.round(ol[k]);}).join(', ');
   }
+  function kaydet(on,son,tip){var t=performance.now();var g={t:t,on:on,son:son,tip:tip||((t-sonKay<700)?'kaydırma':'düğme')};
+    if(!acik())return;K.push(g);if(K.length>16)K.shift();setTimeout(function(){ozet(g);},1600);}
+  /* tapınak odaları sekme değildir; 24-tapinak.js oda değişiminde bunu çağırır (tür 'oda') */
+  window.LEX_OLC_GECIS=function(on,son){kaydet(on,son,'oda');};
   try{new MutationObserver(function(){
-    var s=sekme();if(!s||s===simdiki)return;var t=performance.now();
-    var g={t:t,on:simdiki,son:s,tip:(t-sonKay<700)?'kaydırma':'düğme'};simdiki=s;
-    if(!acik())return;K.push(g);if(K.length>16)K.shift();setTimeout(function(){ozet(g);},1600);
+    var s=sekme();if(!s||s===simdiki)return;var on=simdiki;simdiki=s;kaydet(on,s);
   }).observe(document.body,{attributes:true,attributeFilter:['class']});}catch(e){}
   function rapor(){
     var o=['Lex Odak performans raporu','Sürüm: '+((document.getElementById('ayar-surum')||{}).textContent||'?'),

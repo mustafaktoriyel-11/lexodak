@@ -172,6 +172,7 @@
     im.src=src;});}
   function goster(id,kayit){
     var r=D.odalar[id],t=++tok;if(!r||!el)return Promise.resolve();
+    try{if(window.LEX_OLC_GECIS)LEX_OLC_GECIS(el.querySelector('.tp-kutu')?(oda||'?'):'ufuk',id);}catch(e){}
     el.classList.add('yuk');
     return Promise.all([resimYukle(r.img),detayYukle(r.detay)]).then(function(ar){
       var im=ar[0],dt=ar[1];

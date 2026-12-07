@@ -334,8 +334,8 @@
     if(j<0||j>=SIRA.length){hedef=null;return;}
     hedef=SIRA[j];hEl=sayfaEl(hedef);
     if(window.MF_HAZIRLA)window.MF_HAZIRLA(hedef);
-    var pad=parseFloat(getComputedStyle(m).paddingLeft)||0;
     var ldy=hedef!=='sayac'?(window.LV_FARK?LV_FARK():0):(window.LV_ONZ?LV_ONZ():0);   /* çalışma düzeninden çıkarken bant/boşluk geri gelir: önizleme son yerine otursun */
+    var pad=parseFloat(getComputedStyle(m).paddingLeft)||0;   /* okuma, hazırlık yazımlarından sonra: stil akışı tek sefer */
     hEl.classList.add('onizle');hEl.style.top=(window.scrollY+ldy)+'px';var mevcut=m.clientWidth-2*pad;hEl.style.left=(pad+yon*window.innerWidth)+'px';hEl.style.width=mevcut+'px';hEl.style.opacity='0';
     /* Ufuk'a ilk giriş: perde henüz yok; sürükleme önizlemesinde sahne görünmesin (geçiş bitince perde ilk karede kurulur) */
     if(hedef==='mantik'&&window.LEX_PERDE&&LEX_PERDE.bekliyor())hEl.style.visibility='hidden';

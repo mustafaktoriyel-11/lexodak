@@ -49,16 +49,20 @@
   }
   window.LV_KATLA=katla;window.LV_TOPLU=function(l,k,a){toplu(l,k,a);};
   /* Kaydırma önizlemesi: çalışırken sayfadan başka sekmeye geçişte üst bant geri gelir; önizleme sayfasının sonunda duracağı yeri (dy) önceden bulur */
+  var fkK='',fkV=0,ozK='',ozV=0;
+  function anK(){return cg+'|'+innerWidth+'x'+innerHeight+'|'+document.body.className;}   /* ölçü anahtarı: önbellek sayacı + pencere + gövde sınıfları */
+  var olT=0;function olBirak(){cancelAnimationFrame(olT);olT=requestAnimationFrame(function(){olT=requestAnimationFrame(function(){olT=0;document.body.classList.remove('oe-olc');});});}   /* geçişsiz sınıfı stil hesaplandıktan SONRAKİ karede kaldır: eşzamanlı yerleşim zorlamaz */
   window.LV_FARK=function(){
     var B=document.body,m=$('pm'),hd=document.querySelector('header.ust');
     if(!m||!B.classList.contains('lv-odak'))return 0;
+    if(mo.takeRecords().some(ilg))cg++;var ak=anK();if(fkK===ak)return fkV;   /* aynı düzen: yeniden ölçme (2 tam stil + yerleşim) */
     var t0=m.getBoundingClientRect().top,hc=hd&&hd.className,hs=hd&&hd.style.cssText;
     B.classList.add('oe-olc');B.classList.remove('lv-odak');
     if(hd&&hd._oeK){hd.classList.remove('oe-kt','oe-kapan');hd.style.height='auto';}
     var t1=m.getBoundingClientRect().top;
     if(hd){hd.className=hc;hd.style.cssText=hs;}
     B.classList.add('lv-odak');void B.offsetWidth;B.classList.remove('oe-olc');
-    return t1-t0;
+    mo.takeRecords();fkK=ak;fkV=t1-t0;return fkV;
   };
   function hedefler(){
     var l=[document.querySelector('header.ust'),document.querySelector('#pg-sayac .pm-mod'),$('pm-domates')];
@@ -98,16 +102,17 @@
   window.LV_ONZ=function(){
     if(innerWidth>=760||acik||!/Duraklat/.test(bb.textContent)||sayacSayfasi())return 0;
     var B=document.body,m=$('pm'),hd=document.querySelector('header.ust'),hl=hedefler(),i;
-    onzK=true;sy.classList.add('lv-onz');olc();
+    onzK=true;if(mo.takeRecords().some(ilg))cg++;var ak=anK(),bil=ozK===ak;sy.classList.add('lv-onz');olc();
     B.classList.add('oe-olc');
     for(i=0;i<hl.length;i++)if(hl[i]!==hd)katla(hl[i],true,true);
     maskot();katla(mk,maskotsuz,true);
+    if(bil){mo.takeRecords();olBirak();return ozV;}   /* aynı düzen: ölçmeden önceki sonucu kullan; stil akışı çağıranın okumasıyla tek seferde */
     var t0=m.getBoundingClientRect().top,hc=hd&&hd.className,hs=hd&&hd.style.cssText;
     B.classList.add('lv-odak');if(hd){hd.classList.add('oe-kt','oe-kapan');hd.style.height='0px';hd.style.overflow='hidden';}
     var t1=m.getBoundingClientRect().top;
     B.classList.remove('lv-odak');if(hd){hd.className=hc;hd.style.cssText=hs;}
     void B.offsetWidth;B.classList.remove('oe-olc');
-    return t1-t0;
+    mo.takeRecords();ozK=ak;ozV=t1-t0;return ozV;
   };
   window.LV_ONZ_BIRAK=function(){   /* sürükleme vazgeçildi: önizleme için yapılan hazırlığı geri al */
     if(!onzK)return;onzK=false;sy.classList.remove('lv-onz');
@@ -119,7 +124,10 @@
   function planla(ms){clearTimeout(pT);pT=setTimeout(function(){(window.requestIdleCallback||setTimeout)(prime);},ms);}
   /* boşta, dinlenme yerleşiminde açık yükseklikleri bir kez ölç: basışta ölçüm/yerleşim zorlaması olmasın */
   function prime(){
-    pT=0;if(acik!==false||onzK||document.hidden||!sayacSayfasi())return;
+    pT=0;if(acik===true&&!onzK&&!document.hidden&&sayacSayfasi()&&sy.offsetWidth){   /* çalışırken: kaydırma farkını boşta bir kez ölç, ilk kaydırmada ölçülmesin */
+      if(Date.now()-tSon<1200){planla(600);return;}
+      if(mo.takeRecords().some(ilg))cg++;if(fkK!==anK())LV_FARK();return;}
+    if(acik!==false||onzK||document.hidden||!sayacSayfasi())return;
     if(Date.now()-tSon<1200){planla(600);return;}   /* geçiş animasyonu sürerken dokunma */
     if(!sy.offsetWidth)return;
     var hl=hedefler(),i,yaz=[];
@@ -167,7 +175,7 @@
       if((Math.abs(dx)>.5||Math.abs(dy)>.5)&&saat.animate){   /* Web Animations: stil yeniden hesaplatmadan, yalnız ötelemeyi oynatır (takılma olmasın) */
         try{if(saat._flA)saat._flA.cancel();var cs=getComputedStyle(document.documentElement);
           saat._flA=saat.animate([{translate:dx.toFixed(1)+'px '+dy.toFixed(1)+'px'},{translate:'0px 0px'}],{duration:sure(),easing:(cs.getPropertyValue('--oeE')||'ease').trim()||'ease'});}catch(_){}}}
-    if(sess){void B.offsetWidth;B.classList.remove('oe-olc');}
+    if(sess)olBirak();
     mo.takeRecords();planla(on?1500:900);
     if(on&&!ilk&&!aninda)window.scrollTo({top:0,behavior:az.matches?'auto':'smooth'});
   }

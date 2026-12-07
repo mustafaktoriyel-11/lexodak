@@ -1,6 +1,6 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 7 Aralık 2026 (akşam) · Son web/APK sürümü: **v315**
+Tarih: 7 Aralık 2026 (akşam) · Son web/APK sürümü: **v316**
 
 ## SONRAKİ OTURUM: kapsamlı renk + performans taraması, sonra Play hazırlığı
 Son sürüm **v308** (web ve test APK yayında). 7 Aralık'ta v289–v308 yapıldı (ayrıntı aşağıda, sürüm maddelerinde).
@@ -116,6 +116,8 @@ Aşağıdaki "Yayından önce yapılacaklar" listesi, ilk adım yükleme anahtar
 - **v315** Rozet satırı alt metni: "Seçtiğin resim yalnızca bu cihazda kalır." (Mustafa)
 - **Tablet raporu (v314, Android 10, 880x1408 @1.5):** tapınak odaları iyi (en kötü ana→xii 117 ms). Kaydırarak sekme geçişlerinde 84–117 ms kareler, ~58 ms uzun görevler; Kütüphane ilk girişte başlık sığdırma 75 ms; Mevzuat→Çalışma'da ölçülmeyen 118 ms uzun görev.
 - **v315** Deneme raporuna ölçüm noktaları: `17-sayac-katla.js` `guncelle` ('sayaç katlama'), `m2Esle` ('mini sayaç'), `14-tablet.js` `sigdir`/`ciz` ('tablet sığdırma'/'tablet kartları'), `06-dersler.js` `ufukSor` ('ufuk sorusu') — her biri `X0` asıl gövde + ölçen sarmalayıcı. Mustafa tablet ve Samsung J8'den (zayıf telefon) rapor gönderecek.
+- **J8 raporu (v315, SM-J810F Android 10, 411x774 @1.75; en zayıf cihaz):** sayaç katlama 173 ms (Çalışma'ya dönüş), Takip hazırlığı 83–137 ms, Kütüphane başlık sığdırma + raf çizimi 120–200 ms, tapınak oda girişinde 340–430 ms uzun görevler.
+- **v316** Tapınak oda görselleri (t01–t07, t08-tabularium) 3600x2239 → 2400x1493 (webp q86; toplam ~1.29 MB → ~0.92 MB, çözülmüş bellek oda başına ~32 → ~14 MB). Mustafa B seçeneğini seçti (herkes için küçük sürüm; 2x zumda fark görülmedi). Koordinatlar 1600x995 sabit alanda (`IW/IH`), görsel boyutundan bağımsız. `t08-kis.webp` (700x800) dokunulmadı, hizası doğru.
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 
 ## Derleme düzeni (hazır)

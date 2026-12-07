@@ -1,10 +1,10 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v282**
+Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v283**
 
 ## SONRAKİ OTURUM: Play Store yayın hazırlığı
 (A) performans taraması v278'de bitti (aşağıda). Sıradaki iş **(B) Play Store yayın hazırlığı**: aşağıdaki "Yayından önce yapılacaklar" listesi, ilk adım yükleme anahtarı.
-**Önce Mustafa'ya sor (telefon denemeleri, v280):** kement (Seç), kalem açıkken iki parmakla zum, kalem açıkken avuç koruması (gezinme tuşları gizli, geri tuşu yutuluyor), Kütüphane'ye kaydırarak geçiş (v281), Ayarlar'daki sürüm yazısı ve gizli Deneme modu (v282), v263 "(2)" dosya adı, v265/v267 Kısa özet çıktısı.
+**Önce Mustafa'ya sor (telefon denemeleri, v280):** kement (Seç), kalem açıkken iki parmakla zum, kalem açıkken avuç koruması (gezinme tuşları gizli, geri tuşu yutuluyor), Kütüphane'ye kaydırarak giriş ve çıkış (v281 + v283), Ayarlar'daki sürüm yazısı ve gizli Deneme modu (v282), v263 "(2)" dosya adı, v265/v267 Kısa özet çıktısı.
 
 ### Ekip ve kota kuralı (Mustafa'nın isteği)
 - İş **Sonnet ve Haiku alt ajanlarıyla ortak** yapılır; kota tüketimi makul kalmalı.
@@ -65,6 +65,7 @@ Kural: her optimizasyondan önce ve sonra ölçüm; görünür bir fark yoksa de
 - **v280 Kalem: kement (Seç) ve kalem açıkken iki parmakla zum.** MF Odak `js/05-kutuphane.js`'ten aynen taşındı (Sonnet alt ajanı; Playwright ile Lex ve Odak'ta aynı 34 adım + zum testi geçti). Seç düğmesi `data-a="e"` Silgi'nin ardında; `SEC/secTemizle/secGeriYukle`, geri alma `{tur:'sec',n,snap}`. Renk: `:root --m-1e3bd6:#762B37` (Lex bordosu; Odak'ta vurgu rengi), hap `#4D1A22` / gece `#2A1015`. Zum: kalem yazarken, kalemden sonraki 800 ms içinde (`CZ.penT`, havadaki kalem de sayılır) ve temas yarıçapı >22 iken başlamaz; ölü bölge %6 / 12 px; kalem inince `pnIptal()`. Test betikleri `/home/claude/perf/kement/` (oturum dosyası). **Telefonda denenmeli.**
 - **v281 Kütüphane'ye kaydırarak geçişte takılma** (alt tuşla geçiş sorunsuzdu). Kaydırmada raf iki kez baştan kuruluyordu (önizleme `MF_HAZIRLA` + varış `sayfa`), her seferinde `kbTek` bütün kitap adlarını 0,5 px adımlı döngüyle (her adımda yerleşim) yeniden sığdırıyordu; ResizeObserver ve Çözümlü Sınavlar kitabının tazelenmesi de birer kez daha. `rafCiz`: içerik aynıysa yeniden kurulmaz (`el._rafH`); `kbTek`: sonuç `KB_OLCU[ad|genişlik|pencere|gece]` ile saklanır, öğe aynı sonuçla duruyorsa dokunulmaz (yazı tipleri yüklenmeden saklanmaz). Ölçüm (CPU 4x): kaydırmada `kbTek` ~100 → ~7 ms, 50 ms'yi aşan kare 2–4 → 0–1 (diğer sekmelerle aynı). Ekran görüntüsü birebir aynı. Betik: `/home/claude/perf/opus/swipe2.py`.
 - **v282 Sürüm yazısı + gizli Deneme modu.** Ayarlar'da Tamam'ın altında "Sürüm NNN" (`#ayar-surum`, sw.js'ten okunur; MF Odak'taki `ay-surum` gibi). 11 hızlı dokunuş (aralar <700 ms) → "Deneme modu" anahtarı görünür/gizlenir (`lex-gizli-anahtar`; gizlenince mod da kapanır). Mod açıkken (`lex-deneme`='1', olay `lex-deneme-degisti`): Ufuk'ta son rütbe (Sacerdos Iustitiae) ve maskotu (`21-ufuk.js` `deneme()` → `hesap().r` ve `kayitR()` = UST; rütbe kaydına yazılmaz, tören tetiklenmez); sayaçta "1 dk" çipi (mola 1 dk, uzun mola 3 dk; `03-cekirdek.js` `birDkAyarla`). Kapatınca gerçek rütbe ve 25 dk'ya döner. **Yayından önce Mustafa'nın telefonunda kapatılmalı.**
+- **v283 Kütüphane kaydırma takılması (asıl sebep).** v281 JS tarafını düzeltti ama telefonda girişte ve çıkışta takılma sürdü. Sebep: `.kb-kap{backface-visibility:hidden}` `.kt-bk{perspective}` içinde → her kitap kapağı sürekli ayrı katman (rafta kitap sayısı kadar, köşe yuvarlatma maskeli); kaydırarak geçişte hepsi her karede yeniden birleştiriliyordu. Alt tuşla geçişte animasyon olmadığı için görünmüyordu. Artık yalnız `.kt-bk.yak/.ac` (kapak açılırken). Katman sayısı Kütüphane'de 15 → 8 (deneme rafında 7 kapak; diğer sekmelerle aynı). Raf ve kapak açılma animasyonu görüntüsü aynı. Denenip etkisiz bulunan: kaydırma sırasında sayfalara `will-change:opacity` (geri alındı).
 - Kalem çizgisini silip yeniden OCR denendi: kazanç çok küçük, uygulanmadı.
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 

@@ -260,8 +260,8 @@
         return kanalAc().then(function(){
           var pazar=new Date().getDay()===0,v=veriKur(0,1);
           return LN.schedule({notifications:[gunlukBildirim(999,pazar?'hafta':'aksam',v,new Date(Date.now()+5000))]});
-        }).then(function(){mesaj('Deneme bildirimi 5 saniye içinde gelecek.');});
-      }).catch(function(){mesaj('Deneme bildirimi gönderilemedi.');}).then(function(){setTimeout(function(){bt.disabled=false;},5000);});});
+        }).then(function(){mesaj('Örnek bildirim 5 saniye içinde gelecek.');});
+      }).catch(function(){mesaj('Örnek bildirim gönderilemedi.');}).then(function(){setTimeout(function(){bt.disabled=false;},5000);});});
     ciz();
   }
   // ---- kancalar ----

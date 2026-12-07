@@ -196,7 +196,7 @@
       C.innerHTML=c;C.scrollLeft=0;
       el.classList.remove('yuk');
       el.__L=L;
-      if(id==='ana'&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))derinBaslat(t);   /* Android uygulamasında 2.5D yok: 6 büyük katmanı eğimle sürekli kaydırmak telefonun GPU'sunda göz kırpma yapıyordu; ana salon öteki salonlar gibi tek resim */
+      /* 2.5D ana salon kapalı (v305): 6 büyük katmanı parmak ve eğimle sürekli kaydırmak telefonun GPU'sunda göz kırpma yapıyordu, derinlik farkı da az hissediliyordu. Ana salon öteki salonlar gibi tek resim. Geri açmak için: if(id==='ana')derinBaslat(t); */
       if(id!=='ana')odaGezildi(id);
       if(kayit&&im&&!window.__tpOn){window.__tpOn=1;onYukle();}
       return true;

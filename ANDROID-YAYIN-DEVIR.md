@@ -1,36 +1,46 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v308**
+Tarih: 7 Aralık 2026 (akşam) · Son web/APK sürümü: **v308**
 
-## SONRAKİ OTURUM: önce Kütüphane takılması, sonra Play hazırlığı
-Son sürüm **v308** (APK ve web yayında). Tapınak göz kırpması bitti: ana salonda 2.5D her yerde kapalı. Kütüphane akıcılığı Mustafa'nın telefonunda tamam (v289 raporu: ilk kare 1–14 ms). Bu oturumda yapılanların ayrıntısı aşağıda, v278–v288 maddelerinde.
+## SONRAKİ OTURUM: kapsamlı renk + performans taraması, sonra Play hazırlığı
+Son sürüm **v308** (web ve test APK yayında). 7 Aralık'ta v289–v308 yapıldı (ayrıntı aşağıda, sürüm maddelerinde).
 
-### 1) AÇIK SORUN: Kütüphane'ye geçişte takılma (Mustafa'nın telefonunda sürüyor)
-- **Belirti:** Alt düğmeyle geçişte belirgin gecikmeli tepki var, kaydırarak geçişte giriş ve çıkış takılıyor. MF Odak'ta aynı deri görünüm takılmıyor. **Deri görünümden vazgeçilmeyecek.** Gerekirse raf ve kapaklar hazır resme çevrilecek (Mustafa onayladı).
-- **Denenenler ve kalanlar:**
-  - v281: raf yeniden kurulmuyor, başlık sığdırma önbellekte. Kalıyor.
-  - v283: kapaklarda `backface-visibility` yalnız kapak açılırken. Kalıyor.
-  - v286: kayan kaba `will-change`. Kalıyor; kaydırma sırasındaki raster 0.
-  - v287: kitap listesi bellekte. Her girişte IndexedDB'den notlarla birlikte okuma yok. Kalıyor.
-- **Bilgisayarda yeniden üretilemiyor:** Playwright, CPU 6x, 14 kitaplı rafta Lex'e düğmeyle giriş ~70 ms, MF Odak'a ~360 ms. Sebep büyük ihtimalle telefonun GPU'sunda raster (CSS ile çizilen deri/ahşap: kitap başına ~10 gradyan katmanı, 0,8 px'lik `repeating-linear-gradient` sayfa kesiti, 6–8 bulanık `box-shadow`; `css/uygulama.css` ~2536–2610 satırları) ya da cihaza özgü bir şey.
-- **Sıradaki adım:** Mustafa v288'de Deneme modunu açıp (Ayarlar › sürüm yazısına 11 dokunuş) Kütüphane'ye birkaç kez düğmeyle ve kaydırarak girip çıkacak, "Performans raporunu kopyala" ile raporu sohbete yapıştıracak. Raporu nasıl okuyacağın:
-  - **Uzun kare (>50 ms) var, uzun görev yok:** Sorun çizimde. Raf ve kapakları hazır resme çevir: raf zemini ve kapak dokusu için tek webp, gradyan ve gölgeleri azalt. Görünüm aynı kalmalı, önce-sonra ekran görüntüsüyle karşılaştır.
-  - **Uzun görev var:** Rapordaki "ölçülen işler" (hazirla, raf çizimi, başlık sığdırma) hangisi büyükse ona bak.
-- **MF Odak karşılaştırması için:** Odak deposu `mustafaktoriyel-11/odak`, kütüphane kodu `js/05-kutuphane.js`. Odak'ta sekmeler arası kaydırma farklı olabilir; ölçüm betiğinde Odak'a kaydırarak geçiş tetiklenmedi.
+### 0) Önce oku: 7 Aralık'ın dersleri
+- **Telefonda ölç, masaüstüne güvenme.** Mustafa'nın telefonu (Android 10, Chrome 156 WebView, 412x892 @2.625) GPU'su zayıf. Masaüstü Playwright (CPU 4–6x yavaşlatmayla bile) GPU raster/doku belleği sorunlarını GÖSTERMİYOR. Kütüphane takılması (v289) ve tapınak göz kırpması (v297/v301/v302 üç kez kötüleştirildi) bundan.
+- **Aynı anda ekranda tutulan büyük doku sayısını artıran her "düzeltme" telefonda kötüleştirir.** Çözüm hep yükü azaltmak (hazır resim, küçük görsel, efekti kapatmak) oldu.
+- **Cihaz üstü ölçüm aracı hazır:** Ayarlar › sürüm yazısına 11 dokunuş → Deneme modu → "Performans raporunu kopyala" (`js/28-olcum.js`). Rapor: geçiş başına ilk kare, en uzun kare, uzun görev, ölçülen JS işleri. Uzun kare var + uzun görev yok = çizim/GPU. Şüpheli değişiklikten önce ve sonra Mustafa'dan rapor iste. Gerekirse ekran kaydı iste (ffmpeg ile kare kare incelendi, işe yaradı).
+- **Mustafa'nın sabrı:** Bugün tapınak üç kez kötüleşince çok yıprandı. Riskli görsel/performans değişikliğini tek tek, küçük adımlarla ve "geri alınabilir" yap; kötüleşirse hemen geri al.
 
-### 2) Telefonda denenecekler (Mustafa'ya sor)
-- **Kalem (v279–v280):** kement (Seç), kalem açıkken iki parmakla zum, avuç koruması (gezinme tuşları gizli, geri tuşu yutuluyor).
-- **Ufuk kış sahnesi (v284):** sütun ve basamaklarda kar, buz saçağı, yağan kar. Kar `ufuk-arac/kar-uret.py` ile üretiliyor; kalınlık, buz sayısı ve yoğunluk orada ayarlanır.
-- **Eski denemeler:** v263 "(2)" dosya adı, v265/v267 Kısa özet çıktısı.
+### 1) Kapsamlı tarama (Mustafa'nın isteği)
+**Amaç:** Uygulamanın tamamında renk/görünüm uyumsuzluklarını ve performans sorunlarını bulup düzeltmek, sonra Play'e geçmek.
+
+**Önerilen yürütme (kota dostu):**
+- **Haiku (Explore, salt okunur) taramaları:**
+  1. *Renk envanteri:* `css/uygulama.css` + JS içindeki satır içi renkler. Ana renkler: bordo `#762B37` (gece düğme `#9E3A4B`), altın `#C99A2E`/`#E9C877`/gece `#EEC35A`, krem `#EBDFCB`. Tekil/yakın kopya renkleri, gece modu karşılığı olmayan kuralları, tarayıcı varsayılanına düşen düğmeleri (v293'teki gri Tamam gibi: stilsiz `<button>`), altı çizili ham bağlantı düğmelerini (v308'deki "Kapat" gibi) listele.
+  2. *Kenar payı/hiza:* başlık çubukları, kart başlıkları, hap düğmeler, kenara yapışık yazılar.
+  3. *Performans riski envanteri:* sürekli çalışan rAF/interval'lar, büyük görseller (boyut/çözünürlük: `img/tapinak/*` 3200–3600 px, Ufuk görselleri), `filter`/`backdrop-filter`/bulanık `box-shadow`, `will-change` kalıntıları, belge düzeyi pasif olmayan dinleyiciler (`05-olcu.js` touchmove), gövde MutationObserver'ları.
+- **Sonnet:** Haiku listesinden Opus'un seçtiği maddeleri uygular, Playwright ile gündüz/gece önce-sonra ekran görüntüsü alır. Her iş için net dosya sınırı ver (aynı anda iki ajan aynı dosyada çalışmasın; bugün css/uygulama.css'te paylaşımlı düzenleme sorunsuz geçti ama dikkat).
+- **Opus (ana oturum):** önceliklendirme, kararlar, ekran görüntüsü kontrolü, sürüm artırma ve push. Mustafa'ya görselleri gösterip onay al (renk kararları onun).
+- **Telefon ölçümü gereken işler** (görsel küçültme, efekt kaldırma): önce Deneme modu raporu, değişiklik, sonra yeni rapor. Bir APK'da tek riskli değişiklik.
+- **Aday performans işleri:** tapınak oda görsellerini telefona uygun boyuta indirmek (görsel kalite Mustafa'nın kararı; önce örnek göster), `05-olcu.js`'teki belge düzeyi touchmove dinleyicisini yalnız kart açıkken bağlamak (şu an hep bağlı; `LEX_TP_DURUM` altyapısı var ama çağrılmıyor), Kütüphane geçişinde her seferinde çalışan raf çizimi/başlık sığdırma (~15–40 ms, v289 raporu).
+
+### 2) Açık kalan küçük işler
+- **Arka planda süre bitince ses/bildirim yok** (yalnız titreşim, v300). MF Odak'taki gibi `d.bitis`'e yeni kanalla (`sure-bitti-2`, `sound:'lex_alarm.ogg'`, dosya APK'da hazır) yerel bildirim eklenebilir. Mustafa'ya sorulmadı.
+- **Bildirimden açılışta tam açılış animasyonu bir an görünebilir** (v296, yalnız JS çözümü). Kesin çözüm MainActivity'de bayrak (android.yml heredoc).
+- **Sayaç çalışırken durum çubuğunda alarm saati simgesi** (v300, `setAlarmClock`). Mustafa'ya söylendi, itiraz etmedi.
+- **Telefonda doğrulanacaklar:** v300 titreşim (sessizde/ekran kapalıyken), v297 alarm döngüsü ve kademeli ses, v290 kartlarda geri tuşu, v297 sayaç sekme zıplaması, v304/v305 tapınak (göz kırpma bitti mi), v293 bildirim simgesi.
+- **Lex Stack mola bağlantısı kapalı** (v291), oyun Play'e çıkınca açılacak; açarken maskot üst üste binme sorunu çözülmeli.
 
 ### 3) Sonra: Play Store yayın hazırlığı
-Aşağıdaki "Yayından önce yapılacaklar" listesi, ilk adım yükleme anahtarı. **Yüklemeden önce Mustafa'nın telefonunda Deneme modu kapalı olmalı.**
+Aşağıdaki "Yayından önce yapılacaklar" listesi, ilk adım yükleme anahtarı (Mustafa üretip GitHub Secrets'a ekleyecek; adım adım anlat). **Yüklemeden önce Mustafa'nın telefonunda Deneme modu kapalı olmalı.**
 
 ### Çalışma notları
-- **Kota:** Mustafa kota verimliliği için alt ajan istiyor. Mekanik taramayı Haiku, ölçümü ve uygulamayı Sonnet yapsın; kararlar ana oturumda.
-- **Ölç, sonra değiştir:** Görünür ya da ölçülebilir fark yoksa değişiklik geri alınır.
-- **`hidden` tuzağı:** `display` veren sınıflar `hidden` niteliğini eziyor. Gizlenecek öğede `style.display` kullan.
-- **Ölçüm betikleri** oturumdaydı (`/home/claude/perf/...`), yeni oturumda yok. Yeniden yazılması gerekir: Playwright + `/usr/bin/google-chrome`, `python3 -m http.server`, CPU throttle, IndexedDB'ye `lex-kutuphane` deneme rafı yazma.
+- **Kota:** Mustafa her oturumda alt ajan istiyor (kalıcı tercih). Mekanik tarama Haiku, ölçüm/uygulama Sonnet, kararlar ve push ana oturumda. Ajan raporlarını kör kabul etme: ekran görüntüsüne bak, `node --check`, test betiklerini koştur.
+- **Push izni var** (kalıcı onay). Her APK'lı commit `[apk]` içerir; sürüm `sw.js` `lex-odak-vNNN`. Derleme durumu: `gh api repos/mustafaktoriyel-11/lexodak/actions/runs?per_page=5`. Test APK adresi hep aynı: `https://github.com/mustafaktoriyel-11/lexodak/releases/download/android-test/lex-odak-test.apk` (Mustafa her yayından sonra bu bağlantıyı istiyor).
+- **Ölç, sonra değiştir:** Görünür ya da ölçülebilir fark yoksa geri al.
+- **`hidden` tuzağı:** `display` veren sınıflar `hidden` niteliğini eziyor; gizlenecek öğede `style.display`.
+- **Test betikleri oturum dosyasıdır** (`/home/claude/perf/...`), yeni oturumda yok. Ortak düzen: `python3 -m http.server`, Playwright + `/usr/bin/google-chrome`, 412x892 DPR 2.625 mobil+dokunmatik, Deneme modu `localStorage 'lex-deneme'='1'`, sahte yerli platform için `window.Capacitor={isNativePlatform:()=>true,Plugins:{}}`.
+- **Ortam:** pip kurulumu yok (midiutil/soundfile/librosa yok); numpy, scipy, Pillow, ffmpeg var. GitHub'dan seyrek klon çalışıyor (VSCO-2 örnekleri `/home/claude/muzik/vsco`, yeniden indirilmeli). MF Odak deposu okunabilir: `mustafaktoriyel-11/odak`.
 
 ## Durum özeti
 - Repo: `mustafaktoriyel-11/lexodak` (public). Web sürümü kökte (lexodak.com), Android sürümü Capacitor 8.6 kabuğu.

@@ -101,7 +101,11 @@
   function blobOku(id){
     return idbAc().then(function(db){return istek(db.transaction('veri','readonly').objectStore('veri').get(id));}).then(function(r){return r&&r.blob;});
   }
-  function metaYaz(m){return islem('meta','readwrite',function(t){t.objectStore('meta').put(m);});}
+  /* bellekteki liste de güncellenir: sekmeye her girişte bütün kayıtları (kalem notları, atıf okuma sonuçları dahil, MB'larca) veritabanından
+     baştan okumak Kütüphane'ye girişi belirgin geciktiriyordu; ekleme/silme/geri yükleme zaten yenile() çağırır */
+  function metaYaz(m){
+    if(st.yuklu&&m&&m.id){var i=0;for(;i<st.meta.length;i++)if(st.meta[i].id===m.id){st.meta[i]=m;break;}if(i===st.meta.length)st.yuklu=false;}
+    return islem('meta','readwrite',function(t){t.objectStore('meta').put(m);});}
   function hataMesaji(e){
     var ad=e&&e.name;
     if(ad==='QuotaExceededError')return 'Telefonda yeterli alan yok. Bazı dosyaları silip tekrar dene.';
@@ -111,8 +115,8 @@
   // ---------- liste ----------
   function yenile(){
     return metaOku().then(function(l){
-      st.meta=l||[];st.hata=false;
-    }).catch(function(){st.meta=[];st.hata=true;}).then(ciz);
+      st.meta=l||[];st.hata=false;st.yuklu=true;
+    }).catch(function(){st.meta=[];st.hata=true;st.yuklu=false;}).then(ciz);
   }
   function sbVar(m){return !!(m&&m.sablon&&m.sablon.veri);}
   function sekGor(m){return st.sekme!=='sablon'||sbVar(m);}
@@ -3934,6 +3938,7 @@ var SEKIL = (function () {
   // ---------- dışa açılan ----------
   window.LEX_KUT=function(){
     if(G)return;
+    if(st.yuklu){ciz();return;}   /* liste bellekte güncel: veritabanını baştan okuma */
     yenile();
   };
   if(window.indexedDB)yenile();else ciz();

@@ -13,20 +13,20 @@
   $('ayar-tamam').addEventListener('click',function(){kapat();});
   $('ayar-gece').addEventListener('change',function(){var t=$('tema');if(t)t.click();setTimeout(esitle,0);});
   $('ayar-okuma').addEventListener('click',function(){kapat();setTimeout(function(){var y=$('yazi-btn');if(y)y.click();},300);});
-  /* sürüm numarası (sw.js içindeki lex-odak-vNNN) + gizli anahtar: sürüm yazısına 11 kez hızlı dokununca "Deneme modu" anahtarı
-     görünür/gizlenir. Deneme modu (localStorage lex-deneme): Ufuk'ta son rütbe ve maskot (kayda yazılmaz), sayaçta 1 dk seçeneği */
+  /* sürüm numarası (sw.js içindeki lex-odak-vNNN) + gizli anahtar: sürüm yazısına 11 kez hızlı dokununca Deneme modu doğrudan
+     açılır/kapanır (görünür düğme yok). Deneme modu (localStorage lex-deneme): Ufuk'ta son rütbe ve maskot (kayda yazılmaz), sayaçta 1 dk */
   (function(){
-    var e=$('ayar-surum'),k=$('ayar-den-k'),a=$('ayar-den');if(!e||!k||!a)return;
-    function ls(n,v){try{if(v===undefined)return localStorage.getItem(n);if(v===null)localStorage.removeItem(n);else localStorage.setItem(n,v);}catch(x){}return null;}
-    fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/lex-odak-v(\d+)/);if(m)e.textContent='Sürüm '+m[1];}).catch(function(){});
-    function haber(){try{window.dispatchEvent(new Event('lex-deneme-degisti'));window.dispatchEvent(new Event('lex-sinif-degisti'));}catch(x){}}
-    k.hidden=ls('lex-gizli-anahtar')!=='1';a.checked=ls('lex-deneme')==='1';
-    a.addEventListener('change',function(){ls('lex-deneme',a.checked?'1':null);haber();});
+    var e=$('ayar-surum');if(!e)return;
+    function acik(){try{return localStorage.getItem('lex-deneme')==='1';}catch(x){return false;}}
+    var no='';
+    function yaz(){e.textContent=no?('Sürüm '+no+(acik()?' · deneme modu':'')):(acik()?'Deneme modu':'Sürüm');}
+    yaz();
+    fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/lex-odak-v(\d+)/);if(m){no=m[1];yaz();}}).catch(function(){});
     var n=0,t=0,yz=0;
-    e.addEventListener('click',function(){var s=Date.now();n=s-t<700?n+1:1;t=s;if(n<11)return;n=0;
-      var ac=k.hidden;k.hidden=!ac;ls('lex-gizli-anahtar',ac?'1':null);
-      if(!ac&&a.checked){a.checked=false;ls('lex-deneme',null);haber();}
-      var eski=e.textContent;clearTimeout(yz);e.textContent=ac?'Gizli anahtar açıldı':'Gizli anahtar kapandı';yz=setTimeout(function(){e.textContent=eski;},2000);});
+    e.addEventListener('click',function(){var s=Date.now();n=s-t<1000?n+1:1;t=s;if(n<11)return;n=0;
+      var ac=!acik();try{if(ac)localStorage.setItem('lex-deneme','1');else localStorage.removeItem('lex-deneme');}catch(x){}
+      try{window.dispatchEvent(new Event('lex-deneme-degisti'));window.dispatchEvent(new Event('lex-sinif-degisti'));}catch(x){}
+      clearTimeout(yz);e.textContent=ac?'Deneme modu açıldı: sayaçta 1 dk, Ufuk\'ta son rütbe':'Deneme modu kapandı';yz=setTimeout(yaz,2600);});
   })();
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&p.classList.contains('acik'))kapat();});
 })();

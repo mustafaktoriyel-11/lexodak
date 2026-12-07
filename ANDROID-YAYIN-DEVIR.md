@@ -1,9 +1,9 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v288**
+Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v289**
 
 ## SONRAKİ OTURUM: önce Kütüphane takılması, sonra Play hazırlığı
-Son sürüm **v288** (APK ve web yayında). Bu oturumda yapılanların ayrıntısı aşağıda, v278–v288 maddelerinde.
+Son sürüm **v289** (APK ve web yayında). Bu oturumda yapılanların ayrıntısı aşağıda, v278–v288 maddelerinde.
 
 ### 1) AÇIK SORUN: Kütüphane'ye geçişte takılma (Mustafa'nın telefonunda sürüyor)
 - **Belirti:** Alt düğmeyle geçişte belirgin gecikmeli tepki var, kaydırarak geçişte giriş ve çıkış takılıyor. MF Odak'ta aynı deri görünüm takılmıyor. **Deri görünümden vazgeçilmeyecek.** Gerekirse raf ve kapaklar hazır resme çevrilecek (Mustafa onayladı).
@@ -76,6 +76,7 @@ Aşağıdaki "Yayından önce yapılacaklar" listesi, ilk adım yükleme anahtar
 - **v287 Kütüphane'ye her girişte gecikme (düğmeyle de).** `LEX_KUT` (sekmeye giriş) her seferinde `metaOku()` ile bütün kayıtları IndexedDB'den baştan okuyordu; kayıtlarda her kitabın kalem notları (`m.not`) ve atıf okuma sonuçları (`m.ocr`) da var, kalem kullanıldıkça MB'larca büyüyor. Gerçekçi rafla ölçüm (14 kitap, 4'ü yoğun notlu, CPU 6x): her girişte okuma 130–165 ms + çöp toplama 80–150 ms, en uzun görev 170–310 ms. Artık liste bellekte tutulur (`st.yuklu`), `metaYaz` bellekteki kaydı da günceller; ekleme/silme/geri yükleme zaten `yenile()` çağırıyor. Sonraki girişlerde en uzun görev 0–70 ms. İlk giriş (uygulama açıldıktan sonra) sayfanın ilk yerleşimi yüzünden ~170 ms sürüyor. Denenip etkisiz bulunan: başlık sığdırmada ikili arama (geri alındı). **İleride:** `not`/`ocr` ayrı depoya taşınırsa uygulama açılışındaki tek okuma da hafifler (veri taşıma gerektirir). Ölçüm betiği `/home/claude/perf/opus/dolu.py` (oturum dosyası).
 - **v288 Cihazda performans kaydı (Deneme modunda).** Kütüphane takılması telefonda sürüyor ama bilgisayarda (CPU 4–6x) yeniden üretilemiyor: aynı testte Lex'e düğmeyle giriş ~70 ms, MF Odak'a ~360 ms. `js/28-olcum.js`: yalnız `lex-deneme`='1' iken çalışır; kare aralıkları (rAF), uzun görevler (PerformanceObserver longtask) ve işlerin süreleri (`LEX_OLC_IS(ad,t0)` noktaları: `03-cekirdek.js` sayfa→hazirla, `12-kutuphane.js` `ciz` (raf çizimi) ve `kbSigdir` (başlık sığdırma); ayrıca window'daki LEX_KUT/MF_HAZIRLA/MF_SAYFA sarılır). Her sekme geçişinde (gövde s-* sınıfı değişince; son 700 ms'de touchmove varsa "kaydırma") geçişten 0,9 sn önce – 1,5 sn sonra özetlenir, son 16 geçiş tutulur. Ayarlar'da sürüm yazısının altında yalnız Deneme modunda "Performans raporunu kopyala (N geçiş)". Yorum: uzun kare var ama uzun görev yoksa sorun çizimde (GPU/raster), uzun görev varsa JS/yerleşimde.
 - Kalem çizgisini silip yeniden OCR denendi: kazanç çok küçük, uygulanmadı.
+- **v289 Kütüphane rafı ve kapaklar hazır resim.** v288 telefon raporu (Android 10): Kütüphane'ye giren/çıkan geçişlerde ilk kare 300–500 ms, uzun görev 0, ölçülen JS 15–35 ms → sorun GPU raster. Raf zemini, raf üst gölgesi, raf tahtası, kapak süsleri (cilt, yaldız bantlar, çerçeve, gölge) ve sayfa kenarı `img/kutuphane/*.webp` (10 dosya, 46 KB); kapak rengi altta tek CSS gradyanı, renksiz kapak katmanı tek resim. İç sayfalar yalnız `.yak/.ac` iken görünür. Üretici `kutuphane-arac/uret.py`, eski boyama CSS'i `kutuphane-arac/eski-boyama.css` (deri/ahşap görünüm değişecekse orası düzenlenip üretici yeniden çalıştırılır; APK'ya girmiyor). Ölçüm (CPU 6x, düğmeyle giriş): Paint+Raster gündüz 115 → 52 ms, gece 103 → 46 ms. Görüntü farkı ortalama 2/255. `.kt-sirt-raf` (kitap görünümündeki sırt rafı) hâlâ CSS. **Mustafa v289'da Deneme modu raporunu yeniden göndermeli.**
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 
 ## Derleme düzeni (hazır)

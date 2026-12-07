@@ -211,7 +211,8 @@
   });
   var db=$('lex-ders-btn');if(db)db.addEventListener('click',function(){drAc('duzenle');});
   /* Ufuk'a ilk girişte (perde açıldıktan sonra) sınıf sorulur; bilinen ya da bugün atlanmışsa sorulmaz */
-  function ufukSor(){
+  function ufukSor(){var _t=performance.now();try{return ufukSor0.apply(this,arguments);}finally{if(window.LEX_OLC_IS)LEX_OLC_IS('ufuk sorusu',_t);}}
+  function ufukSor0(){
     var b=document.body;if(!b||!b.classList.contains('s-mantik'))return;
     if(window.LEX_SINIF_BELLI()||window.LEX_SINIF_ATLANDI()||acik)return;
     var f=function(){

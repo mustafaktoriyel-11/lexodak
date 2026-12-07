@@ -89,7 +89,8 @@
     void B.offsetWidth;B.classList.remove('oe-olc');
   };
   function sayacSayfasi(){return !/(^|\s)s-(program|istat|mantik|mevzuat|kutuphane)(\s|$)/.test(document.body.className);}
-  function guncelle(aninda){
+  function guncelle(){var _t=performance.now();try{return guncelle0.apply(this,arguments);}finally{if(window.LEX_OLC_IS)LEX_OLC_IS('sayaç katlama',_t);}}
+  function guncelle0(aninda){
     if(onzK&&sayacSayfasi()){onzK=false;sy.classList.remove('lv-onz');}   /* önizleme gerçek geçişe devroldu */
     var on=/Duraklat/.test(bb.textContent)&&sayacSayfasi();
     if(on===acik)return;var ilk=acik===null;acik=on;
@@ -167,7 +168,8 @@
     clearTimeout(m2T);m2T=0;clearInterval(m2I);m2I=0;
     if(m2Ac){m2Ac=false;m2.classList.remove('acik');m2.inert=true;}
   }
-  function m2Esle(){
+  function m2Esle(){var _t=performance.now();try{return m2Esle0.apply(this,arguments);}finally{if(window.LEX_OLC_IS)LEX_OLC_IS('mini sayaç',_t);}}
+  function m2Esle0(){
     if(acik){if(!m2Ac&&!m2T)m2T=setTimeout(m2Goster,az.matches?60:760);}
     else m2Gizle();
   }

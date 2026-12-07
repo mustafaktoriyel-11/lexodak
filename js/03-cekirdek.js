@@ -29,7 +29,7 @@
   function molaDk(o){return o<5?1:o<40?5:(o<=60?10:15);}
   function sure(m){var o=odakDk(),mo=molaDk(o);if(m==='deneme'){var sv=SINAV[sinavKod()];if(sv.oturum){var f=(d&&d.faz)||1;return (f==='ara'?sv.ara:sv.oturum[f-1])*60000;}return sv.dk*60000;}return (m==='odak'?o:m==='kisa'?mo:Math.min(mo*3,30))*60000;}
   if(!d){d={mod:'odak',toplam:sure('odak'),bitis:null,kalan:sure('odak'),calisiyor:false,tur:0,ders:'',basla:null};}
-  function kaydet(){yaz(DURUM_K,d);}
+  function kaydet(){yaz(DURUM_K,d);lxtKur();}
   var CEVRE=2*Math.PI*52;$('pm-halka').style.strokeDasharray=CEVRE;
   function kalanMs(){return d.calisiyor?Math.max(0,d.bitis-Date.now()):d.kalan;}
   function bicim(ms){var s=Math.ceil(ms/1000),m=Math.floor(s/60);s=s%60;if(m>=60){var h=Math.floor(m/60);m=m%60;return h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s;}return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
@@ -264,6 +264,20 @@
       navigator.serviceWorker.ready.then(function(r){r.showNotification(B,{body:M,icon:'icon-192.png',badge:'icon-192.png',tag:'lex-odak',renotify:true,requireInteraction:true,vibrate:[400,100,400,100,400,100,400]});});
     }}catch(e){}
   }
+  // --- alarm titresimi (Android): yerel LexTitresim eklentisi, sessiz modda / arka planda / ekran kapaliyken de titrer. Web'de navigator.vibrate ---
+  var lxt,lxtSon=null;
+  function lxtP(){if(lxt!==undefined)return lxt;lxt=null;
+    try{var C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.registerPlugin)lxt=C.registerPlugin('LexTitresim');}catch(e){lxt=null;}
+    return lxt;}
+  function lxtCagir(m,a){try{var p=lxtP();if(!p||typeof p[m]!=='function')return false;var r=p[m](a||{});if(r&&r.catch)r.catch(function(){});return true;}catch(e){return false;}}
+  window.LEX_TITRET=function(){return lxtCagir('titret');};
+  window.LEX_TITRET_DUR=function(){return lxtCagir('dur');};
+  // sayac calisirken bitis aninda yerel alarm kur (uygulama kapali/arka planda olsa da titrer); durunca iptal
+  function lxtKur(){
+    var z=(d&&d.calisiyor&&!d.serbest&&d.bitis>Date.now()+3000)?d.bitis:0;
+    if(z===lxtSon)return;lxtSon=z;
+    if(z)lxtCagir('kur',{zaman:z});else lxtCagir('iptal');
+  }
   var alarmT=null,alarmN=null,alarmBit=0;
   function alarmBaslat(odakti,uzun,ozelB,ozelM){
     alarmDurdur(true);$('alarm').classList.remove('sakin');
@@ -274,8 +288,9 @@
     function tur(){
       if(Date.now()>alarmBit){alarmDurdur();return;}
       zil();
-      if(navigator.vibrate)navigator.vibrate([300,150,300,150,300,150,300,150,300,150,300,150,300]);
+      if(!(window.LEX_TITRET&&window.LEX_TITRET())&&navigator.vibrate)navigator.vibrate([300,150,300,150,300,150,300,150,300,150,300,150,300]);   // 3 sn titre, 4,2 sn adimda (zil ile ayni)
     }
+    lxtCagir('iptal');lxtSon=null;   // uygulama acik: yerel bitis alarmi gereksiz (bir sonraki kaydet yeniden kurar)
     tur();alarmT=setInterval(tur,4200);tutGuncelle();
     bildir(B,M);alarmN=setInterval(function(){if(document.hidden)bildir(B,M);},2000);
   }
@@ -289,7 +304,7 @@
   }
   function alarmDurdur(yeniden){
     clearInterval(alarmT);clearInterval(alarmN);alarmT=alarmN=null;
-    if(navigator.vibrate)navigator.vibrate(0);
+    if(navigator.vibrate)navigator.vibrate(0);if(window.LEX_TITRET_DUR)window.LEX_TITRET_DUR();
     [zilA,zilB].forEach(function(a){if(a&&(!a.muted||a._cal)){try{a.pause();}catch(e){}a._cal=0;}});zilN=0;
     var a=$('alarm');if(a)a.classList.remove('acik','sakin');
     try{if(navigator.serviceWorker)navigator.serviceWorker.ready.then(function(r){r.getNotifications({tag:'lex-odak'}).then(function(ns){ns.forEach(function(n){n.close();});});});}catch(e){}
@@ -870,5 +885,5 @@
     $('st-halka').addEventListener('click',function(){sayfa('program');window.scrollTo(0,0);});
   })();
   if(d.calisiyor&&kalanMs()<=0){bitti();}
-  ciz();istatistik();
+  ciz();istatistik();lxtKur();
 })();

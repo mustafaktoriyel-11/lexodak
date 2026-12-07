@@ -111,6 +111,11 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           grep -q 'xmlns:tools' $M || sed -i 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android"#<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"#' $M
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />\n</manifest>#' $M
+          # sayfa içi titreşim (navigator.vibrate) ve yerel alarm titreşimi bu izin olmadan sessizce çalışmaz
+          grep -q 'permission.VIBRATE' $M || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>#' $M
+          # alarm titreşimi alıcısı (LexTitresimAlici.java): süre bitişinde sessiz modda / arka planda / ekran kapalıyken de titrer
+          grep -q 'LexTitresimAlici' $M || sed -i 's#</application>#    <receiver android:name=".LexTitresimAlici" android:exported="false" />\n    </application>#' $M
+          grep -n "LexTitresimAlici\|permission.VIBRATE" $M
           # her açılışta uygulama kendi ana ekranından başlasın: üstte kalmış ayar sayfası vb. temizlensin
           sed -i 's#android:name=".MainActivity"#android:name=".MainActivity" android:clearTaskOnLaunch="true"#' $M
           grep -n "clearTaskOnLaunch" $M
@@ -124,6 +129,9 @@ jobs:
           cp android-ayar/EkranDurumPlugin.java "$D/EkranDurumPlugin.java"
           # Özet motoru: cihaz içi metin tanıma (ML Kit, model APK içinde; internet gerekmez)
           cp android-ayar/MetinTanimaPlugin.java "$D/MetinTanimaPlugin.java"
+          # Alarm titreşimi: USAGE_ALARM + AlarmManager.setAlarmClock (sessiz modda, arka planda, ekran kapalıyken de; tam zamanlı alarm izni gerekmez)
+          cp android-ayar/LexTitresimPlugin.java "$D/LexTitresimPlugin.java"
+          cp android-ayar/LexTitresimAlici.java "$D/LexTitresimAlici.java"
           # Durum çubuğu bildirim simgesi (tek renkli Lex Odak siluet); capacitor.config.json LocalNotifications.smallIcon bunu kullanır
           mkdir -p android/app/src/main/res/drawable
           cp android-ayar/res/drawable/ic_stat_lexodak.xml android/app/src/main/res/drawable/ic_stat_lexodak.xml
@@ -149,6 +157,7 @@ jobs:
               public void onCreate(Bundle savedInstanceState) {
                   registerPlugin(EkranDurumPlugin.class);
                   registerPlugin(MetinTanimaPlugin.class);
+                  registerPlugin(LexTitresimPlugin.class);
                   super.onCreate(savedInstanceState);
                   View web = getBridge().getWebView();
                   View kap = (View) web.getParent();

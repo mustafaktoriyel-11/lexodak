@@ -135,5 +135,5 @@
     dene();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',izle);else izle();
-  window.LEX_PERDE={acik:function(){return !!kok;},sonra:function(f){if(kok)bekleyen.push(f);else f();},_hisirti:hisirti};
+  window.LEX_PERDE={bekliyor:function(){return !goruldu&&!/^#toren/.test(location.hash)&&!document.querySelector('.tp-kap');},acik:function(){return !!kok;},sonra:function(f){if(kok)bekleyen.push(f);else f();},_hisirti:hisirti};
 })();

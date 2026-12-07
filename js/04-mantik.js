@@ -336,6 +336,8 @@
     if(window.MF_HAZIRLA)window.MF_HAZIRLA(hedef);
     var pad=parseFloat(getComputedStyle(m).paddingLeft)||0;
     hEl.classList.add('onizle');hEl.style.top=window.scrollY+'px';var mevcut=m.clientWidth-2*pad;hEl.style.left=(pad+yon*window.innerWidth)+'px';hEl.style.width=mevcut+'px';hEl.style.opacity='0';
+    /* Ufuk'a ilk giriş: perde henüz yok; sürükleme önizlemesinde sahne görünmesin (geçiş bitince perde ilk karede kurulur) */
+    if(hedef==='mantik'&&window.LEX_PERDE&&LEX_PERDE.bekliyor())hEl.style.visibility='hidden';
     /* kaydırma boyunca kayan kap ve iki sayfa kendi katmanında, will-change ile: yoksa tarayıcı yazı keskin kalsın diye kayan içeriği
        her karede yeniden rasterlar (Kütüphane'nin deri kapak/ahşap rafı gibi pahalı sayfada girişte ve çıkışta belirgin takılma). temizle() kaldırır */
     m.style.willChange='transform';hEl.style.willChange='opacity';if(sEl)sEl.style.willChange='opacity';

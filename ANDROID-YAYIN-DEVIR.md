@@ -6,7 +6,8 @@ Tarih: 7 Aralık 2026 (akşam) · Son web/APK sürümü: **v311**
 Son sürüm **v308** (web ve test APK yayında). 7 Aralık'ta v289–v308 yapıldı (ayrıntı aşağıda, sürüm maddelerinde).
 
 ### 0) Önce oku: 7 Aralık'ın dersleri
-- **Telefonda ölç, masaüstüne güvenme.** Mustafa'nın telefonu (Android 10, Chrome 156 WebView, 412x892 @2.625) GPU'su zayıf. Masaüstü Playwright (CPU 4–6x yavaşlatmayla bile) GPU raster/doku belleği sorunlarını GÖSTERMİYOR. Kütüphane takılması (v289) ve tapınak göz kırpması (v297/v301/v302 üç kez kötüleştirildi) bundan.
+- **Cihazlar (7 Ara akşamı netleşti):** Mustafa'nın iki cihazı var: telefon Galaxy A35 (SM-A356E, Android 17, WebView 158, 412x892 @2.625) ve Android 10 tableti. Eski notlardaki "Android 10 telefon, 412x892" bilgisi iki cihazı karıştırıyordu. Rapor alırken cihazı rapordaki Cihaz/Ekran satırından ayır; tablet ayrıca test edilmeli (tablet düzeni `14-tablet.js`).
+- **Telefonda ölç, masaüstüne güvenme.** Cihaz GPU'su masaüstünden çok zayıf. Masaüstü Playwright (CPU 4–6x yavaşlatmayla bile) GPU raster/doku belleği sorunlarını GÖSTERMİYOR. Kütüphane takılması (v289) ve tapınak göz kırpması (v297/v301/v302 üç kez kötüleştirildi) bundan.
 - **Aynı anda ekranda tutulan büyük doku sayısını artıran her "düzeltme" telefonda kötüleştirir.** Çözüm hep yükü azaltmak (hazır resim, küçük görsel, efekti kapatmak) oldu.
 - **Cihaz üstü ölçüm aracı hazır:** Ayarlar › sürüm yazısına 11 dokunuş → Deneme modu → "Performans raporunu kopyala" (`js/28-olcum.js`). Rapor: geçiş başına ilk kare, en uzun kare, uzun görev, ölçülen JS işleri. Uzun kare var + uzun görev yok = çizim/GPU. Şüpheli değişiklikten önce ve sonra Mustafa'dan rapor iste. Gerekirse ekran kaydı iste (ffmpeg ile kare kare incelendi, işe yaradı).
 - **Mustafa'nın sabrı:** Bugün tapınak üç kez kötüleşince çok yıprandı. Riskli görsel/performans değişikliğini tek tek, küçük adımlarla ve "geri alınabilir" yap; kötüleşirse hemen geri al.

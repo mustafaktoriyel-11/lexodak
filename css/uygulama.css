@@ -2380,8 +2380,8 @@ html.mf-gece .ks-r{border-color:#5D333A}
 html.mf-gece .mv-m{box-shadow:0 0 0 1px #5D333A}
 /* Gündüz: kart zemini çok hafif sıcak */
 .ks-b{background:#FFFDFB}
-#yazi-tamam{display:block;width:100%;border:0;border-radius:14px;background:#762B37;color:#fff;font:inherit;font-size:16px;font-weight:800;padding:14px;cursor:pointer}
-html.mf-gece #yazi-tamam{background:#D3687A}
+#yazi-tamam,#ayar-tamam{display:block;width:100%;border:0;border-radius:14px;background:#762B37;color:#fff;font:inherit;font-size:16px;font-weight:800;padding:14px;cursor:pointer}
+html.mf-gece #yazi-tamam,html.mf-gece #ayar-tamam{background:#9E3A4B}
 html.mf-gece .tb-bugun h3,html.mf-gece .tb-hafta h3,html.mf-gece .tb-bugun h3 small,html.mf-gece .tb-hafta h3 small,html.mf-gece .tb-kisa,html.mf-gece .tb-top span,html.mf-gece .tb-hy,html.mf-gece .tb-bos,html.mf-gece .tb-cubuk small,html.mf-gece .not-ipucu{color:var(--mf-ikinci)}
 html.mf-gece .tb-cubuk em{color:#D3C2C5}
 .not-ipucu,.tb-kisa,.tb-top span{font-size:13px}.tb-hy{font-size:13px}.tb-cubuk small{font-size:12.5px}.tb-cubuk em{font-size:12px}

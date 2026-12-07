@@ -124,6 +124,9 @@ jobs:
           cp android-ayar/EkranDurumPlugin.java "$D/EkranDurumPlugin.java"
           # Özet motoru: cihaz içi metin tanıma (ML Kit, model APK içinde; internet gerekmez)
           cp android-ayar/MetinTanimaPlugin.java "$D/MetinTanimaPlugin.java"
+          # Durum çubuğu bildirim simgesi (tek renkli Lex Odak siluet); capacitor.config.json LocalNotifications.smallIcon bunu kullanır
+          mkdir -p android/app/src/main/res/drawable
+          cp android-ayar/res/drawable/ic_stat_lexodak.xml android/app/src/main/res/drawable/ic_stat_lexodak.xml
           cat > "$F" <<'JAVA'
           package com.lexodak.app;
 

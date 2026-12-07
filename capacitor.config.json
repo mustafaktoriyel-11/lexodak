@@ -16,6 +16,10 @@
       "launchFadeOutDuration": 180,
       "backgroundColor": "#5E1F2A",
       "showSpinner": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_lexodak",
+      "iconColor": "#762B37"
     }
   }
 }

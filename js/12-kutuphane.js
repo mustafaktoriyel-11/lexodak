@@ -144,19 +144,19 @@
   }
   var KB_OLCU={};
   function kbSigdir(){
-    var _t=performance.now(),l=document.querySelectorAll('#pg-kutuphane .kb-ad'),i;
-    for(i=0;i<l.length;i++)try{kbTek(l[i]);}catch(e){}
+    var _t=performance.now(),l=document.querySelectorAll('#pg-kutuphane .kb-ad'),i,ek='|'+innerWidth+'|'+(document.documentElement.classList.contains('mf-gece')?1:0);   /* ortak anahtar parçası döngü dışında bir kez */
+    for(i=0;i<l.length;i++)try{kbTek(l[i],ek);}catch(e){}
     if(window.LEX_OLC_IS)LEX_OLC_IS('başlık sığdırma',_t);
   }
-  function kbTek(el){
+  function kbTek(el,ek){
     var ad=el.getAttribute('data-ad');
     if(ad==null){ad=el.textContent;el.setAttribute('data-ad',ad);}
-    var ws=ad.split(/\s+/).filter(Boolean);
-    function kur(sh){el.innerHTML=ws.map(function(w){return '<span class="kw">'+esc(sh?hece(w).join('­'):w)+'</span>';}).join(' ');}
+    var ws;
+    function kur(sh){ws=ws||ad.split(/\s+/).filter(Boolean);el.innerHTML=ws.map(function(w){return '<span class="kw">'+esc(sh?hece(w).join('­'):w)+'</span>';}).join(' ');}
     /* sekme geçişinde her başlık baştan ölçülmesin (0,5 px adımlı döngü her adımda yerleşim hesaplatıyordu → Kütüphane'ye geçişte takılma):
        aynı ad + aynı genişlik + aynı pencere için sonuç saklanır; öğe zaten o sonuçla duruyorsa hiç dokunulmaz */
     var W0=el.clientWidth;if(!W0)return; // gizli: sonra yeniden denenir
-    var key=ad+'|'+W0+'|'+innerWidth+'|'+(document.documentElement.classList.contains('mf-gece')?1:0),hz=KB_OLCU[key];
+    var key=ad+'|'+W0+(ek!=null?ek:'|'+innerWidth+'|'+(document.documentElement.classList.contains('mf-gece')?1:0)),hz=KB_OLCU[key];
     if(hz){if(el._kb===key)return;
       el.style.cssText='';kur(hz.sh);el.style.overflowWrap='normal';el.style.wordBreak='normal';el.style.webkitHyphens='manual';el.style.hyphens='manual';el.style.fontSize=hz.fs+'px';el._kb=key;return;}
     el.style.cssText='';kur(false);

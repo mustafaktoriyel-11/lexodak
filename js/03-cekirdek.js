@@ -750,7 +750,11 @@
     function bugunI(){return (new Date().getDay()+6)%7;}
     var secGun=bugunI(),gunZip=false;
     function gunTarih(i){var t=new Date();t.setHours(12,0,0,0);t.setDate(t.getDate()-bugunI()+i);return t.getTime();}
-    function yapilan(i,ders){var k=oku(KAYIT_K,{}),x=k[gun(gunTarih(i))],t=0;if(x&&x.d)for(var z in x.d)if(dersAd(z)===ders)t+=x.d[z];return t;}
+    /* kayıt listesi her çağrıda baştan ayrıştırılmasın (bir çizimde onlarca kez okunuyordu): ham metin aynıysa ayrıştırılmış nesne yeniden kullanılır; yalnız okunur */
+    var kayH=null,kayO={};
+    function kayH0(){kay();return kayH;}
+    function kay(){var r=null;try{r=localStorage.getItem(KAYIT_K);}catch(e){}if(r!==kayH||!kayO){kayH=r;kayO=null;try{kayO=r?JSON.parse(r):{};}catch(e){kayO={};}}return kayO;}
+    function yapilan(i,ders){var k=kay(),x=k[gun(gunTarih(i))],t=0;if(x&&x.d)for(var z in x.d)if(dersAd(z)===ders)t+=x.d[z];return t;}
     function gunOzet(i){var hed=0,yap=0;pr.g[i].forEach(function(o){hed+=o.dk;yap+=Math.min(o.dk,yapilan(i,o.ders));});return {hed:hed,yap:yap};}
     function sk(dk){dk=Math.round(dk);var h=Math.floor(dk/60),m=dk%60;return h?(h+' sa'+(m?' '+m+' dk':'')):(m+' dk');}
     var OYNAT='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>',TIK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
@@ -762,7 +766,7 @@
     function yapTarih(t,ders,k){var x=k[gun(t)],y=0;if(x&&x.d)for(var z in x.d)if(dersAd(z)===ders)y+=x.d[z];return y;}
     var AYK=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
     function gecmisCiz(){
-      var g=oku(GEC_K,{}),k=oku(KAYIT_K,{}),bu=gun(pzt(0).getTime()),satir=[],tops=[];
+      var g=oku(GEC_K,{}),k=kay(),bu=gun(pzt(0).getTime()),satir=[],tops=[];
       var ks=Object.keys(g).map(function(x){var p=x.split('-');return [x,new Date(+p[0],+p[1]-1,+p[2],12)];}).sort(function(a,b){return b[1]-a[1];}).slice(0,52);
       ks.forEach(function(e){var plan=g[e[0]],hed=0,yap=0;
         for(var j=0;j<7;j++){var t=new Date(e[1]);t.setDate(t.getDate()+j);(plan[j]||[]).forEach(function(o){hed+=o.dk;yap+=Math.min(o.dk,yapTarih(t.getTime(),o.ders,k));});}
@@ -780,7 +784,11 @@
         $('hlk-a').textContent=sk(hy)+' / '+sk(hh);
         $('hlk-b').textContent=yz>=100?'Haftayı tamamladın':((bg.hed?'Bugün %'+Math.round(bg.yap*100/bg.hed)+' · ':'')+(kal?kal+' gün kaldı':'Son gün'));}}
     }
+    var cizK='';
     function ciz2(){
+      /* hazirla + sayfa aynı veriyle iki kez çağırıyordu: veri, gün ve seçim aynıysa DOM zaten güncel */
+      var ck=secGun+'|'+bugunI()+'|'+gunZip+'|'+JSON.stringify(pr.g)+'|'+kayH0();
+      if(ck===cizK&&$('pr-liste').firstChild)return;cizK=ck;
       anlik();
       var hh=0,hy=0,bi=bugunI();
       var gb=$('pr-gunler');gb.innerHTML='';
@@ -854,7 +862,9 @@
     // sayfa gecisi
     function hazirla(s){
       if(s==='program'){secGun=bugunI();ciz2();}
-      if(s==='istat'){var hd=$('hlk-d');if(hd){hd.style.transition='none';hd.style.strokeDashoffset=100;void hd.getBoundingClientRect();hd.style.transition='';halka();}if(window.MF_IST_YENILE)window.MF_IST_YENILE();$('pm-acc').open=true;$('pm-dnm-acc').open=true;$('pm-prg-acc').open=true;gecmisCiz();}
+      if(s==='istat'){if(window.MF_IST_YENILE)window.MF_IST_YENILE();$('pm-acc').open=true;$('pm-dnm-acc').open=true;$('pm-prg-acc').open=true;gecmisCiz();
+        /* halka animasyonunun yerleşim okuması en sona: önce DOM yazımları biter, sayfa tek yerleşimle ölçülür */
+        var hd=$('hlk-d');if(hd){hd.style.transition='none';hd.style.strokeDashoffset=100;void hd.getBoundingClientRect();hd.style.transition='';halka();}}
       if(s==='mantik'&&window.MF_MT)window.MF_MT();
       if(s==='mevzuat'&&window.LEX_MV)window.LEX_MV();
       if(s==='kutuphane'&&window.LEX_KUT)window.LEX_KUT();

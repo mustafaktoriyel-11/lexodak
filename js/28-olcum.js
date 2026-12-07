@@ -30,6 +30,9 @@
     if(!acik())return;K.push(g);if(K.length>16)K.shift();setTimeout(function(){ozet(g);},1600);}
   /* tapınak odaları sekme değildir; 24-tapinak.js oda değişiminde bunu çağırır (tür 'oda') */
   window.LEX_OLC_GECIS=function(on,son){kaydet(on,son,'oda');};
+  /* sayaç düğmeleri: basılan düğme ve o anki yazısı kaydedilir (tür 'sayaç', ör. 'sayaç Başlat→Duraklat') */
+  document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('#pm-basla,#pm-sifir');if(!t||!acik())return;
+    var once=(t.textContent||'').trim();setTimeout(function(){var b=document.getElementById('pm-basla');kaydet(once,b?(b.textContent||'').trim():'?','sayaç');},0);},true);
   try{new MutationObserver(function(){
     var s=sekme();if(!s||s===simdiki)return;var on=simdiki;simdiki=s;kaydet(on,s);
   }).observe(document.body,{attributes:true,attributeFilter:['class']});}catch(e){}

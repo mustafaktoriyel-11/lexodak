@@ -4,27 +4,38 @@
   var az=matchMedia('(prefers-reduced-motion: reduce)');
   function sure(){return az.matches?0:620;}
   // yüksekliği ölçerek yumuşak katla / aç
-  function katla(e,k,aninda){
+  // iki aşamalı: katla1 yazar ve (animasyonlu ise) 2. aşamayı döndürür; katla tek öğe için ikisini arka arkaya çalıştırır
+  function katla1(e,k,aninda,hm){
     if(!e)return;var tok=(e._oeTok||0)+1;e._oeTok=tok;
     var bitir=function(){if(e._oeTok!==tok)return;if(k){e.style.height='0px';}else{e.classList.remove('oe-kt');e.style.height='';e.style.overflow='';e.style.boxSizing='';}};
     if(k){
       if(e._oeK)return;e._oeK=1;e.inert=true;e.setAttribute('aria-hidden','true');
       e.classList.remove('seans-gizli');
-      var h=e.getBoundingClientRect().height;
+      var h=aninda?0:(hm!=null?hm:e.getBoundingClientRect().height);   /* anında kapanışta yükseklik kullanılmaz: ölçüp yerleşim zorlama */
       e.style.boxSizing='border-box';e.style.overflow='hidden';
       if(aninda||!sure()||!h){e.classList.add('oe-kt','oe-kapan');e.style.height='0px';return;}
-      e.classList.remove('oe-kt');e.style.height=h+'px';void e.offsetHeight;
-      e.classList.add('oe-kt','oe-kapan');e.style.height='0px';
-      setTimeout(bitir,sure()+60);
+      e.classList.remove('oe-kt');e.style.height=h+'px';
+      return function(){e.classList.add('oe-kt','oe-kapan');e.style.height='0px';setTimeout(bitir,sure()+60);};
     }else{
       if(!e._oeK)return;e._oeK=0;e.inert=false;e.removeAttribute('aria-hidden');e.classList.remove('seans-gizli');
-      var ec=e.classList.contains('oe-kt');e.classList.remove('oe-kt','oe-kapan');e.style.height='auto';
-      var h2=e._oeH2!=null?e._oeH2:e.getBoundingClientRect().height;e._oeH2=null;
+      e.classList.remove('oe-kt','oe-kapan');e.style.height='auto';
+      var h2=aninda?0:(e._oeH2!=null?e._oeH2:e.getBoundingClientRect().height);e._oeH2=null;
       if(aninda||!sure()||!h2){e.style.height='';e.style.overflow='';e.style.boxSizing='';return;}
-      e.classList.add('oe-kapan');e.style.height='0px';void e.offsetHeight;
-      e.classList.add('oe-kt');e.classList.remove('oe-kapan');e.style.height=h2+'px';
-      setTimeout(bitir,sure()+60);
+      e.classList.add('oe-kapan');e.style.height='0px';
+      return function(){e.classList.add('oe-kt');e.classList.remove('oe-kapan');e.style.height=h2+'px';setTimeout(bitir,sure()+60);};
     }
+  }
+  function katla(e,k,aninda){var f=katla1(e,k,aninda);if(f){void e.offsetHeight;f();}}
+  // çok öğe: önce hepsini ölç (tek yerleşim), sonra yaz, tek yerleşim zorlayıp animasyonu başlat (öğe başına ölç-yaz-ölç döngüsü yok)
+  function toplu(l,k,aninda){
+    var h=[],f=[],i,e;
+    if(k&&!aninda&&sure()){
+      for(i=0;i<l.length;i++){e=l[i];if(e&&!e._oeK)e.classList.remove('seans-gizli');}
+      for(i=0;i<l.length;i++){e=l[i];h[i]=e&&!e._oeK?e.getBoundingClientRect().height:null;}
+    }
+    for(i=0;i<l.length;i++)f[i]=katla1(l[i],k,aninda,h[i]);
+    var v=false;for(i=0;i<f.length;i++)if(f[i])v=true;
+    if(v){void document.body.offsetHeight;for(i=0;i<f.length;i++)if(f[i])f[i]();}
   }
   window.LV_KATLA=katla;
   /* Kaydırma önizlemesi: çalışırken sayfadan başka sekmeye geçişte üst bant geri gelir; önizleme sayfasının sonunda duracağı yeri (dy) önceden bulur */
@@ -50,11 +61,14 @@
   var dg=document.querySelector('#pg-sayac .pm-dugmeler');if(dg&&dg.parentNode)dg.parentNode.insertBefore(mk,dg.nextSibling);
   function maskot(){var as=!!($('pm-siki')&&$('pm-siki').checked);
     mk.innerHTML='<div class="om-i">'+(as?(window.LX_SUTUN||''):'')+'<svg viewBox="0 0 120 120"><use href="#'+(as?'mf-aslan':'mf-kedi')+'"/></svg></div>';}
+  var olK=0;
+  addEventListener('resize',function(){olK=0;});addEventListener('orientationchange',function(){olK=0;});try{visualViewport.addEventListener('resize',function(){olK=0;});}catch(_){}try{document.fonts.addEventListener('loadingdone',function(){olK=0;});}catch(_){}
   function olc(){
-    var B=saat.offsetWidth||230,gen=innerWidth>=760,nav=$('alt-nav');
+    if(olK)return;   /* pencere boyutu değişmediyse ölçü aynı: yerleşim okumadan (innerHeight bile yerleşim zorlar) çık; resize/viewport olayı sıfırlar */
+    var vh=innerHeight;try{if(window.visualViewport&&visualViewport.height)vh=Math.min(vh,Math.round(visualViewport.height));}catch(_){}
+    var B=saat.offsetWidth||230,gen=innerWidth>=760,nav=$('alt-nav');if(saat.offsetWidth)olK=1;
     var navH=(!gen&&nav)?nav.offsetHeight:0;
     var avW=gen?(sy.clientWidth-60):(innerWidth-20);
-    var vh=innerHeight;try{if(window.visualViewport&&visualViewport.height)vh=Math.min(vh,Math.round(visualViewport.height));}catch(_){}
     /* yatay tablette düğmeler ve sayfa boşlukları 150 px'e sığmıyordu (Duraklat/Bitir ekrandan taşıyordu): pay büyütüldü */
     var H=vh-navH,EK=OE_EK+(gen&&innerWidth>innerHeight?95:0),Wt=Math.min(avW,680),M;
     if(H-EK-64-10>=Wt){M=Math.round(Math.min(112,H-EK-10-Wt));}else{M=0;}
@@ -109,7 +123,7 @@
       B.classList.add('lv-odak');void B.offsetWidth;B.classList.remove('oe-olc');void B.offsetWidth;
     }
     if(!on)B.classList.remove('lv-odak');
-    hl.forEach(function(e){katla(e,on,aninda||ilk);});
+    toplu(hl,on,aninda||ilk);
     if(on)maskot();katla(mk,!on||maskotsuz,aninda||ilk);
     if(on)B.classList.add('lv-odak');
     /* Açılış FLIP: tablette sınıf değişince dinlenme yerleşimi (flex/space-evenly) anında kalkar; fark kadar ters öteleyip 0'a oynat */

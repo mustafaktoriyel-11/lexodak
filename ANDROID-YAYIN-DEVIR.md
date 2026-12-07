@@ -1,9 +1,9 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v305**
+Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v306**
 
 ## SONRAKİ OTURUM: önce Kütüphane takılması, sonra Play hazırlığı
-Son sürüm **v305** (APK ve web yayında). Tapınak göz kırpması bitti: ana salonda 2.5D her yerde kapalı. Kütüphane akıcılığı Mustafa'nın telefonunda tamam (v289 raporu: ilk kare 1–14 ms). Bu oturumda yapılanların ayrıntısı aşağıda, v278–v288 maddelerinde.
+Son sürüm **v306** (APK ve web yayında). Tapınak göz kırpması bitti: ana salonda 2.5D her yerde kapalı. Kütüphane akıcılığı Mustafa'nın telefonunda tamam (v289 raporu: ilk kare 1–14 ms). Bu oturumda yapılanların ayrıntısı aşağıda, v278–v288 maddelerinde.
 
 ### 1) AÇIK SORUN: Kütüphane'ye geçişte takılma (Mustafa'nın telefonunda sürüyor)
 - **Belirti:** Alt düğmeyle geçişte belirgin gecikmeli tepki var, kaydırarak geçişte giriş ve çıkış takılıyor. MF Odak'ta aynı deri görünüm takılmıyor. **Deri görünümden vazgeçilmeyecek.** Gerekirse raf ve kapaklar hazır resme çevrilecek (Mustafa onayladı).
@@ -93,6 +93,7 @@ Aşağıdaki "Yayından önce yapılacaklar" listesi, ilk adım yükleme anahtar
 - **v303 Tapınak v300 haline döndü (24-tapinak.js + CSS).** Telefonda (APK) en iyi durum v300'dü (Mustafa: "göz kırpma düzeldi"). v301 (ham görseli 3,2 sn katmanların altında tutmak) ve v302 (eski odayı yenisinin altında tutmak) APK'da belirgin kötüleştirdi, web'de kusursuzdu. Ders: telefon WebView'inde GPU belleği sınırda; aynı anda ekranda tutulan büyük doku sayısını ARTIRAN her düzeltme kötüleştiriyor (v297, v301, v302 hepsi bu yüzden). Kalıcı çözüm bellek düşürmek olmalı: katman/oda görsellerini telefona uygun boyuta (≤ ekran genişliği×DPR×zum payı) indirmek, ham görseli hiç yüklememek, eski odayı hemen bırakmak. Ölçüm masaüstünde değil telefonda (Deneme modu raporu) yapılmalı. `05-olcu.js` `LEX_TP_DURUM` duruyor ama çağrılmıyor.
 - **v304 Android'de ana salonda 2.5D kapalı** (Mustafa onayı). v303'le de göz kırpma sürdü; yalnız ana salonda olmasının sebebi 2.5D: 6 büyük katman parmak ve jiroskopla her karede dönüştürülüyor, telefon GPU'su yetişemeyince katman parçaları boş kalıyor (web/masaüstünde jiroskop yok, GPU güçlü → kusursuz). `goster`: `Capacitor.isNativePlatform()` ise `derinBaslat` çağrılmaz; ana salon tek resim, yana kaydırma, zum ve kapılar çalışıyor (Playwright, sahte yerli platformla). Web'de 2.5D duruyor. İleride (sakin bir zamanda, telefonda ölçerek): katmanları ekran boyutuna küçültüp jiroskopu kapatarak 2.5D'yi Android'e geri getirmeyi dene.
 - **v305** 2.5D web'de de kapalı (Mustafa: derinlik farkı neredeyse sıfır). `goster`'de `derinBaslat` çağrısı yorumda; `derin*` kodu ve `img/tapinak/salon/` katmanları depoda duruyor, sw.js ön önbelleğinden çıkarıldı (6 dosya).
+- **v306** Kütüphane "X dk çalıştın" kartı (`kt-sure`): kaydırma, arka plana dokunma ve geri tuşu artık süreyi kaydetmez (`sureKapat(null)`); yalnız Kaydet ve Genel çalışma düğmeleri kaydeder (Mustafa kararı).
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 
 ## Derleme düzeni (hazır)

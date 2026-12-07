@@ -1043,19 +1043,20 @@
     $('kt-sure-d').innerHTML=L.map(function(d){return '<button type="button" class="kt-eb" role="radio" aria-checked="false" data-d="'+esc(d)+'">'+esc(d)+(d===k.ders?'<small>bu dosyanın dersi</small>':'')+'</button>';}).join('');
     var ilk=k.ders&&$('kt-sure-d').querySelector('[data-d]');if(ilk&&ilk.getAttribute('data-d')===k.ders){ilk.classList.add('on');ilk.setAttribute('aria-checked','true');SURE.sec=k.ders;}
     $('kt-sure').hidden=false;
-    if(window.LEX_GERI)window.LEX_GERI.ekle('kt-sure',function(){sureKapat('Genel çalışma',true);});
+    if(window.LEX_GERI)window.LEX_GERI.ekle('kt-sure',function(){sureKapat(null,true);});
   }
   function sureKapat(ders,geriden){
     if(!SURE)return;var s=SURE;SURE=null;
     $('kt-sure').hidden=true;
     if(!geriden&&window.LEX_GERI)window.LEX_GERI.dus('kt-sure');
+    if(!ders)return;   /* kaydırarak, arka plana dokunarak ya da geri tuşuyla kapatınca kaydedilmez */
     try{if(window.LEX_KAYIT_EKLE)window.LEX_KAYIT_EKLE(s.dk,ders);}catch(e){}
     bildir(s.dk+' dk “'+ders+'” olarak çalışmana eklendi.');
   }
   $('kt-sure-d').addEventListener('click',function(e){var b=e.target.closest('[data-d]');if(!b||!SURE)return;SURE.sec=b.getAttribute('data-d');[].forEach.call(this.querySelectorAll('[data-d]'),function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on?'true':'false');});});
   $('kt-sure-kaydet').addEventListener('click',function(){if(!SURE)return;sureKapat(SURE.sec||'Genel çalışma');});
   $('kt-sure-genel').addEventListener('click',function(){sureKapat('Genel çalışma');});
-  $('kt-sure').addEventListener('click',function(e){if(e.target.getAttribute('data-kapat'))sureKapat('Genel çalışma');});
+  $('kt-sure').addEventListener('click',function(e){if(e.target.getAttribute('data-kapat'))sureKapat(null);});
   // uygulama PDF açıkken kapandıysa: sonraki açılışta sor
   setTimeout(function(){try{var k=JSON.parse(localStorage.getItem(KR_K)||'null');if(k&&k.aktif>=ESIK&&Date.now()-k.t<12*3600000){localStorage.removeItem(KR_K);sureSor(k);}else if(k)localStorage.removeItem(KR_K);}catch(e){}},2500);
   // ---------- yan yana: PDF solda, mevzuat sağda (yatay tablet / bilgisayar) ----------

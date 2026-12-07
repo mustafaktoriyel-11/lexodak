@@ -14,7 +14,8 @@
   var OKULLAR=[],OKSOZ=window.LEX_VERI('okul').then(function(v){OKULLAR=v||[];},function(){});
   var PALET=['rgb(142 27 51)','rgb(31 78 156)','rgb(15 122 92)','rgb(178 94 9)','rgb(91 42 134)','rgb(29 111 140)','rgb(156 47 110)','rgb(74 90 30)','rgb(163 58 28)','rgb(46 63 143)'];
   function renkOf(ad){var h=0;for(var i=0;i<ad.length;i++)h=(h*31+ad.charCodeAt(i))>>>0;return PALET[h%PALET.length];}
-  function rozet(o,kucuk){return '<i class="lex-roz'+(kucuk?' k':'')+(o.kisa.length>4?' u':'')+'" style="background:'+renkOf(o.ad)+'" aria-hidden="true">'+esc(o.kisa)+'</i>';}
+  function rozResim(o){var r=oku('lex-okul-resim',null);return o&&r&&r.v&&r.ad===o.ad&&String(r.v).indexOf('data:image/')===0?r.v:'';}
+  function rozet(o,kucuk,resimli){var v=resimli?rozResim(o):'';if(v)return '<i class="lex-roz'+(kucuk?' k':'')+' resim" style="background-image:url('+v+')" aria-hidden="true"></i>';return '<i class="lex-roz'+(kucuk?' k':'')+(o.kisa.length>4?' u':'')+'" style="background:'+renkOf(o.ad)+'" aria-hidden="true">'+esc(o.kisa)+'</i>';}
   function norm(x){return String(x).toLocaleLowerCase('tr').replace(/[ıİ]/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/â/g,'a').replace(/î/g,'i').replace(/û/g,'u');}
   var op=$('lex-ok-p'),okIlk=false,okMod='sehir',okSehir='';
   window.LEX_OKUL=function(){var o=oku('lex-okul',null);return o&&o.ad?o:null;};
@@ -22,7 +23,7 @@
   window.LEX_HUKUK_AD=function(o){if(!o||!o.ad)return '';return HK_OZEL[o.ad]||(o.ad.replace(/\s+Üniversitesi$/,'')+' Hukuk');};
   function okBaslik(){
     var o=window.LEX_OKUL(),h=document.querySelector('.ust h1 small');if(!h)return;
-    if(o){h.className='lex-okul';h.innerHTML=rozet(o,true)+'<span>'+esc(window.LEX_HUKUK_AD(o))+'</span>';h.setAttribute('role','button');h.setAttribute('aria-label','Okulunu değiştir: '+o.ad);}
+    if(o){h.className='lex-okul';h.innerHTML=rozet(o,true,true)+'<span>'+esc(window.LEX_HUKUK_AD(o))+'</span>';h.setAttribute('role','button');h.setAttribute('aria-label','Okulunu değiştir: '+o.ad);}
     else{h.className='';h.textContent='Cebindeki çalışma asistanın';h.removeAttribute('role');h.removeAttribute('aria-label');}
   }
   var NOT_OKUL='Seçtiğin okul başlıkta görünür ve uygulamayı geliştirmek için yalnızca anonim olarak sayılır. Sonra değiştirebilirsin.';
@@ -31,9 +32,20 @@
   function okulBtn(x,i,mev){return '<button type="button" class="lex-ok-s'+(mev&&mev.ad===x.ad?' on':'')+'" data-i="'+i+'" role="option">'+rozet(x)+'<span>'+esc(x.ad)+'<small>'+esc(x.sehir)+(x.tur&&x.tur!=='Devlet'?' · '+esc(x.tur):'')+'</small></span></button>';}
   function ekBtn(tip,metin,alt){return '<button type="button" class="lex-ok-s lex-ok-ek" data-ek="'+tip+'" role="option"><span>'+esc(metin)+(alt?'<small>'+esc(alt)+'</small>':'')+'</span></button>';}
   function kisaAd(ad){var k=ad.replace(/\s+(Üniversitesi|Universitesi|University)\b.*$/i,'').split(/\s+/).filter(Boolean).map(function(w){return w.charAt(0).toLocaleUpperCase('tr');}).join('').slice(0,4);return (k||'?')+'Ü';}
+  function rozSatCiz(){var o=window.LEX_OKUL(),s=$('lex-roz-sat');if(!s)return;s.style.display=(o&&okMod!=='yaz')?'':'none';if(!o)return;
+    var v=rozResim(o);$('lex-roz-on').innerHTML=rozet(o,false,true);$('lex-roz-sec').textContent=v?'Değiştir':'Resim seç';$('lex-roz-kal').style.display=v?'':'none';}
+  function rozKucult(f){return new Promise(function(ok,hata){
+    if(!f||!/^image\//.test(f.type)||f.size>15*1048576)return hata();
+    function ciz(k,w,h){try{var c=document.createElement('canvas');c.width=c.height=160;var x=c.getContext('2d'),t=Math.min(w,h);x.drawImage(k,(w-t)/2,(h-t)/2,t,t,0,0,160,160);
+      var d=c.toDataURL('image/webp',.85);if(d.indexOf('data:image/webp')!==0)d=c.toDataURL('image/jpeg',.85);ok(d);}catch(e){hata();}}
+    var u=URL.createObjectURL(f),im=new Image();im.onload=function(){URL.revokeObjectURL(u);ciz(im,im.naturalWidth,im.naturalHeight);};im.onerror=function(){URL.revokeObjectURL(u);hata();};im.src=u;});}
+  $('lex-roz-sec').addEventListener('click',function(){$('lex-roz-dosya').click();});
+  $('lex-roz-dosya').addEventListener('change',function(){var inp=this,f=inp.files&&inp.files[0],o=window.LEX_OKUL();if(!f||!o){inp.value='';return;}
+    rozKucult(f).then(function(d){try{localStorage.setItem('lex-okul-resim',JSON.stringify({ad:o.ad,v:d}));}catch(e){window.MF_TOAST('Resim kaydedilemedi.');return;}okBaslik();rozSatCiz();},function(){window.MF_TOAST('Bu resim açılamadı.');}).then(function(){inp.value='';});});
+  $('lex-roz-kal').addEventListener('click',function(){try{localStorage.removeItem('lex-okul-resim');}catch(e){}okBaslik();rozSatCiz();});
   function okCiz(){
     var ara=$('lex-ok-ara'),q=norm(ara.value.trim()),mev=window.LEX_OKUL(),o='',n=0;
-    ara.hidden=false;
+    ara.hidden=false;rozSatCiz();
     if(okMod==='yaz'){
       $('lex-ok-b').textContent='Okulunun adını yaz';$('lex-ok-not').textContent='Okulunu listeye eklememize yardım eder. Yalnızca okul adı anonim olarak sayılır.';
       ara.placeholder='Örn. … Üniversitesi Hukuk Fakültesi';ara.setAttribute('aria-label','Okul adı');

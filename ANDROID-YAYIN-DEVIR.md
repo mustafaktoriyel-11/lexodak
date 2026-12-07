@@ -1,6 +1,6 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 7 Aralık 2026 (akşam) · Son web/APK sürümü: **v311**
+Tarih: 7 Aralık 2026 (akşam) · Son web/APK sürümü: **v312**
 
 ## SONRAKİ OTURUM: kapsamlı renk + performans taraması, sonra Play hazırlığı
 Son sürüm **v308** (web ve test APK yayında). 7 Aralık'ta v289–v308 yapıldı (ayrıntı aşağıda, sürüm maddelerinde).
@@ -111,6 +111,7 @@ Aşağıdaki "Yayından önce yapılacaklar" listesi, ilk adım yükleme anahtar
   - Kalan tarama adayları: `.uf-lv` kalıcı will-change + drop-shadow (her levha), `.tp-ring` box-shadow animasyonu, tapınak kar rAF'ı görünmezken de dönüyor (IO yok), `16-mini-sayac.js` her saniye localStorage okuması, ölü CSS (`body.aslan-mod`, `.koc-nokta`). 2.5D kayma döngüsü bulgusu geçersiz (v305'ten beri kapalı).
 - **v310** (Mustafa onayı): gece altını tek ton `#EEC35A` (eski `#E2C473` koyu zemindeki yazılar, `#E8C877` gece kuralları; gündüz ilerleme çubuğu gradyanları ve kitap yaldızı `#E9C877` aynı kaldı; gece ders adı `#C9A85E` bilinçli olarak ayrı). Gece pembesi tek ton `#D3687A` (`#DF8F9D` ve gece `#DA808F` kalktı; gündüz çubuk gradyanı `#762B37→#DA808F` duruyor). `.alt-nav` backdrop-filter kaldırıldı, zemin .94 → .97 opak (gündüz ve gece). Ufuk soru şekilleri gece krem: `.mt-fig svg` `#EBDFCB`, beyaz hücreler `#F5EEE1`, `#FBF5E2` hücreler `#E3D2B4` (CSS öznitelik seçicisiyle). Açık kalan: Sınav Salonu 32 alev ölçümü (Mustafa'dan Deneme modu raporu).
 - **v311** Deneme modu raporu tapınak oda geçişlerini de kaydeder (tür `oda`, ör. `oda ana→sinav`; `28-olcum.js` `LEX_OLC_GECIS`, `24-tapinak.js` `goster` başında çağrı). v309 telefon raporu (cihaz Galaxy A35 / Android 17 WebView 158 görünüyor, notlardaki Android 10 bilgisi eski olabilir): Çalışma→Ufuk ilk girişte en uzun kare 917 ms, uzun görev 0 → GPU/raster; şüpheli Ufuk sahnesi görselleri (`ufuk-duz.webp` + `ufuk-gece.webp` 2431x1512 ikisi de DOM'da, gündüz ayrıca CSS arka planı). Ufuk→Çalışma sorunsuz (50 ms).
+- **v312 Okul rozetine kişisel resim** (Mustafa onayı; telif nedeniyle uygulama logo sunmuyor). `#lex-ok-p` üstünde `#lex-roz-sat` satırı (Resim seç/Değiştir, Kaldır), `#lex-roz-dosya` (accept image/*, sistem seçicisi, ek izin yok). `06-dersler.js` `rozKucult`: ortadan kare 160x160 webp .85 → localStorage `lex-okul-resim` {ad,v}; yalnız `ad` mevcut okulla eşleşirse başlık rozetinde (`rozet(o,k,true)`, `.lex-roz.resim`). Okul listesi satırları baş harfli kalır. Paylaşım kartına ve anonim sayıma girmez; `lex-` öneki yüzünden kullanıcının yedek zip'ine girer. `kosullar.html` §4'e sorumluluk cümlesi (son güncelleme 7 Aralık 2026). Mağaza görsellerinde gerçek üniversite logosu kullanma. **Telefonda gerçek seçici denenmeli.**
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 
 ## Derleme düzeni (hazır)

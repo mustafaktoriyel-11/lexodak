@@ -2921,3 +2921,15 @@ html.mf-gece .kt-sel-pil{background:#2A1015}
 html.mf-gece #ayar-p .ayar-surum{color:#9C8A8D}
 #ayar-p .ayar-rapor{display:block;margin:2px auto 0;padding:8px 14px;border:1px dashed #C9AEB3;border-radius:10px;background:none;font:600 12.5px/1.2 inherit;color:#762B37;cursor:pointer}
 html.mf-gece #ayar-p .ayar-rapor{border-color:#6B4A50;color:#E7B7BF}
+
+/* rozet resmi */
+.lex-roz.resim{background-size:cover;background-position:center;background-repeat:no-repeat;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+html.mf-gece .lex-roz.resim{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.lex-roz-sat{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:10px 12px;background:#FAF3F4;border:1px solid #F3EAEB;border-radius:14px}
+.lex-roz-sat>span .lex-roz{width:44px;height:44px;font-size:12px}
+.lex-roz-m{flex:1;min-width:0}.lex-roz-m b{display:block;font-size:14px;color:#351E22}.lex-roz-m small{display:block;margin-top:2px;font-size:12px;line-height:1.35;color:#625356}
+.lex-roz-b{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.lex-roz-b button{border:0;border-radius:999px;padding:7px 14px;font:inherit;font-family:Roboto,Arial,sans-serif;font-size:14px;font-weight:500;background:rgba(118,43,55,.1);color:#762B37;cursor:pointer;white-space:nowrap}
+html.mf-gece .lex-roz-sat{background:#472E32;border-color:#42272C}
+html.mf-gece .lex-roz-m b{color:#fff}html.mf-gece .lex-roz-m small{color:#C9B5B9}
+html.mf-gece .lex-roz-b button{background:rgba(233,176,186,.12);color:#E9B0BA}

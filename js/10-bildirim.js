@@ -197,6 +197,7 @@
     },250);}
   window.LEX_BLD_YONLENDIR=yonlendir;
   try{var p=LN.addListener&&LN.addListener('localNotificationActionPerformed',function(e){
+    try{if(window.LEX_ACILIS_BILDIRIM)window.LEX_ACILIS_BILDIRIM();}catch(_){}
     var x=e&&e.notification&&e.notification.extra;
     if(x&&x.lex==='gunluk')yonlendir(x.hedef==='sablon'?'sablon':'takip');
   });if(p&&p.catch)p.catch(function(){});}catch(e){}

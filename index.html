@@ -83,9 +83,11 @@ if(g){a.remove();return;}
 try{var n=parseInt(localStorage.getItem('lex-acilis-sayi')||'0',10)||0;tam=(n%5===0);localStorage.setItem('lex-acilis-sayi',String(n+1));}catch(e){}   // ilk açılış ve sonra her 5 açılıştan biri tam animasyon
 if(!tam){a.className='kisa';a.innerHTML='<svg class="la-lo" viewBox="60 100 400 270" aria-hidden="true"><defs><linearGradient id="la-au" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d77a"/><stop offset="1" stop-color="#cf9a2f"/></linearGradient></defs><g transform="translate(-19 0)" stroke="#e9b949" stroke-linecap="round" fill="none"><path fill="#fff" stroke="none" d="M92 180 H160 V187 Q146 189 146 202 V336 H212 Q216 316 222 298 H226 V360 H92 V354 Q106 352 106 340 V202 Q106 189 92 187 Z"/><path fill="#fff" stroke="none" fill-rule="evenodd" d="M290 270 A90 90 0 1 0 470 270 A90 90 0 1 0 290 270 Z M329 270 A51 76 0 1 1 431 270 A51 76 0 1 1 329 270 Z"/><path class="t la-dk" d="M256 268 V130" stroke-width="10" stroke-linecap="butt"/><path class="t la-kl" d="M132 128 H380" stroke-width="11"/><path class="t la-uc" d="M142 132 V151" stroke-width="5"/><path class="t la-uc" d="M370 132 V151" stroke-width="5"/><path class="t la-cb" d="M127 152.5 H157" stroke-width="3.6"/><path class="t la-cb" d="M355 152.5 H385" stroke-width="3.6"/><circle class="t la-tp" cx="256" cy="125" r="13" fill="url(#la-au)" stroke="none"/><circle class="t la-ag" cx="256" cy="270" r="16" fill="url(#la-au)" stroke="none"/></g></svg>';}   // kısa açılış: yalnız L·O + açılan terazi (yazı kartı yok)
 var sc=a.querySelector('.la-s');function fit(){if(sc)sc.style.setProperty('--la-s',Math.min(innerWidth/360,innerHeight/640));}fit();addEventListener('resize',fit);
-var t0=Date.now(),k=0,mv=!tam,min=tam?3300:1700,max=tam?4300:2600;
+var t0=Date.now(),k=0,mv=!tam,min=tam?3300:800,max=tam?4300:2600;
 function kapat(){if(k)return;k=1;removeEventListener('resize',fit);a.style.transition='opacity .4s';a.style.pointerEvents='none';a.style.opacity=0;setTimeout(function(){a.remove();},420);}
-window.LEX_ACILIS_KAPAT=kapat;a.addEventListener('pointerdown',kapat);
+window.LEX_ACILIS_KAPAT=kapat;
+/* Bildirime dokunarak açılış: tam animasyon oynamaz, bu açılış 5'te bir sırasını harcamaz (10-bildirim.js, localNotificationActionPerformed) */
+var bd=0;window.LEX_ACILIS_BILDIRIM=function(){if(bd||Date.now()-t0>5000)return;bd=1;try{localStorage.setItem('lex-acilis-sayi',String(n));}catch(e){}if(tam)kapat();};a.addEventListener('pointerdown',kapat);
 function dene(){if(Date.now()-t0>=min&&mv)kapat();}
 addEventListener('load',function(){var h=window.LEX_MV_HAZIRLA;if(h)h().then(function(){mv=true;dene();});else mv=true;setTimeout(dene,Math.max(0,min-(Date.now()-t0))+20);});
 setTimeout(kapat,max);})();</script>

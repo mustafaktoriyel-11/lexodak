@@ -243,10 +243,14 @@
   }
   function zilHazir(){
     if(zilA)return;
-    var sr=22050,n=Math.round(sr*2.2),o=new Float32Array(n);
-    [0,0.35,0.7].forEach(function(dt,k){var f=[880,1047,1319][k],b=Math.round(dt*sr);
-      for(var i=0;i<sr&&b+i<n;i++){var t=i/sr,env=t<0.02?t/0.02:Math.exp(-(t-0.02)*6);o[b+i]+=Math.sin(6.2832*f*t)*env*0.3;}});
-    zilA=new Audio(wavUrl(sr,o));zilA.preload='auto';
+    // Yedek: sentezlenmis uc notalik zil (dosya yuklenemezse / cevrimdisi onbellekte yoksa)
+    function yedekUrl(){var sr=22050,n=Math.round(sr*2.2),o=new Float32Array(n);
+      [0,0.35,0.7].forEach(function(dt,k){var f=[880,1047,1319][k],b=Math.round(dt*sr);
+        for(var i=0;i<sr&&b+i<n;i++){var t=i/sr,env=t<0.02?t/0.02:Math.exp(-(t-0.02)*6);o[b+i]+=Math.sin(6.2832*f*t)*env*0.3;}});
+      return wavUrl(sr,o);}
+    // Lex alarm sesi (2,85 sn, ses/alarm/lex-alarm.m4a); hata olursa sentezlenmis zile dus
+    zilA=new Audio('ses/alarm/lex-alarm.m4a');zilA.preload='auto';
+    zilA.addEventListener('error',function(){if(zilA&&!zilA._yedek){zilA._yedek=1;zilA.src=yedekUrl();try{zilA.load();}catch(e){}}});
     // ilk dokunusta sessizce bir kez calip kilidi ac (sonradan arka planda calabilsin)
     zilA.muted=true;var p=zilA.play();
     if(p&&p.then)p.then(function(){if(zilA.muted){zilA.pause();zilA.currentTime=0;zilA.muted=false;}}).catch(function(){zilA.muted=false;});

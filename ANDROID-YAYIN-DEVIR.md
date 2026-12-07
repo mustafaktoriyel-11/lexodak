@@ -1,9 +1,9 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v295**
+Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v296**
 
 ## SONRAKİ OTURUM: önce Kütüphane takılması, sonra Play hazırlığı
-Son sürüm **v295** (APK ve web yayında). Kütüphane akıcılığı Mustafa'nın telefonunda tamam (v289 raporu: ilk kare 1–14 ms). Bu oturumda yapılanların ayrıntısı aşağıda, v278–v288 maddelerinde.
+Son sürüm **v296** (APK ve web yayında). Kütüphane akıcılığı Mustafa'nın telefonunda tamam (v289 raporu: ilk kare 1–14 ms). Bu oturumda yapılanların ayrıntısı aşağıda, v278–v288 maddelerinde.
 
 ### 1) AÇIK SORUN: Kütüphane'ye geçişte takılma (Mustafa'nın telefonunda sürüyor)
 - **Belirti:** Alt düğmeyle geçişte belirgin gecikmeli tepki var, kaydırarak geçişte giriş ve çıkış takılıyor. MF Odak'ta aynı deri görünüm takılmıyor. **Deri görünümden vazgeçilmeyecek.** Gerekirse raf ve kapaklar hazır resme çevrilecek (Mustafa onayladı).
@@ -83,6 +83,7 @@ Aşağıdaki "Yayından önce yapılacaklar" listesi, ilk adım yükleme anahtar
 - **v293** Ayarlar'daki Tamam tarayıcının varsayılan gri düğmesiydi: artık `#yazi-tamam` ile aynı kural, gündüz `#762B37`, gece `#9E3A4B` (Başlat ve öteki ana düğmelerle aynı; Okuma'daki Tamam da gece `#D3687A` pembeden buna çekildi). Bildirim durum çubuğu simgesi: "i" Capacitor varsayılanıydı → `android-ayar/res/drawable/ic_stat_lexodak.xml` (icon-512'den L·O + terazi beyaz siluet, 24dp vektör), `capacitor.config.json` `LocalNotifications.smallIcon`/`iconColor #762B37`, android.yml drawable'ı `android/app/src/main/res/drawable`'a kopyalıyor. Yerel bildirimin hepsi `10-bildirim.js` `LN.schedule`; yerli bildirim kodu yok. Telefonda denenmeli.
 - **v294** Çözümlü Sınavlar kapağına öteki kitaplardaki gibi sayı levhası ("22 DOSYA", `09-ders-testleri.js` `liste()`: KS'deki sınav sayısının toplamı); `.kt-raf .kt-kitap .kb-ic{gap:9px}`, `.kb-lo{margin:0}` → simge, başlık ve levha komşu kitaplarla aynı hizada (412'de 0 px, 360'ta ~0,6 px).
 - **v295** Ayarlar'daki "Deneme bildirimi" → "Örnek bildirim gönder" (ürün sürümünde kalıyor, Mustafa kararı); tost metinleri de "Örnek bildirim…".
+- **v296 Alarm sesi ve açılış.** Yeni alarm "Ufuk motifi" (Mustafa B'yi seçti): `ses/alarm/lex-alarm.m4a` (VSCO-2 arp + metal zil + korno, Re majör, 2,85 sn; üretici `muzik-arac/alarm.py --yayin`), `zilHazir` dosyayı çalar, yüklenmezse eski üretilen zil. `android-ayar/res/raw/lex_alarm.ogg` APK'ya kopyalanıyor ama henüz kullanılmıyor: Lex'te süre bitince Capacitor bildirimi yok (yalnız web `showNotification`, sessiz). MF Odak'taki `sureKanal`/`sureBildirim` gibi `d.bitis`'e yeni kanal (`sure-bitti-2`, `sound:'lex_alarm.ogg'`) ile bildirim eklenebilir. Açılış: kısa logo en az 1700 → 800 ms (`#lex-acilis.kisa` CSS süreleri sıkıştırıldı); bildirimden açılışta `LEX_ACILIS_BILDIRIM()` (10-bildirim.js actionPerformed) tam animasyonu kapatır ve 5'lik sayacı geri alır (yalnız JS; animasyon bir an görünebilir, kesin çözüm MainActivity'de bayrak, android.yml heredoc'u değişir).
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 
 ## Derleme düzeni (hazır)

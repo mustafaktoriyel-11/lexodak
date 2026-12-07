@@ -972,12 +972,12 @@ html.mf-gece .pm-basla,html.mf-gece .mt-btn,html.mf-gece .mt-alt .bitir,html.mf-
 #lex-acilis.kisa{display:flex;align-items:center;justify-content:center;background:#5E1F2A radial-gradient(70% 45% at 50% 47%,rgba(255,255,255,.08),transparent 70%)}
 #lex-acilis.kisa .la-lo{width:min(56vw,240px);height:auto;overflow:visible;filter:drop-shadow(0 10px 26px rgba(0,0,0,.35))}
 #lex-acilis.kisa .la-lo .t{transform-box:fill-box}
-#lex-acilis.kisa .la-dk{transform-origin:50% 100%;animation:la-dk .38s .08s cubic-bezier(.3,.7,.4,1) both}
-#lex-acilis.kisa .la-tp{transform-origin:50% 50%;animation:la-pop .26s .4s cubic-bezier(.3,1.6,.5,1) both}
-#lex-acilis.kisa .la-kl{transform-origin:50% 50%;animation:la-kl .46s .44s cubic-bezier(.2,.8,.25,1) both}
-#lex-acilis.kisa .la-uc{transform-origin:50% 0;animation:la-uc .24s .84s ease-out both}
-#lex-acilis.kisa .la-cb{transform-origin:50% 50%;animation:la-kl .22s 1s ease-out both}
-#lex-acilis.kisa .la-ag{transform-origin:50% 50%;animation:la-pop .3s 1.06s cubic-bezier(.3,1.6,.5,1) both}
+#lex-acilis.kisa .la-dk{transform-origin:50% 100%;animation:la-dk .22s .04s cubic-bezier(.3,.7,.4,1) both}
+#lex-acilis.kisa .la-tp{transform-origin:50% 50%;animation:la-pop .16s .22s cubic-bezier(.3,1.6,.5,1) both}
+#lex-acilis.kisa .la-kl{transform-origin:50% 50%;animation:la-kl .26s .24s cubic-bezier(.2,.8,.25,1) both}
+#lex-acilis.kisa .la-uc{transform-origin:50% 0;animation:la-uc .14s .46s ease-out both}
+#lex-acilis.kisa .la-cb{transform-origin:50% 50%;animation:la-kl .14s .54s ease-out both}
+#lex-acilis.kisa .la-ag{transform-origin:50% 50%;animation:la-pop .18s .58s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes la-dk{from{transform:scaleY(0)}to{transform:none}}
 @keyframes la-kl{from{transform:scaleX(0)}to{transform:none}}
 @keyframes la-uc{from{transform:scaleY(0)}to{transform:none}}

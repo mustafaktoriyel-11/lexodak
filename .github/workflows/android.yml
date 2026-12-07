@@ -127,6 +127,9 @@ jobs:
           # Durum çubuğu bildirim simgesi (tek renkli Lex Odak siluet); capacitor.config.json LocalNotifications.smallIcon bunu kullanır
           mkdir -p android/app/src/main/res/drawable
           cp android-ayar/res/drawable/ic_stat_lexodak.xml android/app/src/main/res/drawable/ic_stat_lexodak.xml
+          # Alarm sesi (res/raw: dosya adi kucuk harf/alt cizgi); sonradan yerel bildirim kanali 'sound: lex_alarm.ogg' ile kullanabilir
+          mkdir -p android/app/src/main/res/raw
+          cp android-ayar/res/raw/lex_alarm.ogg android/app/src/main/res/raw/lex_alarm.ogg
           cat > "$F" <<'JAVA'
           package com.lexodak.app;
 

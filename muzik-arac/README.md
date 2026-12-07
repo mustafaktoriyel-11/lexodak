@@ -35,3 +35,9 @@ sürekli kontrbas D1 (+ çello D2), tek tük harp, gong/çan ağacı/timpani rul
 22 sn, bir kez çalar: 1,25 sn timpani rulosu → trompet+korno fanfarı (Re–La–Re çağrısı, yol temasının Sol–La–Si yükselişi), trombon akorları,
 keman tremolo, çello itişi, akor değişimlerinde timpani → 12. vuruşta Re majör tutti (Dorian'dan pikardi), gong, bas davulu, zil kabarması,
 harp glisandosu; son 3 sn sönüm. Düzey: mono RMS ≈ -19 dBFS (ilk 16 sn).
+
+## Alarm sesi adayları (lex-alarm-A-fiat, lex-alarm-B-ufuk)
+`python3 alarm.py [çıktı_klasörü] [--yayin]` (--yayin: seçilen B adayını ses/alarm/lex-alarm.m4a ve android-ayar/res/raw/lex_alarm.ogg olarak da yazar); (varsayılan /home/claude/alarm; VSCO yolu için `VSCO=...`). Yalnız numpy+scipy+ffmpeg gerekir (örnekleri ffmpeg çözer), indeks.json gerekmez; perde kendi içinde ölçülür.
+Ek indirme: `"/Percussion/Glock/" "/Percussion/Timpani/Timpani*" "/Miscellania Raw/Misc 1/vibraring*" "/Strings/Harp/" "/Brass/F Horn/sus/"` (VSCO'da tubular çan/crotale yok; tunç çan yerine vibraring örneği Re'ye perdelenir).
+Her biri 2,85 sn, tepe ≈ -1 dBFS, son 0,35 sn sönüm; çıktı .m4a (AAC 128k, uygulama içi) + .ogg (libvorbis q5, Android bildirim kanalı).
+A "Fiat iustitia": FI-at ius-TI-tia ritmi (Re5 La4 Si4 Fa#5 Re5, çan + glockenspiel oktav üstte), sonda korno+harp Re majör, hafif timpani. B "Ufuk motifi": yol temasının 4–8. ölçüsü (La Sol La Si Do Si) harp+çan, sonda Re majör (pikardi) + yumuşak korno.

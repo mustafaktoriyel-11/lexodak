@@ -1,6 +1,6 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 7 Aralık 2026 (akşam) · Son web/APK sürümü: **v308**
+Tarih: 7 Aralık 2026 (akşam) · Son web/APK sürümü: **v309**
 
 ## SONRAKİ OTURUM: kapsamlı renk + performans taraması, sonra Play hazırlığı
 Son sürüm **v308** (web ve test APK yayında). 7 Aralık'ta v289–v308 yapıldı (ayrıntı aşağıda, sürüm maddelerinde).
@@ -105,6 +105,9 @@ Aşağıdaki "Yayından önce yapılacaklar" listesi, ilk adım yükleme anahtar
 - **v305** 2.5D web'de de kapalı (Mustafa: derinlik farkı neredeyse sıfır). `goster`'de `derinBaslat` çağrısı yorumda; `derin*` kodu ve `img/tapinak/salon/` katmanları depoda duruyor, sw.js ön önbelleğinden çıkarıldı (6 dosya).
 - **v306** Kütüphane "X dk çalıştın" kartı (`kt-sure`): kaydırma, arka plana dokunma ve geri tuşu artık süreyi kaydetmez (`sureKapat(null)`); yalnız Kaydet ve Genel çalışma düğmeleri kaydeder (Mustafa kararı). v307: kart metni buna göre ("eklemek istemezsen kartı kapat").
 - **v308** Çözümlü Sınavlar üst çubuğu (`#dt-calis .mt-ust`): yazılar kenara yapışıktı → 12/16 px iç pay, 16 px köşe, başlık Georgia 17 px (Kütüphane ders başlığı gibi), "Kapat" altı çizili yazı yerine hap düğme (gündüz bordo, gece pembe).
+- **v309 Tarama 1. tur** (Haiku 3 salt okunur tarama + 2 Sonnet uygulama). Gece: `#sik-izn-sonra` #CBB6BA, `#sik-izn-devam` #9E3A4B, `.kt-ipucu` koyu, yedek "Paylaş" `.yd-mini` sınıfı (inline renk kalktı). `#kt-dkapat` hap düğme. Perf: `ciz()`/`cipGuncelle` `yT/yA/yS` ile yalnız değişeni yazar, `pm-domates` innerHTML önbellekli, `13-kadran.js` dilim `d` karşılaştırmalı → saniyelik body değişiklik kaydı 76 → 9. `05-olcu.js` touchmove yalnız kilitliyken bağlı (`uygula()` içinde). Ekran görüntüleri birebir.
+  - **Açık kararlar (Mustafa'ya soruldu):** (1) gece altın `#EEC35A`/`#E2C473`/`#E9C877` ve pembeler `#D3687A`/`#DF8F9D`/`#DA808F` birleştirilsin mi; (2) `.alt-nav` backdrop-filter kaldırılsın mı (zemin zaten %94 opak; tek değişiklikli APK, öncesi/sonrası rapor); (3) Sınav Salonu 32 alev (`.tp-al-h` mix-blend screen + sonsuz animasyon) telefonda ölçülsün; (4) `.mt-fig svg` gece de beyaz.
+  - Kalan tarama adayları: `.uf-lv` kalıcı will-change + drop-shadow (her levha), `.tp-ring` box-shadow animasyonu, tapınak kar rAF'ı görünmezken de dönüyor (IO yok), `16-mini-sayac.js` her saniye localStorage okuması, ölü CSS (`body.aslan-mod`, `.koc-nokta`). 2.5D kayma döngüsü bulgusu geçersiz (v305'ten beri kapalı).
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 
 ## Derleme düzeni (hazır)

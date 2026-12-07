@@ -182,7 +182,7 @@
       L.forEach(function(x,i){var b=x.k,cls='tp-hs tp-'+(x.t==='eser'?'eser':'kapi')+(x.t==='eser'&&((b.__y&&b.__y.length)||b.kayit)?' tp-hs-y':'')+(x.t==='eser'&&defneMi(id,b)?' tp-defne':'')+(x.t==='kapi'&&b.kilit?' kilit':'')+(gor(id,x)?' gor':'');
         h+='<button type="button" class="'+cls+'" data-i="'+i+'" style="left:'+b.x+'%;top:'+b.y+'%;width:'+b.w+'%;height:'+b.h+'%" aria-label="'+esc(x.aria)+'"'+(x.t==='kapi'&&b.kilit?' aria-disabled="true"':'')+'><i class="tp-ring" aria-hidden="true"></i><span class="tp-et" aria-hidden="true">'+esc(x.ad)+'</span></button>';});
       derinDurdur();
-      var s=bul('.tp-sahne'),eski=s.querySelector('.tp-kutu');if(eski){eski.classList.add('tp-eski');eski.style.pointerEvents='none';setTimeout(function(){if(eski.parentNode)eski.parentNode.removeChild(eski);},450);}   /* eski oda yenisi belirene kadar altta kalır: arada koyu kare yok */
+      var s=bul('.tp-sahne'),eski=s.querySelector('.tp-kutu');if(eski)s.removeChild(eski);
       s.insertAdjacentHTML('afterbegin','<div class="tp-kutu"><img src="'+esc(r.img)+'" alt="" draggable="false">'+(dt?'<div class="tp-dt" aria-hidden="true">'+dt+'</div>':'')+canliHtml(r)+yzHtml(r)+h+'</div>');
       s.setAttribute('aria-label',r.ad+(id==='ana'?'. Kapılara dokunarak odalara gir.':'. Eserlere dokun ya da aşağıdaki listeyi kullan.'));
       var k=bul('.tp-kutu');k.className='tp-kutu tp-gir';karBaslat(k);
@@ -482,8 +482,7 @@
     kS.son=performance.now();kS.t=0;kS.dr=0;kS.gy=0;
     p.sx=derinHedef();derinCiz();
     requestAnimationFrame(function(){if(P25===p)st.classList.add('ok');});
-    /* ham görsel katmanların altında 3,2 sn daha kalır: telefonda katmanların dokuları giriş animasyonu sırasında geç çiziliyor, ham görsel erken kalkınca arada koyu kareler (göz kırpma) görünüyordu */
-    setTimeout(function(){if(P25===p&&ph&&ph.parentNode){ph.removeAttribute('src');ph.parentNode.removeChild(ph);}},3200);
+    setTimeout(function(){if(P25===p&&ph&&ph.parentNode){ph.removeAttribute('src');ph.parentNode.removeChild(ph);}},520);
     addEventListener('deviceorientation',gyroH);document.addEventListener('visibilitychange',gorunur);
     egimDuzenle();
     if(!az())derinAnim(0,700,eOut,null,null);else derinUyan();}
@@ -509,7 +508,7 @@
       if(p.c[i]!==str){p.c[i]=str;p.ly[i].style.transform=str;if(i<4)p.hy[i].style.transform=str;}}}
   function derinAnim(w1,ms,ease,zf,bitti){ /* yürüme değerini w1'e götür; zf: {z,x,y,fade} ile sahne (yakınlaştırma/kaydırma) birlikte */
     var p=P25;if(!p)return;
-    if(az()||!ms){p.wa=null;p.walk=w1;if(zf){animIptal();z=zf.z;px=zf.x;py=zf.y;uygula();if(zf.fade)p.k.style.opacity=.45;}derinCiz();derinUyan();if(bitti)bitti();return;}
+    if(az()||!ms){p.wa=null;p.walk=w1;if(zf){animIptal();z=zf.z;px=zf.x;py=zf.y;uygula();if(zf.fade)p.k.style.opacity=0;}derinCiz();derinUyan();if(bitti)bitti();return;}
     p.wa={t0:0,d:ms,w0:p.walk,w1:w1,ease:ease,zf:zf,z0:z,x0:px,y0:py,bitti:bitti};derinUyan();}
   function derinDongu(t){
     kRaf=0;var p=P25;if(!p||!el||document.hidden)return;
@@ -520,7 +519,7 @@
       var u=Math.min(1,(t-w.t0)/w.d),e=w.ease(u);
       p.walk=w.w0+(w.w1-w.w0)*e;
       if(w.zf){z=w.z0+(w.zf.z-w.z0)*e;px=w.x0+(w.zf.x-w.x0)*e;py=w.y0+(w.zf.y-w.y0)*e;if(u<1)sinirla();uygula();
-        if(w.zf.fade)p.k.style.opacity=u<.6?1:Math.max(.45,1-(u-.6)/.4);}   /* tam kararmaz: oda bunun üstünde belirir (göz kırpma gibi koyu ara yok) */
+        if(w.zf.fade)p.k.style.opacity=u<.6?1:Math.max(0,1-(u-.6)/.4);}
       if(u>=1){p.wa=null;if(w.bitti)w.bitti();}else run=true;}
     if(kS.drag&&now-kS.son>2500){kS.drag*=Math.pow(.985,dt/16.7);if(Math.abs(kS.drag)<.002)kS.drag=0;}
     var h=derinHedef(),d=h-p.sx,drifting=!rd&&(now-kS.son>3000||kS.dr>.001),moving=Math.abs(d)>.0004;
@@ -589,7 +588,7 @@
     el.innerHTML='<div class="tp-ust"><button type="button" class="tp-geri" hidden>‹ Ana salon</button><div class="tp-bas"><b>Tapınak</b><small></small></div>'+(window.LEX_UFUK_MUZIK?LEX_UFUK_MUZIK.dugme():'')+'<button type="button" class="tp-x" aria-label="Tapınaktan çık">×</button></div>'+
       '<div class="tp-sahne" role="group" tabindex="-1"><div class="tp-zk z1" role="group" aria-label="Yakınlaştırma"><button type="button" class="tp-z" data-z="+" aria-label="Yakınlaştır">+</button><button type="button" class="tp-z" data-z="-" aria-label="Uzaklaştır">−</button><button type="button" class="tp-z tp-z1" data-z="0" aria-label="Sığdır">1x</button></div></div><div class="tp-chip" role="group" aria-label="Kapılar ve eserler"></div>'+
       '<div class="tp-ort" hidden><div class="tp-kart" role="dialog" aria-modal="true"></div></div>';
-    document.body.appendChild(el);if(window.LEX_KILIT)LEX_KILIT(true);if(window.LEX_TP_DURUM)LEX_TP_DURUM(true);
+    document.body.appendChild(el);if(window.LEX_KILIT)LEX_KILIT(true);
     yonAc();
     var kp=el;
     requestAnimationFrame(function(){if(kp===el)el.classList.add('ac');});
@@ -650,7 +649,7 @@
     setTimeout(function(){
       if(e.parentNode)e.parentNode.removeChild(e);
       kapaniyor=false;
-      if(window.LEX_KILIT)LEX_KILIT(false);if(window.LEX_TP_DURUM)LEX_TP_DURUM(false);
+      if(window.LEX_KILIT)LEX_KILIT(false);
       try{if(odak0&&odak0.isConnected)odak0.focus();}catch(x){}
       var f=onk;onk=[];f.forEach(function(g){try{g();}catch(x){}});
     },az()?0:240);

@@ -18,7 +18,7 @@
     var anah=Math.round(fr*2400);if(anah===son)return;son=anah;
     for(var i=0;i<12;i++){var g=G[i],a1=i*30+2.2,a2=(i+1)*30-2.2;
       g.classList.toggle('bitti',i<cu);g.classList.toggle('simdi',i===cu&&fr>0);
-      g.querySelector('.lv-k').setAttribute('d',(i===cu&&dn-cu>0.004)?sek(114,134,a1,a1+(a2-a1)*(dn-cu)):'');}
+      var lk=g.querySelector('.lv-k'),dd=(i===cu&&dn-cu>0.004)?sek(114,134,a1,a1+(a2-a1)*(dn-cu)):'';if(lk.getAttribute('d')!==dd)lk.setAttribute('d',dd);}
   }
   new MutationObserver(guncelle).observe(hl,{attributes:true,attributeFilter:['style']});
   new MutationObserver(function(){son=-1;guncelle();}).observe(h,{attributes:true,attributeFilter:['class']});

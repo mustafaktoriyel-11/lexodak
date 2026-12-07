@@ -82,7 +82,10 @@
   var H=document.documentElement,n=0,oto=0;
   /* LEX_KILIT(true/false): sayaçlı arka plan kaydırma kilidi (html.lex-kilit → css: html+body overflow:hidden). Çağıran her true için bir kez false verir.
      Kilit ayrıca açık alt pencere/kart görününce kendiliğinden uygulanır (aşağıdaki gözlemci; sayaçtan bağımsız, sızamaz). */
-  function uygula(){H.classList.toggle('lex-kilit',n>0||oto>0);}
+  /* arka plan (karartılmış alan) üstünde sürüklemek sayfayı kaydırmasın; dinleyici yalnız kilitliyken bağlı kalır */
+  function tmDur(e){if(n+oto&&e.cancelable&&e.target.nodeType===1&&e.target.matches(HEP))e.preventDefault();}
+  var tmVar=false;function tmBagla(v){if(v===tmVar)return;tmVar=v;if(v)document.addEventListener('touchmove',tmDur,{passive:false});else document.removeEventListener('touchmove',tmDur,{passive:false});}
+  function uygula(){var k=n>0||oto>0;H.classList.toggle('lex-kilit',k);tmBagla(k&&!window.LEX_TP_ACIK);}
   var KILIT=window.LEX_KILIT=function(a){n=Math.max(0,n+(a?1:-1));uygula();return n;};
   KILIT.say=function(){return n+oto;};
   var ACIK='.pm-sheet.acik,#alarm.acik,#sik-sor.acik,#sik-izn.acik,#pm-curu.acik,#koc-onay.acik,#pm-not.acik,#pm-dnm.acik,#sil-p.acik,.kt-ort:not([hidden]),.sb-pnl:not([hidden]),.uf-rk,.tp-ort:not([hidden])';
@@ -96,12 +99,8 @@
       else{var l=[].slice.call(m.addedNodes).concat([].slice.call(m.removedNodes));for(var j=0;j<l.length;j++)if(ilgili(l[j])){tara();return;}}}
   }).observe(document.body,{attributes:true,attributeFilter:['class','hidden'],childList:true,subtree:true});
   tara();
-  /* arka plan (karartılmış alan) üstünde sürüklemek sayfayı kaydırmasın */
-  function tmDur(e){if(n+oto&&e.cancelable&&e.target.nodeType===1&&e.target.matches(HEP))e.preventDefault();}
-  var tmVar=false;function tmBagla(v){if(v===tmVar)return;tmVar=v;if(v)document.addEventListener('touchmove',tmDur,{passive:false});else document.removeEventListener('touchmove',tmDur,{passive:false});}
-  tmBagla(true);
   /* Tapınak açıkken belge düzeyindeki pasif olmayan touchmove dinleyicisi kaldırılır (dokunuşlar ana iş parçacığını beklemesin) ve gözlemci susar; kapanınca geri gelir */
-  window.LEX_TP_DURUM=function(acik){window.LEX_TP_ACIK=!!acik;tmBagla(!acik);if(!acik)tara();};
+  window.LEX_TP_DURUM=function(acik){window.LEX_TP_ACIK=!!acik;if(acik)tmBagla(false);else{tara();uygula();}};
 
   /* LEX_ASAGI(sayfa,kapatFn,o): sayfa = karartma katmanı, panel = o.pan (varsayılan '.sheet-k'). Panel parmağı izler, bırakınca ya kapatFn çağrılır ya yerine döner.
      o.izin(): false dönerse (arka plana dokunarak kapanma kapalı pencereler) kaydırarak da kapanmaz. o.tut: kaydırma içerikte olsa da tutacak sayılan alan (varsayılan '.sheet-tut').

@@ -166,8 +166,7 @@
             try{localStorage.setItem('lex-son-yedek',String(Date.now()));}catch(e){}
             sonGuncelle();
             dur.innerHTML='';dur.appendChild(document.createTextNode('Yedek kaydedildi: '+k.yol+' ('+ks+' kayıt, '+md+' dosya) '));
-            var pb=document.createElement('button');pb.type='button';pb.className='yd-paylas';pb.textContent='Paylaş';
-            pb.style.cssText='margin-left:6px;border:0;border-radius:10px;padding:4px 12px;font:inherit;font-weight:700;background:#762B37;color:#fff;cursor:pointer';
+            var pb=document.createElement('button');pb.type='button';pb.className='yd-paylas yd-mini';pb.textContent='Paylaş';
             pb.addEventListener('click',function(){window.LEX_DOSYA(blob,ad,'application/zip',null,{baslik:'Lex Odak yedeği'});});
             dur.appendChild(pb);return;
           }catch(e){/* klasöre yazılamadıysa paylaşım ekranına düş */}

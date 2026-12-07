@@ -177,12 +177,12 @@
     ozel.push(v);sec.push(v);$('lex-dr-yeni').value='';drCiz();
   });
   /* kendi geri kaydı var (geridenGel); kaydırma ve Escape arka plana dokunmayla aynı kurala uyar */
-  LEX_SHEET(dp,{geri:false,kapat:function(){if(mod==='duzenle')kapatDr();else bitirDr(false);},izin:function(){return mod==='duzenle'||(mod==='sor'&&zorla);}});
+  LEX_SHEET(dp,{geri:false,kapat:function(){if(mod==='duzenle')kapatDr();else bitirDr(false);},izin:function(){return mod==='duzenle'||mod==='sor';}});   /* sor: aşağı kaydırma 'Şimdilik atla' (zorla: Vazgeç) */
   $('lex-dr-vazgec').addEventListener('click',function(){
     if(mod==='sor'){if(adim===2){adim=1;drCiz();return;}bitirDr(false);return;}
     kapatDr();
   });
-  dp.addEventListener('click',function(e){if(e.target===dp&&mod==='duzenle')kapatDr();else if(e.target===dp&&mod==='sor'&&zorla)bitirDr(false);});
+  dp.addEventListener('click',function(e){if(e.target===dp&&mod==='duzenle')kapatDr();else if(e.target===dp&&mod==='sor')bitirDr(false);});
   $('lex-dr-kaydet').addEventListener('click',function(){
     if(!sec.length)return;
     var sira=tumu().concat(ozel).filter(function(x){return sec.indexOf(x)>=0;});

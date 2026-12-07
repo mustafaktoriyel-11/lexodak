@@ -1,9 +1,9 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v298**
+Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v299**
 
 ## SONRAKİ OTURUM: önce Kütüphane takılması, sonra Play hazırlığı
-Son sürüm **v298** (APK ve web yayında). Kütüphane akıcılığı Mustafa'nın telefonunda tamam (v289 raporu: ilk kare 1–14 ms). Bu oturumda yapılanların ayrıntısı aşağıda, v278–v288 maddelerinde.
+Son sürüm **v299** (APK ve web yayında). Kütüphane akıcılığı Mustafa'nın telefonunda tamam (v289 raporu: ilk kare 1–14 ms). Bu oturumda yapılanların ayrıntısı aşağıda, v278–v288 maddelerinde.
 
 ### 1) AÇIK SORUN: Kütüphane'ye geçişte takılma (Mustafa'nın telefonunda sürüyor)
 - **Belirti:** Alt düğmeyle geçişte belirgin gecikmeli tepki var, kaydırarak geçişte giriş ve çıkış takılıyor. MF Odak'ta aynı deri görünüm takılmıyor. **Deri görünümden vazgeçilmeyecek.** Gerekirse raf ve kapaklar hazır resme çevrilecek (Mustafa onayladı).
@@ -86,6 +86,7 @@ Aşağıdaki "Yayından önce yapılacaklar" listesi, ilk adım yükleme anahtar
 - **v296 Alarm sesi ve açılış.** Yeni alarm "Ufuk motifi" (Mustafa B'yi seçti): `ses/alarm/lex-alarm.m4a` (VSCO-2 arp + metal zil + korno, Re majör, 2,85 sn; üretici `muzik-arac/alarm.py --yayin`), `zilHazir` dosyayı çalar, yüklenmezse eski üretilen zil. `android-ayar/res/raw/lex_alarm.ogg` APK'ya kopyalanıyor ama henüz kullanılmıyor: Lex'te süre bitince Capacitor bildirimi yok (yalnız web `showNotification`, sessiz). MF Odak'taki `sureKanal`/`sureBildirim` gibi `d.bitis`'e yeni kanal (`sure-bitti-2`, `sound:'lex_alarm.ogg'`) ile bildirim eklenebilir. Açılış: kısa logo en az 1700 → 800 ms (`#lex-acilis.kisa` CSS süreleri sıkıştırıldı); bildirimden açılışta `LEX_ACILIS_BILDIRIM()` (10-bildirim.js actionPerformed) tam animasyonu kapatır ve 5'lik sayacı geri alır (yalnız JS; animasyon bir an görünebilir, kesin çözüm MainActivity'de bayrak, android.yml heredoc'u değişir).
 - **v297** (1) Tapınak ana salon göz kırpması: `goster()` eski kutu yeni kutunun gerçek `<img>`'i `decode()` + 2 rAF olana kadar üstte kalır, sonra .25 sn söner (`.tp-eski/-s`); `yuk` soluklaştırması 250 ms gecikmeli; `derinKur` katman klonlarını decode edip açar; `ac()` `.tp-kap`'ı ilk salon hazır olunca (en geç 1200 ms) gösterir. Dönüşte 9–16 karanlık kare → 0 (CPU 6x). (2) Sayaç çalışırken sekme geçişinde zıplama: `17-sayac-katla.js` `guncelle` sekme değişiminde `oe-olc` ile geçişsiz uygular; kaydırma önizlemesi `LV_FARK`/`LV_ONZ`/`LV_ONZ_BIRAK` (04-mantik.js `onizleKur`) ile çalışan sayaç düzeninde; `#pg-sayac.lv-onz` CSS. Düğmeyle CLS 0,2 → 0,005; kaydırmada kalan CLS ölçüm yapaylığı (#pm transform). Tablet önizlemesine dokunulmadı. (3) Alarm döngüsü: doğal sönüşlü 4,5 sn dosya (-60 dB'de kesim), iki Audio sırayla (`zilA`/`zilB`), 4200 ms aralık (~0,3 sn bindirme), ses .4→.6→.8→1, `alarmDurdur` ikisini de durdurur.
 - **v298** v297'deki tapınak göz kırpma düzeltmesi telefonda kötüleştirdi (Mustafa: göz kırpma arttı) → `24-tapinak.js` v296 haline geri alındı (`.tp-eski` CSS'i duruyor, kullanılmıyor). Sorun telefonda araştırılacak: ekran kaydı istendi. Şüphe: ana salon 2.5D'de 6 katman, her biri 3200–3600 px görselin klonu (`derinKur` ~474. satır) → GPU'ya 6 büyük doku yüklemesi; masaüstü testi bunu göstermiyor. Olası çözüm: katmanları önceden kesilmiş küçük webp'lere ayırmak.
+- **v299** Ufuk'a ilk girişte sınıf soran kart (`lex-dr-p`, 'sor' modu) aşağı kaydırma ve arka plana dokunmayla da kapanır = "Şimdilik atla" (`bitirDr(false)`, atlama kaydı yazılır, akış devam eder). v290'da kasıtlı kapalıydı; Mustafa istedi.
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 
 ## Derleme düzeni (hazır)

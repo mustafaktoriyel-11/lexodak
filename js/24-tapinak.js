@@ -482,7 +482,8 @@
     kS.son=performance.now();kS.t=0;kS.dr=0;kS.gy=0;
     p.sx=derinHedef();derinCiz();
     requestAnimationFrame(function(){if(P25===p)st.classList.add('ok');});
-    setTimeout(function(){if(P25===p&&ph&&ph.parentNode){ph.removeAttribute('src');ph.parentNode.removeChild(ph);}},520);
+    /* ham görsel katmanların altında 3,2 sn daha kalır: telefonda katmanların dokuları giriş animasyonu sırasında geç çiziliyor, ham görsel erken kalkınca arada koyu kareler (göz kırpma) görünüyordu */
+    setTimeout(function(){if(P25===p&&ph&&ph.parentNode){ph.removeAttribute('src');ph.parentNode.removeChild(ph);}},3200);
     addEventListener('deviceorientation',gyroH);document.addEventListener('visibilitychange',gorunur);
     egimDuzenle();
     if(!az())derinAnim(0,700,eOut,null,null);else derinUyan();}

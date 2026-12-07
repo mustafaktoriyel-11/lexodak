@@ -27,7 +27,7 @@
     g.ol=Object.keys(ol).map(function(k){return k.replace(/^(LEX_|MF_)/,'')+' '+Math.round(ol[k]);}).join(', ');
   }
   function kaydet(on,son,tip){var t=performance.now();var g={t:t,on:on,son:son,tip:tip||((t-sonKay<700)?'kaydırma':'düğme')};
-    if(!acik())return;K.push(g);if(K.length>16)K.shift();setTimeout(function(){ozet(g);},1600);}
+    if(!acik())return;K.push(g);if(K.length>48)K.shift();setTimeout(function(){ozet(g);},1600);}
   /* tapınak odaları sekme değildir; 24-tapinak.js oda değişiminde bunu çağırır (tür 'oda') */
   window.LEX_OLC_GECIS=function(on,son){kaydet(on,son,'oda');};
   /* sayaç düğmeleri: basılan düğme ve o anki yazısı kaydedilir (tür 'sayaç', ör. 'sayaç Başlat→Duraklat') */

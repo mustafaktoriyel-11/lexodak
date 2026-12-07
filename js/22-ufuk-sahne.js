@@ -93,6 +93,8 @@
     try{io=new IntersectionObserver(function(e){acik=e[e.length-1].isIntersecting;bas();});io.observe(kap);}catch(e){}
     function ciz(t){
       if(!kap.isConnected){calis=false;birak();return;}if(!acik||document.hidden){son=0;calis=false;return;}
+      /* tapınak açıkken sahne görünmez: kar çizilmez, yarım saniyede bir yeniden bakılır */
+      if(window.LEX_TAPINAK&&LEX_TAPINAK.acik()){son=0;calis=false;setTimeout(bas,500);return;}
       if(kap.clientWidth!==w||kap.clientHeight!==h)boyut();
       var dt=son?Math.min(.05,(t-son)/1000):0;son=t;
       cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,w,h);

@@ -1,9 +1,9 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v307**
+Tarih: 7 Aralık 2026 · Son web/APK sürümü: **v308**
 
 ## SONRAKİ OTURUM: önce Kütüphane takılması, sonra Play hazırlığı
-Son sürüm **v307** (APK ve web yayında). Tapınak göz kırpması bitti: ana salonda 2.5D her yerde kapalı. Kütüphane akıcılığı Mustafa'nın telefonunda tamam (v289 raporu: ilk kare 1–14 ms). Bu oturumda yapılanların ayrıntısı aşağıda, v278–v288 maddelerinde.
+Son sürüm **v308** (APK ve web yayında). Tapınak göz kırpması bitti: ana salonda 2.5D her yerde kapalı. Kütüphane akıcılığı Mustafa'nın telefonunda tamam (v289 raporu: ilk kare 1–14 ms). Bu oturumda yapılanların ayrıntısı aşağıda, v278–v288 maddelerinde.
 
 ### 1) AÇIK SORUN: Kütüphane'ye geçişte takılma (Mustafa'nın telefonunda sürüyor)
 - **Belirti:** Alt düğmeyle geçişte belirgin gecikmeli tepki var, kaydırarak geçişte giriş ve çıkış takılıyor. MF Odak'ta aynı deri görünüm takılmıyor. **Deri görünümden vazgeçilmeyecek.** Gerekirse raf ve kapaklar hazır resme çevrilecek (Mustafa onayladı).
@@ -94,6 +94,7 @@ Aşağıdaki "Yayından önce yapılacaklar" listesi, ilk adım yükleme anahtar
 - **v304 Android'de ana salonda 2.5D kapalı** (Mustafa onayı). v303'le de göz kırpma sürdü; yalnız ana salonda olmasının sebebi 2.5D: 6 büyük katman parmak ve jiroskopla her karede dönüştürülüyor, telefon GPU'su yetişemeyince katman parçaları boş kalıyor (web/masaüstünde jiroskop yok, GPU güçlü → kusursuz). `goster`: `Capacitor.isNativePlatform()` ise `derinBaslat` çağrılmaz; ana salon tek resim, yana kaydırma, zum ve kapılar çalışıyor (Playwright, sahte yerli platformla). Web'de 2.5D duruyor. İleride (sakin bir zamanda, telefonda ölçerek): katmanları ekran boyutuna küçültüp jiroskopu kapatarak 2.5D'yi Android'e geri getirmeyi dene.
 - **v305** 2.5D web'de de kapalı (Mustafa: derinlik farkı neredeyse sıfır). `goster`'de `derinBaslat` çağrısı yorumda; `derin*` kodu ve `img/tapinak/salon/` katmanları depoda duruyor, sw.js ön önbelleğinden çıkarıldı (6 dosya).
 - **v306** Kütüphane "X dk çalıştın" kartı (`kt-sure`): kaydırma, arka plana dokunma ve geri tuşu artık süreyi kaydetmez (`sureKapat(null)`); yalnız Kaydet ve Genel çalışma düğmeleri kaydeder (Mustafa kararı). v307: kart metni buna göre ("eklemek istemezsen kartı kapat").
+- **v308** Çözümlü Sınavlar üst çubuğu (`#dt-calis .mt-ust`): yazılar kenara yapışıktı → 12/16 px iç pay, 16 px köşe, başlık Georgia 17 px (Kütüphane ders başlığı gibi), "Kapat" altı çizili yazı yerine hap düğme (gündüz bordo, gece pembe).
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 
 ## Derleme düzeni (hazır)

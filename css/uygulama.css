@@ -788,6 +788,12 @@ html.mf-gece #lex-sn-kaydet,html.mf-gece #lex-dr-kaydet{background:#D3687A}
 .dt-acik{margin:12px 0 0;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.5;background:#EAF7F0;color:#351E22}
 .dt-acik.no{background:#F7E4E7}.dt-acik b{display:block;margin-bottom:4px}.dt-acik p{margin:0}
 #dt-calis .mt-alt button:disabled{opacity:.4}
+/* Çözümlü Sınavlar üst çubuğu: kenarlardan pay, Kütüphane başlığıyla aynı yazı, Kapat hap düğme */
+#dt-calis .mt-ust{padding:12px 16px;margin:0 0 10px;border-radius:16px}
+#dt-calis .mt-ust-s{gap:12px;font-size:17px;font-family:Georgia,'Times New Roman',serif}
+#dt-calis .mt-ust-s span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dt-calis .dt-cik{flex:none;text-decoration:none;font-family:Roboto,system-ui,sans-serif;font-size:14px;padding:7px 14px;border-radius:999px;background:rgba(118,43,55,.1);color:#762B37}
+html.mf-gece #dt-calis .dt-cik{background:rgba(233,176,186,.12);color:#E9B0BA}
 html.mf-gece .dt-d{background:#392327;border-color:#42272C}html.mf-gece .dt-b{color:#E6DBDD}html.mf-gece .dt-b i{background:#472E32}
 html.mf-gece .dt-t button{background:#472E32;color:#E6DBDD}html.mf-gece .dt-t button b{color:#E2BCC2}
 html.mf-gece .dt-acik{background:#1D3A2E;color:#E6DBDD}html.mf-gece .dt-acik.no{background:#3E2328}

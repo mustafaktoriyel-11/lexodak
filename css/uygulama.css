@@ -2572,6 +2572,9 @@ html.mf-gece .kt-sirt-raf{background:linear-gradient(180deg,rgba(255,255,255,.04
 .kt-raf .kt-bk .kb-ad{position:relative;z-index:0;margin:3px 0;font:700 10.5px/1.25 Georgia,"Noto Serif","Times New Roman",serif;letter-spacing:.1em;color:var(--gt);text-shadow:none}
 .kt-raf .kt-bk .kb-ad::before{content:"";position:absolute;z-index:-1;inset:-7px -4px;border-radius:2px;background:var(--pl);box-shadow:0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px color-mix(in srgb,var(--gt) 55%,transparent),inset 0 1px 0 rgba(0,0,0,.4)}
 .kt-raf .kt-bk .kb-ic small{margin-top:5px;padding:3px 6px 3px 8px;border-radius:2px;background:var(--pl);box-shadow:0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px color-mix(in srgb,var(--gt) 35%,transparent);font:700 8px/1 Roboto,sans-serif;letter-spacing:.14em;white-space:nowrap;color:var(--gt);text-shadow:none;opacity:1}
+/* Çözümlü Sınavlar: diğer kitaplarla aynı ritim (madalyon, ad plakası, adet plakası aynı hizada) */
+.kt-raf .kt-kitap .kb-ic{gap:9px}
+.kt-raf .kt-kitap .kb-ic .kb-lo{margin:0}
 .kt-raf .kt-bk.yak .kb-kap{box-shadow:4px 10px 20px rgba(0,0,0,.5)}
 .kt-raf .kt-bk.ac .kb-kap{box-shadow:-6px 6px 14px rgba(0,0,0,.45)}
 

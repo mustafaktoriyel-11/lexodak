@@ -1036,7 +1036,7 @@
   function sureSor(k){
     var dk=Math.max(1,Math.round(k.aktif/60000));SURE={dk:dk,sec:''};
     $('kt-sure-dk').textContent=dk+' dk';
-    $('kt-sure-ac').textContent='“'+(k.ad||'Dosya')+'” açıkken sayaç kapalıydı. Bu süreyi çalışmana ekledik; dersini seç ya da genel çalışma olarak kaydet.';
+    $('kt-sure-ac').textContent='“'+(k.ad||'Dosya')+'” açıkken sayaç kapalıydı. Bu süreyi çalışmana eklemek için dersini seç ya da genel çalışma olarak kaydet; eklemek istemezsen kartı kapat.';
     var L=dersler().filter(function(x){return x!==DIGER;});
     if(k.ders&&k.ders!==DIGER&&L.indexOf(k.ders)<0)L.unshift(k.ders);
     if(k.ders&&L.indexOf(k.ders)>0){L.splice(L.indexOf(k.ders),1);L.unshift(k.ders);}

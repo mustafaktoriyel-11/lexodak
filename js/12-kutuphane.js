@@ -144,8 +144,9 @@
   }
   var KB_OLCU={};
   function kbSigdir(){
-    var l=document.querySelectorAll('#pg-kutuphane .kb-ad'),i;
+    var _t=performance.now(),l=document.querySelectorAll('#pg-kutuphane .kb-ad'),i;
     for(i=0;i<l.length;i++)try{kbTek(l[i]);}catch(e){}
+    if(window.LEX_OLC_IS)LEX_OLC_IS('başlık sığdırma',_t);
   }
   function kbTek(el){
     var ad=el.getAttribute('data-ad');
@@ -402,6 +403,9 @@
     listeEl.innerHTML=l.length?l.map(satirHtml).join(''):'<p class="pm-kucuk kt-yok">Eşleşen dosya yok.</p>';
   }
   function ciz(){
+    var _t=performance.now();try{cizIc();}finally{if(window.LEX_OLC_IS)LEX_OLC_IS('raf çizimi',_t);}
+  }
+  function cizIc(){
     var desteksiz=st.hata||!window.indexedDB;
     $('kt-ekle').hidden=$('kt-ekle2').hidden=desteksiz;
     $('kt-serit').hidden=desteksiz||!!st.acik||!yedekGerek();

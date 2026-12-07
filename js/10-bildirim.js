@@ -19,7 +19,15 @@
     var e=$('ayar-surum');if(!e)return;
     function acik(){try{return localStorage.getItem('lex-deneme')==='1';}catch(x){return false;}}
     var no='';
-    function yaz(){e.textContent=no?('Sürüm '+no+(acik()?' · deneme modu':'')):(acik()?'Deneme modu':'Sürüm');}
+    var rb=$('ayar-rapor');
+    function yaz(){e.textContent=no?('Sürüm '+no+(acik()?' · deneme modu':'')):(acik()?'Deneme modu':'Sürüm');
+      if(rb){rb.style.display=acik()?'':'none';var n=window.LEX_OLCUM?LEX_OLCUM.sayi():0;rb.textContent='Performans raporunu kopyala'+(n?' ('+n+' geçiş)':'');}}
+    /* rapor düğmesi yalnız Deneme modunda görünür (display ile; hidden niteliği sınıf stilince eziliyor) */
+    if(rb)rb.addEventListener('click',function(){var t=window.LEX_OLCUM?LEX_OLCUM.rapor():'Ölçüm yok';
+      function oldu(){rb.textContent='Kopyalandı. Sohbete yapıştırabilirsin.';setTimeout(yaz,2600);}
+      function eski(){var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(x){}document.body.removeChild(ta);oldu();}
+      try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(oldu,eski);else eski();}catch(x){eski();}});
+    b.addEventListener('click',yaz);
     yaz();
     fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/lex-odak-v(\d+)/);if(m){no=m[1];yaz();}}).catch(function(){});
     var n=0,t=0,yz=0;

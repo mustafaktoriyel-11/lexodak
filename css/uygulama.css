@@ -1442,6 +1442,11 @@ body.lv-odak .pm-saat{scale:var(--lvS,1);margin-top:calc(6px + var(--lvM,0px));m
 body.lv-odak .pm-saat .pm-muzik{scale:var(--lvI,1);top:0;right:0}
 .pm-dugmeler .pm-basla,.pm-dugmeler .pm-sifir{transition:padding var(--oeT) var(--oeE),font-size var(--oeT) var(--oeE),max-width var(--oeT) var(--oeE),transform .12s}
 body.lv-odak .pm-dugmeler .pm-basla,body.lv-odak .pm-dugmeler .pm-sifir{padding-top:15px;padding-bottom:15px;font-size:18px;max-width:200px}
+/* kaydırma önizlemesinde (Çalışma'ya dönüş) sayfa, gövde odak sınıfı gelmeden son düzeniyle görünsün */
+#pg-sayac.lv-onz>section.kart:first-of-type{background-color:transparent;box-shadow:none;border-color:transparent}
+#pg-sayac.lv-onz .pm-saat{scale:var(--lvS,1);margin-top:calc(6px + var(--lvM,0px));margin-bottom:calc(16px + var(--lvM,0px))}
+#pg-sayac.lv-onz .pm-saat .pm-muzik{scale:var(--lvI,1);top:0;right:0;opacity:0;visibility:hidden;pointer-events:none}
+#pg-sayac.lv-onz .pm-dugmeler .pm-basla,#pg-sayac.lv-onz .pm-dugmeler .pm-sifir{padding-top:15px;padding-bottom:15px;font-size:18px;max-width:200px}
 @media (min-width:760px){
   #pg-sayac{transition:grid-template-columns var(--oeT) var(--oeE),column-gap var(--oeT) var(--oeE)}
   body.lv-odak:not(.s-program):not(.s-istat):not(.s-mantik):not(.s-mevzuat):not(.s-kutuphane) #pg-sayac{grid-template-columns:minmax(0,1fr) minmax(0,0fr);column-gap:0}
@@ -2164,6 +2169,7 @@ html.mf-gece .uf-s-yazi.tp-hazir .uf-tapinak .tp-e{animation-name:tpKapiG}
 .tp-kutu img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
 .tp-dt{position:absolute;inset:0;pointer-events:none}.tp-dt svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden}
 .tp-gir{animation:tpGir .4s ease-out}
+.tp-eski{z-index:1}.tp-eski-s{opacity:0;transition:opacity .25s ease-out}
 /* 2.5D ana salon katmanları (js/24-tapinak.js, derin*) */
 .tp-kutu.tp-25{overflow:hidden}
 .tp-sz{position:absolute;inset:0;transform:scale(1.015);pointer-events:none}

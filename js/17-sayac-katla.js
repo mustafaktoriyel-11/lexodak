@@ -27,6 +27,18 @@
     }
   }
   window.LV_KATLA=katla;
+  /* Kaydırma önizlemesi: çalışırken sayfadan başka sekmeye geçişte üst bant geri gelir; önizleme sayfasının sonunda duracağı yeri (dy) önceden bulur */
+  window.LV_FARK=function(){
+    var B=document.body,m=$('pm'),hd=document.querySelector('header.ust');
+    if(!m||!B.classList.contains('lv-odak'))return 0;
+    var t0=m.getBoundingClientRect().top,hc=hd&&hd.className,hs=hd&&hd.style.cssText;
+    B.classList.add('oe-olc');B.classList.remove('lv-odak');
+    if(hd&&hd._oeK){hd.classList.remove('oe-kt','oe-kapan');hd.style.height='auto';}
+    var t1=m.getBoundingClientRect().top;
+    if(hd){hd.className=hc;hd.style.cssText=hs;}
+    B.classList.add('lv-odak');void B.offsetWidth;B.classList.remove('oe-olc');
+    return t1-t0;
+  };
   function hedefler(){
     var l=[document.querySelector('header.ust'),document.querySelector('#pg-sayac .pm-mod'),$('pm-domates')];
     var ilk=sy.querySelector('section.kart');
@@ -52,12 +64,39 @@
     saat.style.setProperty('--lvS',S.toFixed(4));saat.style.setProperty('--lvI',(1/S).toFixed(4));saat.style.setProperty('--lvM',((W-B)/2).toFixed(1)+'px');
   }
   var acik=null,maskotsuz=false,OE_EK=150;
+  /* Kaydırma önizlemesi, Çalışma'ya DÖNERKEN: sayaç çalışıyorsa sayfa son (odak) düzeniyle önizlensin; yoksa geçişte kadran/bant sıçrıyordu.
+     Yalnız #pg-sayac'ın kendi içi hazırlanır (başka sekme görünürken genel gövde sınıfına dokunulmaz); dönen değer önizlemenin dikey farkıdır */
+  var onzK=false;
+  window.LV_ONZ=function(){
+    if(innerWidth>=760||acik||!/Duraklat/.test(bb.textContent)||sayacSayfasi())return 0;
+    var B=document.body,m=$('pm'),hd=document.querySelector('header.ust'),hl=hedefler(),i;
+    onzK=true;sy.classList.add('lv-onz');olc();
+    B.classList.add('oe-olc');
+    for(i=0;i<hl.length;i++)if(hl[i]!==hd)katla(hl[i],true,true);
+    maskot();katla(mk,maskotsuz,true);
+    var t0=m.getBoundingClientRect().top,hc=hd&&hd.className,hs=hd&&hd.style.cssText;
+    B.classList.add('lv-odak');if(hd){hd.classList.add('oe-kt','oe-kapan');hd.style.height='0px';hd.style.overflow='hidden';}
+    var t1=m.getBoundingClientRect().top;
+    B.classList.remove('lv-odak');if(hd){hd.className=hc;hd.style.cssText=hs;}
+    void B.offsetWidth;B.classList.remove('oe-olc');
+    return t1-t0;
+  };
+  window.LV_ONZ_BIRAK=function(){   /* sürükleme vazgeçildi: önizleme için yapılan hazırlığı geri al */
+    if(!onzK)return;onzK=false;sy.classList.remove('lv-onz');
+    if(acik)return;var B=document.body,hl=hedefler(),hd=document.querySelector('header.ust');
+    B.classList.add('oe-olc');
+    hl.forEach(function(e){if(e!==hd)katla(e,false,true);});katla(mk,true,true);
+    void B.offsetWidth;B.classList.remove('oe-olc');
+  };
   function sayacSayfasi(){return !/(^|\s)s-(program|istat|mantik|mevzuat|kutuphane)(\s|$)/.test(document.body.className);}
   function guncelle(aninda){
+    if(onzK&&sayacSayfasi()){onzK=false;sy.classList.remove('lv-onz');}   /* önizleme gerçek geçişe devroldu */
     var on=/Duraklat/.test(bb.textContent)&&sayacSayfasi();
     if(on===acik)return;var ilk=acik===null;acik=on;
     if(on)olc();
     var hl=hedefler(),B=document.body,fl=on&&!aninda&&!ilk&&sure(),r0=fl?saat.getBoundingClientRect():null;
+    /* Sekme değişimi (aninda): geçişsiz ve tek karede uygula; yoksa üst bant/boşluk 620 ms boyunca açılıp kapanarak diğer sekmeyi zıplatıyordu */
+    var sess=!!aninda&&!ilk;if(sess)B.classList.add('oe-olc');
     /* Kapanırken: önce son (dinlenme) yerleşiminde, geçişsiz ve TÜM hedefler açıkken ölç (FLIP).
        Sırayla/geçiş sürerken ölçmek 0fr sütununda şişmiş yükseklik veriyordu -> kadran aşağı kaçıp yukarı sıçrıyordu. */
     if(!on&&!aninda&&!ilk&&sure()){
@@ -77,6 +116,7 @@
       if((Math.abs(dx)>.5||Math.abs(dy)>.5)&&saat.animate){   /* Web Animations: stil yeniden hesaplatmadan, yalnız ötelemeyi oynatır (takılma olmasın) */
         try{if(saat._flA)saat._flA.cancel();var cs=getComputedStyle(document.documentElement);
           saat._flA=saat.animate([{translate:dx.toFixed(1)+'px '+dy.toFixed(1)+'px'},{translate:'0px 0px'}],{duration:sure(),easing:(cs.getPropertyValue('--oeE')||'ease').trim()||'ease'});}catch(_){}}}
+    if(sess){void B.offsetWidth;B.classList.remove('oe-olc');}
     if(on&&!ilk&&!aninda)window.scrollTo({top:0,behavior:az.matches?'auto':'smooth'});
   }
   new MutationObserver(function(){guncelle(false);}).observe(bb,{childList:true,characterData:true,subtree:true});

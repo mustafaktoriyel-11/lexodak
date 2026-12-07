@@ -335,7 +335,8 @@
     hedef=SIRA[j];hEl=sayfaEl(hedef);
     if(window.MF_HAZIRLA)window.MF_HAZIRLA(hedef);
     var pad=parseFloat(getComputedStyle(m).paddingLeft)||0;
-    hEl.classList.add('onizle');hEl.style.top=window.scrollY+'px';var mevcut=m.clientWidth-2*pad;hEl.style.left=(pad+yon*window.innerWidth)+'px';hEl.style.width=mevcut+'px';hEl.style.opacity='0';
+    var ldy=hedef!=='sayac'?(window.LV_FARK?LV_FARK():0):(window.LV_ONZ?LV_ONZ():0);   /* çalışma düzeninden çıkarken bant/boşluk geri gelir: önizleme son yerine otursun */
+    hEl.classList.add('onizle');hEl.style.top=(window.scrollY+ldy)+'px';var mevcut=m.clientWidth-2*pad;hEl.style.left=(pad+yon*window.innerWidth)+'px';hEl.style.width=mevcut+'px';hEl.style.opacity='0';
     /* Ufuk'a ilk giriş: perde henüz yok; sürükleme önizlemesinde sahne görünmesin (geçiş bitince perde ilk karede kurulur) */
     if(hedef==='mantik'&&window.LEX_PERDE&&LEX_PERDE.bekliyor())hEl.style.visibility='hidden';
     /* kaydırma boyunca kayan kap ve iki sayfa kendi katmanında, will-change ile: yoksa tarayıcı yazı keskin kalsın diye kayan içeriği
@@ -366,7 +367,7 @@
     var gec=hedef&&(Math.abs(dx)>W*.25||(Math.abs(hiz)>.45&&Math.abs(dx)>30&&(hiz<0)===(dx<0)));
     if(az){if(gec&&window.MF_SAYFA){if(window.LEX_GERI)LEX_GERI.sekme(hedef);window.MF_SAYFA(hedef);}temizle();return;}
     mesgul=true;
-    if(!gec){ciz(0,'transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s ease');setTimeout(function(){temizle();mesgul=false;},320);return;}
+    if(!gec){ciz(0,'transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s ease');setTimeout(function(){if(window.LV_ONZ_BIRAK)LV_ONZ_BIRAK();temizle();mesgul=false;},320);return;}
     var git=hedef,sure=Math.max(180,Math.min(340,(W-Math.abs(dx))/Math.max(.8,Math.abs(hiz))));
     ciz(-yon*W,'transform '+sure+'ms cubic-bezier(.25,.8,.25,1),opacity '+sure+'ms ease');
     setTimeout(function(){
@@ -374,7 +375,7 @@
       mesgul=false;
     },sure+20);
   },{passive:true});
-  document.addEventListener('touchcancel',function(){if(iz&&kilit==='x'){ciz(0,'transform .25s ease-out,opacity .25s');setTimeout(temizle,270);}iz=false;},{passive:true});
+  document.addEventListener('touchcancel',function(){if(iz&&kilit==='x'){ciz(0,'transform .25s ease-out,opacity .25s');setTimeout(function(){if(window.LV_ONZ_BIRAK)LV_ONZ_BIRAK();temizle();},270);}iz=false;},{passive:true});
 })();
 
 // ================= ISTATISTIK GRAFIKLERI =================

@@ -218,7 +218,7 @@
     for(var i=0;i<n;i++){var y=Math.round(out[i]*32767);pcm[i]=y>32767?32767:(y<-32768?-32768:y);}
     return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
   }
-  var tutA=null,zilA=null,tutBiz=false,tutDis=false,wac=null,wosc=null;
+  var tutA=null,zilA=null,zilB=null,zilK=0,zilN=0,tutBiz=false,tutDis=false,wac=null,wosc=null;
   // Yedek uyanik tutucu: Web Audio. Android'e "muzik caliyor" demez, YouTube gibi uygulamalari durdurmaz.
   function waHazir(){try{if(!wac){var C=window.AudioContext||window.webkitAudioContext;if(C)wac=new C();}}catch(e){}}
   function waBaslat(){
@@ -248,13 +248,16 @@
       [0,0.35,0.7].forEach(function(dt,k){var f=[880,1047,1319][k],b=Math.round(dt*sr);
         for(var i=0;i<sr&&b+i<n;i++){var t=i/sr,env=t<0.02?t/0.02:Math.exp(-(t-0.02)*6);o[b+i]+=Math.sin(6.2832*f*t)*env*0.3;}});
       return wavUrl(sr,o);}
-    // Lex alarm sesi (2,85 sn, ses/alarm/lex-alarm.m4a); hata olursa sentezlenmis zile dus
-    zilA=new Audio('ses/alarm/lex-alarm.m4a');zilA.preload='auto';
-    zilA.addEventListener('error',function(){if(zilA&&!zilA._yedek){zilA._yedek=1;zilA.src=yedekUrl();try{zilA.load();}catch(e){}}});
-    // ilk dokunusta sessizce bir kez calip kilidi ac (sonradan arka planda calabilsin)
-    zilA.muted=true;var p=zilA.play();
-    if(p&&p.then)p.then(function(){if(zilA.muted){zilA.pause();zilA.currentTime=0;zilA.muted=false;}}).catch(function(){zilA.muted=false;});
-    else zilA.muted=false;
+    // Lex alarm sesi (~4,5 sn dogal kuyruklu, ses/alarm/lex-alarm.m4a); hata olursa sentezlenmis zile dus.
+    // Iki Audio elemani sirayla (ping-pong) calinir: sonraki tekrar baslarken onceki kuyrugu kesilmez.
+    function yap(){var a=new Audio('ses/alarm/lex-alarm.m4a');a.preload='auto';
+      a.addEventListener('error',function(){if(!a._yedek){a._yedek=1;a.src=yedekUrl();try{a.load();}catch(e){}}});
+      // ilk dokunusta sessizce bir kez calip kilidi ac (sonradan arka planda calabilsin)
+      a.muted=true;var p=a.play();
+      if(p&&p.then)p.then(function(){if(a.muted&&!a._cal){a.pause();a.currentTime=0;a.muted=false;}}).catch(function(){a.muted=false;});
+      else a.muted=false;
+      return a;}
+    zilA=yap();zilB=yap();
   }
   function bildir(B,M){
     try{if(document.hidden&&'Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker){
@@ -267,13 +270,13 @@
     var B=ozelB||(odakti?T.bitOdak:T.bitMola),M=ozelM||(odakti?(uzun?T.bitOdakU:T.bitOdakM):T.bitMolaM);
     $('alarm-b').textContent=B;$('alarm-p').textContent=M;$('alarm-pr').hidden=true;
     $('alarm').classList.add('acik');
-    alarmBit=Date.now()+120000;
+    alarmBit=Date.now()+120000;zilN=0;
     function tur(){
       if(Date.now()>alarmBit){alarmDurdur();return;}
       zil();
       if(navigator.vibrate)navigator.vibrate([300,150,300,150,300,150,300,150,300,150,300,150,300]);
     }
-    tur();alarmT=setInterval(tur,3000);tutGuncelle();
+    tur();alarmT=setInterval(tur,4200);tutGuncelle();
     bildir(B,M);alarmN=setInterval(function(){if(document.hidden)bildir(B,M);},2000);
   }
   function prKutu(o){var k=$('alarm-pr');if(!o){k.hidden=true;return;}k.hidden=false;k.classList.toggle('tamam',o.yz>=100);$('alarm-pr-y').textContent=o.yz>=100?'✓ Tamam':'%'+o.yz;$('alarm-pr-bar').style.width=o.yz+'%';$('alarm-pr-t').textContent=o.ayr;}
@@ -287,14 +290,16 @@
   function alarmDurdur(yeniden){
     clearInterval(alarmT);clearInterval(alarmN);alarmT=alarmN=null;
     if(navigator.vibrate)navigator.vibrate(0);
-    if(zilA&&!zilA.muted){try{zilA.pause();}catch(e){}}
+    [zilA,zilB].forEach(function(a){if(a&&(!a.muted||a._cal)){try{a.pause();}catch(e){}a._cal=0;}});zilN=0;
     var a=$('alarm');if(a)a.classList.remove('acik','sakin');
     try{if(navigator.serviceWorker)navigator.serviceWorker.ready.then(function(r){r.getNotifications({tag:'lex-odak'}).then(function(ns){ns.forEach(function(n){n.close();});});});}catch(e){}
     if(yeniden!==true)tutGuncelle();
   }
   $('alarm-tamam').addEventListener('click',alarmDurdur);
   function zil(){
-    try{zilHazir();zilA.muted=false;zilA.currentTime=0;var p=zilA.play();if(p&&p.catch)p.catch(zilEski);}catch(e){zilEski();}
+    try{zilHazir();var a=zilK?zilB:zilA;zilK^=1;
+      // kademeli ses: .4 → .6 → .8 → 1 (ilk 4 tekrar)
+      a._cal=1;a.muted=false;a.volume=[.4,.6,.8,1][Math.min(zilN,3)];zilN++;a.currentTime=0;var p=a.play();if(p&&p.catch)p.catch(zilEski);}catch(e){zilEski();}
   }
   function zilEski(){
     try{var C=window.AudioContext||window.webkitAudioContext,ac=new C(),t=ac.currentTime;

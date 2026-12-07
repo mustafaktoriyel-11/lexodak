@@ -1,4 +1,4 @@
-# Lex Odak · alarm sesi adayları (2,85 sn) — gerçek örneklerle (VSCO-2 CE, CC0), D majör/D Dorian
+# Lex Odak · alarm sesi adayları (B: doğal kuyruklu, ≈4 sn) — gerçek örneklerle (VSCO-2 CE, CC0), D majör/D Dorian
 #   python3 alarm.py [çıktı_klasörü]     (varsayılan /home/claude/alarm)  → lex-alarm-A-fiat.{m4a,ogg}, lex-alarm-B-ufuk.{m4a,ogg}
 #   Seçilen: B → ses/alarm/lex-alarm.m4a (uygulama zili) ve android-ayar/res/raw/lex_alarm.ogg (Android bildirim sesi); --yayin ile doğrudan oraya da yazar
 # Gereken: numpy, scipy, ffmpeg (örnekleri ffmpeg çözer; soundfile/librosa gerekmez). VSCO yolu: ortam değişkeni VSCO (varsayılan /home/claude/muzik/vsco).
@@ -17,8 +17,9 @@ OUT = args[0] if args else '/home/claude/alarm'
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(OUT, exist_ok=True)
 NR = np.random.default_rng(5)
-LEN = 2.85            # sn
-FADE = 0.35           # sn
+LEN = 8.0             # sn (üst sınır; gerçek bitiş -60 dB eşiğinde aranır)
+FADE = 0.04           # sn (yalnız gerçek sonda 40 ms)
+ESIK = -60            # dB: kuyruk bu seviyenin altına inince kırp
 TEPE = -1.3           # dBFS (kodek aşımından sonra kodlanmış dosyalar ≈ -1 dBFS)
 
 def yukle(f):
@@ -103,7 +104,10 @@ def yank(x, rt=1.5, wet=0.28):
 def bitir(bus, ad):
     x = bus[:int(LEN * SR)].copy()
     x = np.stack([sosfilt(butter(2, 220, 'high', fs=SR, output='sos'), x[:, c]) for c in (0, 1)], 1)  # telefon: derin bas yok
-    k = int(FADE * SR); x[-k:] *= (np.cos(np.linspace(0, np.pi / 2, k)) ** 2)[:, None]
+    # doğal kuyruk: sert kesme yok; tepe-göreli -60 dB altına inen son noktada kırp, 40 ms yumuşat
+    e = np.abs(x).max(1); son = int(np.nonzero(e > 10 ** (ESIK / 20) * e.max())[0][-1]) + 1
+    k = int(FADE * SR); x = x[:son + k]
+    x[-k:] *= (np.cos(np.linspace(0, np.pi / 2, k)) ** 2)[:, None]
     x[:int(0.002 * SR)] *= np.linspace(0, 1, int(0.002 * SR))[:, None]
     x *= 10 ** (TEPE / 20) / np.abs(x).max()
     # tepe kısa vuruşlardan geliyorsa RMS düşük kalır: yumuşak sıkıştırma (tanh), sonra yeniden tepe -1 dB
@@ -172,7 +176,7 @@ def alarm_B():
     return b
 
 if __name__ == '__main__':
-    for ad, fn, rt, wet in (('lex-alarm-A-fiat', alarm_A, 1.4, 0.25), ('lex-alarm-B-ufuk', alarm_B, 1.8, 0.30)):
+    for ad, fn, rt, wet in (('lex-alarm-A-fiat', alarm_A, 1.4, 0.25), ('lex-alarm-B-ufuk', alarm_B, 1.5, 0.30)):
         x = yank(fn(), rt, wet)
         x = bitir(x, ad)
         yaz(x, ad)

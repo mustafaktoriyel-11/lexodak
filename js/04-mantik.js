@@ -324,8 +324,8 @@
     if(hEl){hEl.style.transition=sEl.style.transition;hEl.style.opacity=String(Math.min(1,p*1.25));}
   }
   function temizle(){
-    m.style.transition='';m.style.transform='';
-    if(sEl){sEl.style.opacity='';sEl.style.transition='';}
+    m.style.transition='';m.style.transform='';m.style.willChange='';
+    if(sEl){sEl.style.opacity='';sEl.style.transition='';sEl.style.willChange='';}
     if(hEl){hEl.classList.remove('onizle');hEl.style.cssText='';}
     hEl=sEl=hedef=null;
   }
@@ -336,6 +336,9 @@
     if(window.MF_HAZIRLA)window.MF_HAZIRLA(hedef);
     var pad=parseFloat(getComputedStyle(m).paddingLeft)||0;
     hEl.classList.add('onizle');hEl.style.top=window.scrollY+'px';var mevcut=m.clientWidth-2*pad;hEl.style.left=(pad+yon*window.innerWidth)+'px';hEl.style.width=mevcut+'px';hEl.style.opacity='0';
+    /* kaydırma boyunca kayan kap ve iki sayfa kendi katmanında, will-change ile: yoksa tarayıcı yazı keskin kalsın diye kayan içeriği
+       her karede yeniden rasterlar (Kütüphane'nin deri kapak/ahşap rafı gibi pahalı sayfada girişte ve çıkışta belirgin takılma). temizle() kaldırır */
+    m.style.willChange='transform';hEl.style.willChange='opacity';if(sEl)sEl.style.willChange='opacity';
     // max-width + margin:auto (genis ekranda ortalanan sayfalar): mutlak konumlu onizleme de ayni sekilde ortalansin, yoksa gecis sonunda yana sicrar
     var gw=hEl.getBoundingClientRect().width;if(gw>0&&gw<mevcut-.5)hEl.style.left=(pad+yon*window.innerWidth+(mevcut-gw)/2)+'px';
   }

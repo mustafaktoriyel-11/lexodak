@@ -220,6 +220,9 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../lex-odak-test.apk
+          # Play denetimi: hedef API ve izinler derleme günlüğüne yazılır
+          AAPT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)aapt
+          echo "== PLAY DENETIM =="; $AAPT dump badging ../lex-odak-test.apk | grep -E "^package:|sdkVersion|targetSdkVersion|uses-permission" || true; echo "== SON =="
 
       - name: Yayın paketi (AAB, Play için)
         working-directory: android

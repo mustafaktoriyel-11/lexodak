@@ -1,6 +1,6 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 7 Aralık 2026 (akşam) · Son web/APK sürümü: **v321**
+Tarih: 7 Aralık 2026 (akşam) · Son web/APK sürümü: **v322**
 
 ## SONRAKİ OTURUM: kapsamlı renk + performans taraması, sonra Play hazırlığı
 Son sürüm **v308** (web ve test APK yayında). 7 Aralık'ta v289–v308 yapıldı (ayrıntı aşağıda, sürüm maddelerinde).
@@ -129,6 +129,7 @@ Aşağıdaki "Yayından önce yapılacaklar" listesi, ilk adım yükleme anahtar
 - **v321 Ekran yönü** (Mustafa: A seçeneği): telefonda (smallestScreenWidthDp < 600) uygulama her yerde dikey, tablette serbest. `android.yml` MainActivity `onCreate`'te `setRequestedOrientation(PORTRAIT)` (tablet Android 10 olduğu için Android 16+ büyük ekran kuralına güvenilmedi). `24-tapinak.js` `yonAc` Capacitor'da çalışmaz (önceden tapınak `lock('any')` yapıyor, çıkıştaki dikey kilit yalnız kurulu PWA'da çalıştığı için APK'da telefon dönebilir kalıyordu). Not: 8 Ara sabahı A35'te görülen yeşil çerçeve Android'in geçici uyumluluk (küçültülmüş pencere) görünümüydü; uygulamayı yeniden açınca düzeldi, kodla ilgisi yok. Mustafa test APK'larını her seferinde silip kuruyor; Play öncesi bir kez üzerine kurarak güncelleme/veri korunması denenecek.
 - **Tablet düzeltmesi (8 Ara):** tablet aslında Samsung SM-X406B, **Android 16** (APK WebView 158), 1408x880 @1.5 yatay. Önceki "Android 10; K" raporu Chrome'un kısaltılmış kullanıcı aracısıydı (tarayıcı/PWA), Android sürümünü göstermez. Gerçek Android 10 cihaz yalnız J8 (SM-J810F). Tablet v321 raporu: sekme geçişleri 18–150 ms (çoğu ≤50), odalar 17–151 ms, sayaç katlama 19–87 ms, uzun görev en çok 73 ms; yön kilidi tablette serbest kaldı (yatay rapor).
 - **Performans taraması sonucu (8 Ara):** üç cihaz da kabul edilebilir; kapanış önerildi, sıradaki iş Play hazırlığı.
+- **v322** Yalnız sürüm artışı: güncelleme testi (v321 üzerine silmeden kurulum; kayıtlar, okul/rozet, ayarlar, Kütüphane PDF'leri korunuyor mu).
 - APK derlemesi Maven 429 ile düşerse kod sorunu değil: `gh run rerun <id> --failed`.
 
 ## Derleme düzeni (hazır)

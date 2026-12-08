@@ -2498,7 +2498,7 @@ var SEKIL = (function () {
     await dsUret(d,t);
     if(d.mod==='indir'&&DS===d){
       $('kt-ds-paylas').hidden=true;if(d.oto)$('kt-ds-hazir').hidden=true;
-      if(d.dosya){var so2=await dosyaKaydet(d.dosya,d.dosya.name,d.dosya.type);if(so2==='tamam'&&DS===d)dsKapat();}
+      if(d.dosya){dsDurum('Kaydediliyor…',1);var so2=await dosyaKaydet(d.dosya,d.dosya.name,d.dosya.type);if(DS===d)dsKapat();}
       else if(d.oto&&DS===d){d.oto=false;$('kt-ds-sec').hidden=false;}
     }
   }
@@ -2602,7 +2602,7 @@ var SEKIL = (function () {
       }
       if(d.iptal||DS!==d)return;
       dsDurum('Hazır: '+d.dosya.name+' · '+boyutYaz(d.dosya.size),1);
-      $('kt-ds-hazir').hidden=false;
+      $('kt-ds-hazir').hidden=d.mod==='indir';
       $('kt-ds-paylas').hidden=!(window.Capacitor||(navigator.canShare&&navigator.share&&navigator.canShare({files:[d.dosya]})));
     }catch(e){
       if(DS===d)dsDurum('Hazırlanamadı. Dosya çok büyük ya da bozuk olabilir.',0);
@@ -2632,7 +2632,7 @@ var SEKIL = (function () {
         var mb=null;try{mb=await metinliPdf(d,pdf,liste,notlarM);}catch(e){mb=null;}
         if(d.iptal||DS!==d)return;
         if(mb){d.dosya=new File([mb],ad+' (notlu).pdf',{type:'application/pdf'});
-          dsDurum('Hazır: '+d.dosya.name+' · '+boyutYaz(d.dosya.size),1);$('kt-ds-hazir').hidden=false;
+          dsDurum('Hazır: '+d.dosya.name+' · '+boyutYaz(d.dosya.size),1);$('kt-ds-hazir').hidden=d.mod==='indir';
           $('kt-ds-paylas').hidden=!(window.Capacitor||(navigator.canShare&&navigator.share&&navigator.canShare({files:[d.dosya]})));return;}
       }
       var S=[];
@@ -2647,7 +2647,7 @@ var SEKIL = (function () {
       else d.dosya=new File([pdfYap(S)],ad+' (notlu).pdf',{type:'application/pdf'});
       S=null;
       dsDurum('Hazır: '+d.dosya.name+' · '+boyutYaz(d.dosya.size),1);
-      $('kt-ds-hazir').hidden=false;
+      $('kt-ds-hazir').hidden=d.mod==='indir';
       $('kt-ds-paylas').hidden=!(window.Capacitor||(navigator.canShare&&navigator.share&&navigator.canShare({files:[d.dosya]})));
     }catch(e){
       if(DS===d)dsDurum('Hazırlanamadı. Dosya çok büyük ya da bozuk olabilir.',0);

@@ -46,6 +46,7 @@ Renk + performans taraması **kapandı** (7–8 Aralık, v309–v322; ayrıntı 
 - Kütüphane güncelleme sonrası ilk girişte başlık sığdırma ~315 ms (önbellek `sv` sürüm değişince geçersiz; `fp` yeterli olabilir, `sv`'yi anahtardan çıkarmak düşünülebilir).
 
 ### 3) Açık kalan küçük işler (Play'i bekletmez)
+- **Sayaç tablosu otomatik temizlik (Apps Script) — Mustafa istedi, ileride yapılacak (8 Ara).** Gizlilik metni ve `/veri-silme/` "sayaç kayıtları en fazla 12 ay tutulur" diyor (v324). Şimdilik Mustafa yılda en az bir kez tabloyu toplu silecek. Yapılacak: `panel-arac/apps-script-tam.gs` tablosuna zaman tetikleyicili (ayda bir) fonksiyon; zaman damgası sütunu 12 aydan eski satırları siler. Aynısı MF Odak sayaç tablosu için de (odak deposu PLAY-DEVIR.md). Mustafa telefonda yapıştıracak, adım adım anlat.
 - **Arka planda süre bitince ses/bildirim yok** (yalnız titreşim, v300). MF Odak'taki gibi `d.bitis`'e yeni kanalla (`sure-bitti-2`, `sound:'lex_alarm.ogg'`, dosya APK'da hazır) yerel bildirim eklenebilir. Mustafa'ya sorulmadı.
 - **Bildirimden açılışta tam açılış animasyonu bir an görünebilir** (v296, yalnız JS çözümü). Kesin çözüm MainActivity'de bayrak (android.yml heredoc).
 - **Sayaç çalışırken durum çubuğunda alarm saati simgesi** (v300, `setAlarmClock`). Mustafa'ya söylendi, itiraz etmedi.

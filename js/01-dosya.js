@@ -8,15 +8,30 @@
     a.href=u;a.download=ad;a.style.display='none';document.body.appendChild(a);a.click();
     setTimeout(function(){try{a.remove();}catch(_){}URL.revokeObjectURL(u);},30000);
   }
-  // Uygulamada dosyayı telefonun Belgeler/Lex Odak klasörüne kalıcı kaydet (Drive/Dosyalarım paylaşımda arka planda okuyamıyor). Söz: {yol, uri}
+  // Uygulamada dosyayı telefonun İndirilenler/Lex Odak klasörüne kalıcı kaydet (Drive/Dosyalarım paylaşımda arka planda okuyamıyor). Söz: {yol, uri}
+  // Android 10+: yerel LexDosya eklentisi (MediaStore.Downloads, izin gerekmez). Android 7-9: Filesystem eklentisi (Belgeler/Lex Odak).
+  async function kaydetMediaStore(N,blob,ad){
+    var mime=blob.type||'application/octet-stream',id=null;
+    try{
+      var a=await N.ac({ad:ad,mime:mime});id=a&&a.id;if(!id)throw new Error('Dosya açılamadı');
+      var PARCA=3*1024*1024;
+      for(var o=0;o<Math.max(1,blob.size);o+=PARCA)await N.yaz({id:id,veri:await b64(blob.slice(o,o+PARCA))});
+      var s=await N.bitir({id:id});id=null;
+      return {yol:s.yol,uri:s.uri};
+    }catch(e){if(id){try{await N.iptal({id:id});}catch(x){}}throw e;}
+  }
   window.LEX_DOSYA_KAYDET=async function(blob,ad){
-    var P=window.Capacitor&&window.Capacitor.Plugins,Fs=P&&P.Filesystem;if(!Fs)throw new Error('Dosya sistemi yok');
-    ad=temiz(ad);
+    var P=window.Capacitor&&window.Capacitor.Plugins;ad=temiz(ad);
+    var N=P&&P.LexDosya;
+    if(N&&N.ac){
+      try{return await kaydetMediaStore(N,blob,ad);}
+      catch(e){if(!(e&&(e.code==='ESKI'||/UNIMPLEMENTED|not implemented/i.test(String(e.code||e.message||'')))))throw e;}
+    }
+    var Fs=P&&P.Filesystem;if(!Fs)throw new Error('Dosya sistemi yok');
     try{if(Fs.checkPermissions){var iz=await Fs.checkPermissions();if(iz&&iz.publicStorage&&iz.publicStorage!=='granted'&&Fs.requestPermissions)await Fs.requestPermissions();}}catch(e){}
-    var PARCA=3*1024*1024,parca=[];
-    for(var o=0;o<Math.max(1,blob.size);o+=PARCA)parca.push(await b64(blob.slice(o,o+PARCA)));
-    /* Android 11+: aynı adlı dosya uygulamanın önceki bir kurulumundan (ya da başka uygulamadan) kalmışsa üzerine yazılamaz ("izin yok").
-       Bu yüzden ad doluysa ya da yazma reddedilirse "ad (2).pdf", "ad (3).pdf"… denenir. */
+    var PARCA2=3*1024*1024,parca=[];
+    for(var o=0;o<Math.max(1,blob.size);o+=PARCA2)parca.push(await b64(blob.slice(o,o+PARCA2)));
+    /* Android 7-9: aynı adlı dosya varsa "ad (2).pdf", "ad (3).pdf"… denenir. */
     var nk=ad.lastIndexOf('.'),kok=nk>0?ad.slice(0,nk):ad,uz=nk>0?ad.slice(nk):'',son=null;
     for(var i=1;i<=30;i++){
       var dad=i===1?ad:kok+' ('+i+')'+uz,dyol='Lex Odak/'+dad;

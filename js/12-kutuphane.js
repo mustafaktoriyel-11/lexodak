@@ -665,15 +665,17 @@
       bildir('Silindi.');await yenile();
     }catch(e){bildir(hataMesaji(e),true);}
   }
-  // dosyayı kaydet: Android'de Belgeler/Lex Odak, web'de doğrudan indirme. Söz: 'tamam' | 'iptal' | 'hata'
+  // dosyayı kaydet: Android'de İndirilenler/Lex Odak (Android 7-9: Belgeler/Lex Odak), web'de doğrudan indirme. Söz: 'tamam' | 'iptal' | 'hata'
+  function nedenKisa(e){var t=String(e&&(e.message||e.errorMessage||e)||'bilinmeyen hata').replace(/\s+/g,' ').replace(/^(Error|Exception):\s*/i,'').trim();return t.slice(0,70);}
   async function dosyaKaydet(blob,ad,mime){
     if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.LEX_DOSYA_KAYDET){
       try{var k=await window.LEX_DOSYA_KAYDET(blob,ad);bildir('İndirildi · '+k.yol);return 'tamam';}
       catch(e){
+        bildir('Kaydedilemedi ('+nedenKisa(e)+'). Paylaş ile gönderebilirsin.',true);
         var so2=await window.LEX_DOSYA(blob,ad,mime,null,{baslik:ad});
-        if(so2==='paylasildi'){bildir('Belgeler klasörüne yazılamadı; paylaşım penceresinden kaydedebilirsin.');return 'tamam';}
+        if(so2==='paylasildi')return 'tamam';
         if(so2==='iptal')return 'iptal';
-        bildir('Kaydedilemedi.',true);return 'hata';
+        return 'hata';
       }
     }
     var so=await window.LEX_DOSYA(blob,ad,mime,null,{baslik:ad,indir:true});
@@ -2490,7 +2492,7 @@ var SEKIL = (function () {
       d.addEventListener('click',function(){d.remove();});gr.appendChild(d);setTimeout(function(){if(d.parentNode)d.remove();},9000);},1500);
   }
   $('kt-ds-ac').addEventListener('click',function(){if(G){var g=G;if(CZ.acik){cizKapat(false);setTimeout(function(){if(G===g)dsAc(g.m,g);},350);}else dsAc(g.m,g);}});
-  $('kt-di-ac').addEventListener('click',function(){if(G){var g=G;if(CZ.acik){cizKapat(false);setTimeout(function(){if(G===g)dsAc(g.m,g,'indir');},350);}else dsAc(g.m,g,'indir');}});
+  $('kt-di-ac').addEventListener('click',function(){if(G){var g=G;if(CZ.acik){cizKapat(false);setTimeout(function(){if(G===g)dsAc(g.m,g,'indir',true);},350);}else dsAc(g.m,g,'indir',true);}});
   async function dsSec(d,t){
     if(!d||d.calis)return;
     await dsUret(d,t);
@@ -3920,7 +3922,7 @@ var SEKIL = (function () {
     el.querySelector('[data-t="kapat"]').focus();
     sbTamCiz();
   }
-  /* İndir: paylaşım penceresi açmadan doğrudan kaydeder. Uygulamada Belgeler › Lex Odak klasörüne, web'de tarayıcının indirilenlerine. */
+  /* İndir: paylaşım penceresi açmadan doğrudan kaydeder. Uygulamada İndirilenler › Lex Odak klasörüne, web'de tarayıcının indirilenlerine. */
   /* düğme kendi durumunu gösterir: dönen halka (hazırlanıyor) → yeşil tik (indirildi) / kırmızı (olmadı), 2,5 sn sonra eski hâline döner */
   var SB_DK={
     tik:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -3950,10 +3952,10 @@ var SEKIL = (function () {
       if(sbYerel()&&window.LEX_DOSYA_KAYDET){
         try{var k=await window.LEX_DOSYA_KAYDET(blob,ad);ok=true;bildir('PDF indirildi · '+k.yol);}
         catch(e){
-          // Belgeler klasörüne yazılamadı: paylaşım penceresiyle kaydetme yolu açılır (Dosyalarım/Drive'a kaydet)
-          var neden=String(e&&(e.message||e)||'').slice(0,80);
+          // klasöre yazılamadı: nedenini söyle, paylaşım penceresiyle kaydetme yolu açılır (Dosyalarım/Drive'a kaydet)
+          var neden=nedenKisa(e);bildir('Kaydedilemedi ('+neden+'). Paylaş ile gönderebilirsin.',true);
           var so2=await window.LEX_DOSYA(blob,ad,'application/pdf',null,{baslik:sbBaslik().t+' - Odak Okuma'});
-          if(so2==='paylasildi'){ok=true;bildir('Belgeler klasörüne yazılamadı; paylaşım penceresinden kaydedebilirsin.');}
+          if(so2==='paylasildi')ok=true;
           else if(so2==='iptal')ok=null;
           else bildir('PDF kaydedilemedi'+(neden?' ('+neden+')':'')+'.',true);
         }

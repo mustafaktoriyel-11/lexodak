@@ -132,6 +132,8 @@ jobs:
           # Alarm titreşimi: USAGE_ALARM + AlarmManager.setAlarmClock (sessiz modda, arka planda, ekran kapalıyken de; tam zamanlı alarm izni gerekmez)
           cp android-ayar/LexTitresimPlugin.java "$D/LexTitresimPlugin.java"
           cp android-ayar/LexTitresimAlici.java "$D/LexTitresimAlici.java"
+          # Dosya kaydı: İndirilenler/Lex Odak'a MediaStore ile yazar (Android 10+, izin gerekmez; Filesystem+Documents Android 11+'da reddediliyordu)
+          cp android-ayar/LexDosyaPlugin.java "$D/LexDosyaPlugin.java"
           # Durum çubuğu bildirim simgesi (tek renkli Lex Odak siluet); capacitor.config.json LocalNotifications.smallIcon bunu kullanır
           mkdir -p android/app/src/main/res/drawable
           cp android-ayar/res/drawable/ic_stat_lexodak.xml android/app/src/main/res/drawable/ic_stat_lexodak.xml
@@ -159,6 +161,7 @@ jobs:
                   registerPlugin(EkranDurumPlugin.class);
                   registerPlugin(MetinTanimaPlugin.class);
                   registerPlugin(LexTitresimPlugin.class);
+                  registerPlugin(LexDosyaPlugin.class);
                   super.onCreate(savedInstanceState);
                   // telefonda (en kısa kenar < 600dp) uygulama hep dikey; tablette yön serbest
                   if (getResources().getConfiguration().smallestScreenWidthDp < 600)

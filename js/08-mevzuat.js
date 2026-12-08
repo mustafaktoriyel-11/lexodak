@@ -64,7 +64,7 @@
   function favCiz(){
     var el=$('mv-fav');if(!el)return;var a=favOku(),N=notlar(),nk=Object.keys(N).sort(function(x,y){return N[y][1]-N[x][1];});
     if($('mv-ara').value.trim()){el.innerHTML='';return;}
-    if(!a.length&&!nk.length){el.innerHTML='<p class="pm-kucuk mv-fav-ip">☆ Bir maddenin yanındaki yıldıza dokunursan favorilerine eklenir; kalem simgesiyle maddeye kendi notunu yazabilirsin. Notlar yalnız bu telefonda kalır.</p>';return;}
+    if(!a.length&&!nk.length){el.innerHTML='<p class="pm-kucuk mv-fav-ip">☆ Bir maddenin yanındaki yıldıza dokunursan favorilerine eklenir; kalem simgesiyle maddeye kendi notunu yazabilirsin. Notlar yalnız bu cihazda kalır.</p>';return;}
     if(favSek==='fav'&&!a.length)favSek='not';if(favSek==='not'&&!nk.length)favSek='fav';
     var gl={};a.forEach(function(x){gl[x[0]]=1;});nk.forEach(function(x){gl[x.split('|')[0]]=1;});
     indeks().then(function(l){return Promise.all(Object.keys(gl).map(function(no){return kanun(no).catch(function(){});})).then(function(){return l;});}).then(function(l){
@@ -191,7 +191,7 @@
   function notHtml(no,n){var t=no?notAl(no,n):'';return t?'<div class="mv-not" data-no="'+esc(no)+'" data-n="'+esc(n)+'">'+esc(t)+'</div>':'';}
   function notAc(art,no,n){
     if(art.querySelector('.mv-not-d'))return;var v=art.querySelector('.mv-not');if(v)v.remove();
-    art.insertAdjacentHTML('beforeend','<div class="mv-not-d"><textarea class="lex-in mv-not-t" placeholder="Bu maddeye notun: hocanın vurguladığı nokta, örnek olay, sınavda çıktı…" maxlength="4000"></textarea><div class="mv-not-a"><small>Otomatik kaydedilir · yalnız bu telefonda</small>'+(notAl(no,n)?'<button type="button" class="sil">Sil</button>':'')+'<button type="button" class="ok">Bitti</button></div></div>');
+    art.insertAdjacentHTML('beforeend','<div class="mv-not-d"><textarea class="lex-in mv-not-t" placeholder="Bu maddeye notun: hocanın vurguladığı nokta, örnek olay, sınavda çıktı…" maxlength="4000"></textarea><div class="mv-not-a"><small>Otomatik kaydedilir · yalnız bu cihazda</small>'+(notAl(no,n)?'<button type="button" class="sil">Sil</button>':'')+'<button type="button" class="ok">Bitti</button></div></div>');
     var d=art.querySelector('.mv-not-d'),ta=d.querySelector('textarea'),z=null;ta.value=notAl(no,n);
     function kay(){notKoy(no,n,ta.value);var b=art.querySelector('.mv-notb');if(b)b.classList.toggle('on',!!ta.value.trim());}
     ta.addEventListener('input',function(){clearTimeout(z);z=setTimeout(kay,400);});

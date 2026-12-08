@@ -76,7 +76,7 @@
   var mk=document.createElement('div');mk.className='oe-maskot';mk.id='oe-maskot';mk.setAttribute('aria-hidden','true');mk._oeR=1;
   var dg=document.querySelector('#pg-sayac .pm-dugmeler');if(dg&&dg.parentNode)dg.parentNode.insertBefore(mk,dg.nextSibling);
   var mkS=null;
-  function maskot(){var as=!!($('pm-siki')&&$('pm-siki').checked);if(mkS===as&&mk.firstChild)return;mkS=as;
+  function maskot(){var as=!!($('pm-siki')&&$('pm-siki').checked);if(mkS===as&&mk.firstChild)return;mkS=(as&&!window.LX_SUTUN)?null:as;   /* LX_SUTUN index.html sonunda tanımlanır; hazır değilken sütunsuz aslan önbelleğe alınmasın */
     mk.innerHTML='<div class="om-i">'+(as?(window.LX_SUTUN||''):'')+'<svg viewBox="0 0 120 120"><use href="#'+(as?'mf-aslan':'mf-kedi')+'"/></svg></div>';}
   var olK=0;
   function sifirla(){olK=0;cg++;planla(700);}

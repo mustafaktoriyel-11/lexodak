@@ -1,6 +1,6 @@
 # Lex Odak: Play Console formları (telefonda adım adım)
 
-Hazırlandı: 8 Aralık 2026 · v324 APK bilgisine göre · paket `com.lexodak.app` · yalnız Türkiye · Kategori Eğitim.
+Hazırlandı: 8 Aralık 2026 · v324 APK bilgisine göre · paket `com.lexodak.app` · kapalı test bütün ülkeler (testçiler dış servisten), üretim ülkeleri sonra · Kategori Eğitim.
 MF Odak'ın girilmiş beyanlarıyla (`odak/PLAY-DEVIR.md` bölüm 3) tutarlı tutuldu; fark olan yerler "MF Odak ile" diye işaretli.
 Emin olmadığım yerlerde "Play Console'da gördüğün seçenekleri bana yaz" notu var, uydurma yok.
 
@@ -214,11 +214,11 @@ Eksik; çekilmesi önerilen 4–6 ekran (telefonda, tercihen 1080×1920):
 2. Play Console > Uygulama oluştur: ad Lex Odak: Hukuk Çalışma, Türkçe, Uygulama, Ücretsiz; bildirimleri kabul et.
 3. Play App Signing: AAB'yi ilk yüklerken **Google'ın uygulama imzası anahtarı (varsayılan)** ile devam et. Kendi yükleme anahtarını yedekle (kaybolursa güncelleme yapamazsın).
 4. Bölüm 1 (Uygulama içeriği) ve bölüm 2 (mağaza kaydı) tamamlanmadan test kanalı yayına gönderilemez; sırayla bitir.
-5. Test > Kapalı test > yeni kanal: AAB yükle, sürüm notu yaz, ülke **Türkiye**.
+5. Test > Kapalı test > yeni kanal: AAB yükle, sürüm notu yaz, ülke **bütün ülkeler** (testçiler dış servisten; 15–20 testçi hedefle, 14 gün aktif kullanım).
 6. Testçi listesi: **Google Grubu** `mf-odak-test@googlegroups.com` (MF Odak ile aynı grup; aynı geliştirici hesabı). Testçi bağlantısını **kapalı kanal incelemesi geçmeden paylaşma** (MF Odak notu).
    - Not: aynı grup iki uygulamanın testçisi olur; aynı kişiler iki uygulamayı ayrı ayrı katılım bağlantısıyla kurar. İki ayrı kişi sayısı gerekmez, ama Play'in 12 testçi sayımı muhtemelen uygulama bazındadır (doğrulanmadı; Console'da Lex Odak kanalındaki sayıya bak); bir uygulamaya katılım bağlantısına tıklamayan kişi Lex'te sayılmaz. Kendi testçilerine "Lex Odak bağlantısına da tıkla" de.
 7. 12 testçi, kesintisiz 14 gün (hedef 15–20; birkaç günde bir uygulamayı açsınlar). Test süresince hata düzeltmelerini yeni sürüm olarak yükle (sürümde versionCode artmalı; Actions bunu otomatik yapıyor).
-8. 14 gün dolunca Console'da "Üretime başvur" formunu doldur (testçi geri bildirimi, uygulama hazırlığı soruları). Onaydan sonra üretim > yeni sürüm > Türkiye > yayına al.
+8. 14 gün dolunca Console'da "Üretime başvur" formunu doldur (testçi geri bildirimi, uygulama hazırlığı soruları). Onaydan sonra üretim > yeni sürüm > ülke seçimi (karar sonra) > yayına al.
 9. Android 10 / 13 / 14+ cihazlarda temiz kurulum, çevrimdışı açılış, bildirim, İndirilenler/Lex Odak dosyası, ML Kit okuma son testini kapalı test sürerken yap (devir notu madde 9).
 
 ---

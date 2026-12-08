@@ -1047,7 +1047,7 @@ html.mf-gece #yd-kart .yd-son{color:#E9CDD1}
 .kt-etiketler{display:flex;gap:8px}
 .kt-eb{flex:1;min-height:44px;border-radius:10px;border:1px solid #E8D6D9;background:#fff;color:#351E22;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .kt-eb.on{background:#762B37;border-color:#762B37;color:#fff}
-.kt-sh-alt{display:flex;gap:10px;margin-top:16px}
+.kt-sh-alt{display:flex;gap:10px;margin-top:16px}.kt-sh-alt[hidden]{display:none}
 .kt-sh-alt button{flex:1;min-height:46px;margin:0}
 .kt-mn-ad{margin:0 0 6px;font-size:13px;color:var(--mf-mavi);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kt-mn-b{display:block;width:100%;min-height:48px;text-align:left;padding:0 4px;background:none;border:0;border-top:1px solid #F0E4E6;font:inherit;font-size:16px;color:#351E22;cursor:pointer}

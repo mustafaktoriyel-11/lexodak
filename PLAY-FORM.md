@@ -116,45 +116,42 @@ Kullanıcının PDF, fotoğraf, not, kalem notu ve OCR metni **cihazdan çıkmı
 
 ## 2. Mağaza kaydı (Büyüme > Mağaza varlığı > Ana mağaza girişi)
 
-### 2.1 Uygulama adı (≤30)
-- A) `Lex Odak` (8). Önerilen: marka adı, düz.
-- B) `Lex Odak: Hukuk Çalışma` (23)
-- C) `Lex Odak - Hukuk Öğrencisi` (26)
-- Play meta veri politikası: ad içinde "en iyi", "ücretsiz", emoji, simge yok; yukarıdakilerde yok. Arama için B ya da C'deki "Hukuk" anahtarı faydalı; ama MF Odak'ın adı da yalnız marka olduğundan tutarlılık için A. Karar Mustafa'nın (açık nokta 3).
+### 2.1 Uygulama adı (≤30) — KARAR VERİLDİ
+- **`Lex Odak: Hukuk Çalışma`** (23 karakter). Play meta veri politikası: ad içinde "en iyi", "ücretsiz", emoji, simge yok; bu ad uyumlu.
+- Elenenler: `Lex Odak` (yalnız marka), `Lex Odak - Hukuk Öğrencisi`.
 
-### 2.2 Kısa açıklama (≤80)
-- A (67): `Hukuk öğrencileri için mevzuat, test, odak sayacı ve çalışma takibi`
-- B (76): `Mevzuat, günlük test, odak sayacı ve takip: hukuk öğrencisinin çalışma aracı`
-- C (67): `Hukuk fakültesi ve HMGS çalışması için mevzuat, test ve odak sayacı`
-- Karakter sayıları yazılı; Play'in kendi sayacıyla bir kez daha bak.
+### 2.2 Kısa açıklama (≤80) — KARAR VERİLDİ
+- **`Hukuk fakültesi ve HMGS çalışması için mevzuat, test ve odak sayacı`** (67 karakter, Python ile sayıldı). Play'in kendi sayacıyla bir kez daha bak.
+- Elenenler: A (`Hukuk öğrencileri için mevzuat, test, odak sayacı ve çalışma takibi`), B (`Mevzuat, günlük test, odak sayacı ve takip: hukuk öğrencisinin çalışma aracı`).
 
-### 2.3 Uzun açıklama (≤4000; aşağıdaki metin yaklaşık 2300 karakter)
+### 2.3 Uzun açıklama (≤4000; aşağıdaki metin 3703 karakter, Python ile ölçüldü)
 
 Kopyalanacak metin (Türkçe, emoji yok):
 
 ```
-Lex Odak, hukuk fakültesi öğrencileri ve HMGS'ye hazırlananlar için hazırlanmış ücretsiz bir çalışma uygulamasıdır. Üyelik, giriş ve reklam yoktur.
+Kanun metinleri, günlük test, odak sayacı ve ders notların tek yerde. Lex Odak, hukuk fakültesi öğrencileri ve HMGS'ye hazırlananlar için ücretsiz bir çalışma uygulamasıdır. Üyelik ve reklam yok.
 
 MEVZUAT
-Temel kanunların metni uygulamanın içinde. Bir kez indirildikten sonra internet olmadan da açılır. Maddelere favori ve not ekleyebilir, her kanunda resmî metne (mevzuat.gov.tr) geçebilirsin. Her kanunun son kontrol tarihi yanında yazılıdır.
+Anayasa, Medeni Kanun, Borçlar Kanunu, Ceza Kanunu ve usul kanunları dahil 25 temel kanunun metni uygulamanın içinde. Bir kez indirildikten sonra internet olmadan da açılır. Ana listede kanun adı, konu ya da madde numarasıyla ara (örneğin "tck 85"); açtığın kanunun içinde de arama yapabilirsin. Maddelere favori ve not ekleyebilir, her kanunda resmî metne (mevzuat.gov.tr) geçebilirsin. Her kanunun son kontrol tarihi yanında yazılıdır.
 
 ODAK SAYACI
-Odak turlarıyla çalış: 25, 40 ya da 50 dakika, serbest kronometre ya da kendi süren. Mola ve uzun mola kendiliğinden gelir. Çalıştığın dersi seç, süre bitince bildirim al. İstersen Sıkı mod ile uygulamadan çıkarsan turun geçersiz sayılmasını seç. Arka plan sesi seçenekleri var.
+Odak turlarıyla çalış: 25, 40 ya da 50 dakika, serbest kronometre ya da kendi süren. Mola ve uzun mola kendiliğinden gelir. Çalıştığın dersi seç; süre bitince alarm sesi çalar, telefon sessizdeyken de titrer ve ekran kapalıyken de haberin olur. Tamamladığın turlar domates olarak görünür. Başka sekmeye geçince küçük bir sayaç çalışma ekranına dönmeni kolaylaştırır. İstersen Sıkı mod ile uygulamadan çıkarsan turun geçersiz sayılmasını seç. Arka plan sesi seçenekleri var.
 
 GÜNLÜK TEST VE KLASİK SINAV
 Her gün sınıfına göre hazırlanmış kısa bir test çöz. Kütüphane sekmesinde ders ders klasik sınav soruları, IRAC çözümleriyle birlikte yer alır.
 
 KÜTÜPHANE VE ODAK OKUMA
-Ders notlarını, PDF'lerini ve tahta fotoğraflarını derse göre rafa ekle. Odak Okuma ile belgelerin üzerine kalemle not al, fosforlu ve şekil ekle, özetle. Taranmış sayfalardan cihaz üstünde metin okuma desteklenir. Dosyaların yalnızca telefonunda kalır; yedek alıp geri yükleyebilirsin.
+Ders notlarını, PDF'lerini ve tahta fotoğraflarını derse göre rafa ekle. Odak Okuma (Beta), PDF'ten Kısa, Orta ve Uzun özet çıkarır. Özet yeni cümle yazmaz; kitaptaki cümleleri sayfa numarasıyla gösterir. Kısa özet sınavdan önce hızlı bir tekrar kâğıdıdır. Kalemle altını çizdiğin satırlar özette önem kazanır. Özet kavramlar, şartlar, istisnalar, kararlar, görüşler ve örnekler gibi ayrı bölümlere ayrılır; öne çıkan kanun maddeleri ayrıca listelenir. Taranmış sayfalardan cihaz üstünde metin okuma desteklenir. Özeti PDF olarak indirebilirsin.
+Belgelerin üzerine kalemle yaz, fosforla, altını çiz, şekil ekle; silgi ve kementle seçme araçları var. İki parmakla yakınlaştırabilir, gece okuma ile koyu zeminde okuyabilirsin. Dosyaların yalnızca telefonunda kalır; yedek alıp geri yükleyebilirsin.
 
 TAKİP
-Haftalık programını kur, sınav takvimini ekle, ders ortalamanı hesapla. Çalışma sürelerini ders ve gün bazında gör, deneme netlerini kaydet. İstersen kısa bir çalışma analizi al.
+Haftalık programını kur, sınav takvimini ekle, ders ortalamanı hesapla. Çalışma sürelerini ders ve gün bazında istatistik sekmesinde gör, deneme netlerini kaydet. İstersen kısa bir çalışma analizi al.
 
 HUKUKÇUNUN UFKU
-Çalıştıkça ilerleyen seri ve rütbe sistemi; Roma hukuku odalarından oluşan bir tapınağı keşfet ve her odada kısa sorularla bilgini dene.
+Günlük testi çözdükçe sütunlu bir yolda ilerlersin. Seri tutar, 6 rütbe kazanırsın: Petitor'dan başlayıp Advocatus, Iudex ve Iurisconsultus gibi Roma hukukundan gelen unvanlara yükselirsin. Yolun sonundaki tapınakta Roma hukuku odalarını gez: XII Levha Salonu, Praetor'un Mahkemesi, Hukukçular Kütüphanesi, Iustinianus Odası ve Miras Odası. Her odada kısa metinler ve sorular var; Sınav Salonu'nda bütün odalardan sorularla kendini sına. Kış aylarında sahneye kar yağar, yılbaşı döneminde sahne ve ezgi yılbaşına göre değişir. İstersen yolculuk ezgisini aç.
 
 GÖRÜNÜM
-Gece modu, yazı boyutu ve yazı tipi seçenekleri, okul rozeti ve ders listesi düzenleme.
+Gece modu, yazı boyutu ve yazı tipi seçenekleri, okul rozeti (istersen kendi resmini ekleyebilirsin) ve ders listesi düzenleme.
 
 GİZLİLİK
 Çalışma kayıtların, notların ve dosyaların cihazında kalır. Uygulamanın kaç kişi tarafından kullanıldığını görmek için yalnızca rastgele bir cihaz kimliği, platform, açılış biçimi, seçtiysen okul ya da şehir ve sınıf düzeyi anonim olarak sayılır. Ayrıntılar: lexodak.com/gizlilik.html
@@ -165,17 +162,17 @@ Lex Odak resmî bir kurum değildir; ÖSYM, HMGS, Adalet Bakanlığı ya da herh
 İletişim: odak.lex@gmail.com
 ```
 
-Doğrulama notları (metin kaynaklarla eşlendi):
-- Mevzuat, favori/not, resmî metin bağlantısı, çevrimdışı: `index.html`, gizlilik.
-- Sayaç süreleri (25/40/50, serbest, kendim ayarlayayım), Sıkı mod, arka plan sesi: `index.html`.
-- Günlük test: `js/04-mantik.js` ("Günlük Test"); **ders testleri kapalı** (`js/09-ders-testleri.js`: `TESTLER_KAPALI=true`), bu yüzden metinde "ders testleri" yazılmadı, "test sayısı" iddiası yok.
-- Klasik sınav + IRAC: `js/09-ders-testleri.js`, `klasik.json` (11 ders).
-- Odak Okuma, kalem/fosforlu/şekil, özet, ML Kit: `index.html`, gizlilik.
+Doğrulama notları (metin kaynaklarla eşlendi; 8 Aralık 2026):
+- Mevzuat: 25 kanun = `mevzuat/index.json` (`index` dizisi 25 kayıt: AY, TMK, TBK, TTK, TCK, CMK, HMK, İİK, İYUK vb.), son kontrol tarihi alanı `kontrol` aynı dosyada. Ana liste araması (kanun adı, konu, "tck 85" biçimi madde no) `js/08-mevzuat.js` ve `index.html` (`mv-ara` yer tutucusu); kanun içi arama `mv-ic-ara`. Favori/not, resmî metin bağlantısı, çevrimdışı: `index.html`, gizlilik.
+- Sayaç süreleri (25/40/50, serbest, kendim ayarlayayım), Sıkı mod, arka plan sesi: `index.html`, `js/03-cekirdek.js`. Alarm sesi `ses/alarm/lex-alarm.m4a`; sessiz modda, arka planda ve ekran kapalıyken titreşim `js/03-cekirdek.js` (LexTitresim eklentisi, Android; satır ~276-300); kilit ekranında zil `index.html` (Sıkı mod yardım metni). Domates: `#pm-domates`, tur sayacı `js/03-cekirdek.js`. Mini sayaç: `js/16-mini-sayac.js`. İstatistik sekmesi: `index.html` (Takip > Program | İstatistik).
+- Günlük test: `js/04-mantik.js`, `veri/ufuk.json` (sınıf alanı); **ders testleri kapalı** (`js/09-ders-testleri.js`: `TESTLER_KAPALI=true`), bu yüzden "ders testleri" ve test sayısı iddiası yok. Klasik sınav + IRAC: `js/09-ders-testleri.js`, `klasik.json` (11 ders).
+- Odak Okuma: Kısa/Orta/Uzun, Kısa'nın tekrar kâğıdı mantığı, bölümler (kavramlar, şartlar, istisnalar, kararlar, görüşler, örnekler, ilgili maddeler), "Öne çıkan kanun maddeleri": `js/12-kutuphane.js` (SB_BOL ~satır 2678; Kısa yorumu ~3232; ~3357); kalemle altı çizili satırlar özette önem: `js/12-kutuphane.js` (~2896-3071), `ozet.js` (~2339, 2445); cihaz üstü ML Kit metin tanıma: `js/12-kutuphane.js` (~2876); PDF indirme, gece okuma, iki parmakla yakınlaştırma (özet görüntüleyici ve belge): `js/12-kutuphane.js` (~796, ~3437, ~3752-3761, ~3899); "Özet yeni cümle yazmaz, kitaptaki cümleleri sayfa numarasıyla gösterir": "Odak Okuma nedir?" metni (~3439). Araçlar kalem/fosforlu/altını çiz/boya/şekil/damga/silgi/seç (kement): `index.html` (satır ~764-771), `js/12-kutuphane.js`. "Beta" etiketi: `index.html`, `js/12-kutuphane.js` (~627).
 - Takip: program, sınav takvimi, ders ortalaması, deneme neti, çalışma analizi: `index.html`.
-- Ufuk/tapınak: `js/21-ufuk.js` (6 rütbe, seri), `js/24-tapinak.js` (5 Roma hukuku odası, sınav salonu).
-- Cümlede "Ufuk" sekmesinin iç yüzü (rütbe/seri) değişirse metni sürüme göre bir kez gözden geçir.
+- Ufuk: `js/21-ufuk.js` (6 rütbe: Petitor, Studiosus Iuris, Advocatus, Iudex, Iurisconsultus, Sacerdos Iustitiae; seri; "her gün bir levha (set)" = günlük test), `js/24-tapinak.js` + `veri/tapinak.json` (5 Roma hukuku odası: XII Levha Salonu, Praetor'un Mahkemesi, Hukukçular Kütüphanesi, Iustinianus Odası, Miras Odası; ayrıca Sınav Salonu ve ana salon). Kış karı (1 Aralık-Şubat sonu), yılbaşı ezgisi (20 Aralık-6 Ocak) ve yılbaşı katmanları: `js/22-ufuk-sahne.js`; yolculuk müziği (varsayılan kapalı): `js/25-muzik.js`, `ses/ufuk/`. **Gizli ödül odası metne alınmadı** (`veri/tapinak.json`'daki gizli oda kapı/liste/sayaçta yer almıyor).
+- Görünüm: gece modu, yazı boyutu/tipi, okul rozeti ve kendi rozet resmi (`lex-roz-sec`), ders listesi: `index.html`.
+- Metinde yazılmayıp elenenler: "Molada bir dava çöz" (Lex Stack) bağlantısı (şu an gizli, açık nokta 4); kullanıcı sayısı/test sayısı gibi doğrulanamayan sayılar; Odak Okuma "4'te 3 isabet" iddiası (uygulamanın kendi test iddiası, mağaza metnine alınmadı).
 - HMGS'nin resmî adı Hukuk Mesleklerine Giriş Sınavı'dır; metinde yalnız "HMGS" geçiyor ve resmî bağ olmadığı belirtiliyor. "En iyi", "1 numara", "garanti", fiyat/indirim ifadesi yok.
-- Uygulamada gerçekten de olan ama metinde bilerek yazılmayan: "Molada bir dava çöz" (Lex Stack, harici GitHub Pages oyununa bağlantı). Mağaza metnine eklenmedi çünkü Android'de gösterilip gösterilmediği koddan net değil (açık nokta 4).
+- Ufuk metni sürümle değişirse bir kez gözden geçir.
 
 ### 2.4 Kategori ve etiketler
 - Uygulama/oyun: **Uygulama**. Ücretsiz. Kategori: **Eğitim**.
@@ -214,7 +211,7 @@ Eksik; çekilmesi önerilen 4–6 ekran (telefonda, tercihen 1080×1920):
 ## 4. Yükleme ve test sırası
 
 1. **AAB**: yükleme anahtarı (`LEX_UPLOAD_*` dört gizli değer) GitHub'a eklendikten ve `[apk]` derlemesi yapıldıktan sonra Actions artifact'ı **`lex-odak-aab-play`** olacak. `lex-odak-aab-deneme` Play'e yüklenemez (geçici anahtar). Artifact 30 gün saklanır; zip içinden `.aab` çıkar.
-2. Play Console > Uygulama oluştur: ad Lex Odak, Türkçe, Uygulama, Ücretsiz; bildirimleri kabul et.
+2. Play Console > Uygulama oluştur: ad Lex Odak: Hukuk Çalışma, Türkçe, Uygulama, Ücretsiz; bildirimleri kabul et.
 3. Play App Signing: AAB'yi ilk yüklerken **Google'ın uygulama imzası anahtarı (varsayılan)** ile devam et. Kendi yükleme anahtarını yedekle (kaybolursa güncelleme yapamazsın).
 4. Bölüm 1 (Uygulama içeriği) ve bölüm 2 (mağaza kaydı) tamamlanmadan test kanalı yayına gönderilemez; sırayla bitir.
 5. Test > Kapalı test > yeni kanal: AAB yükle, sürüm notu yaz, ülke **Türkiye**.
@@ -229,7 +226,7 @@ Eksik; çekilmesi önerilen 4–6 ekran (telefonda, tercihen 1080×1920):
 ## Açık noktalar (karar/doğrulama gerekiyor)
 1. **Anonim sayaç zorunlu mu kalacak**: şimdilik kullanıcı kapatamıyor. "İsteğe bağlı sayaç anahtarı" eklenirse Veri güvenliği'nde 3 kalem "isteğe bağlı" olur; eklenmezse "zorunlu" kalır ve form bu şekilde doğru. (Devir 1b/6.1)
 2. **Okul/şehir "Diğer bilgiler" mi, "Yaklaşık konum" mu**: önerim "Diğer bilgiler"; temkin için ikisini de işaretlemek mümkün.
-3. **Uygulama adı**: A (`Lex Odak`) önerildi; "Hukuk" anahtarlı B/C arama için faydalı olabilir.
+3. ~~Uygulama adı~~: karar verildi, `Lex Odak: Hukuk Çalışma` (bölüm 2.1).
 4. **"Molada bir dava çöz" (Lex Stack) bağlantısı**: uygulamadan harici siteye (mustafaktoriyel-11.github.io/lawris) çıkıyor. Android'de görünüp görünmediği kodda net değil; görünüyorsa kullanıcı verisi gitmiyor ama dış bağlantı olarak mağaza metnine yazılmadı. Gizlilik metninde de geçmiyor, kararla ekle ya da ekleme.
 5. **Ekran görüntüsü oranı**: `s-calisma.png`/`s-mevzuat.png` (780×1690) Console'da kabul edilir mi, denemeden kesin değil.
 6. **Veri güvenliği amaç kutuları** (özellikle ML Kit Teşhis için): Console'da gördüğün seçenekleri ve MF Odak'ta işaretlediklerini bana yaz, birlikte eşleyelim.

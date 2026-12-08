@@ -218,7 +218,7 @@
   }
   function m2Goster(){
     m2T=0;if(!acik)return;
-    m2i.innerHTML=mk.innerHTML;m2Yaz();
+    maskot();m2i.innerHTML=mk.innerHTML;m2Yaz();
     if(!m2Yer()){return;}
     m2.inert=false;m2.classList.add('acik');m2Ac=true;
     clearInterval(m2I);m2I=setInterval(m2Yaz,20000);

@@ -642,7 +642,7 @@
     setTimeout(function(){
       if(i==='ad')adDegistir(m);
       else if(i==='ders')duzenleSheet(m);
-      else if(i==='indir')dosyaIndir(m);
+      else if(i==='indir')dsAc(m,null,'indir',true);
       else if(i==='paylas')paylas(m);
       else if(i==='notlu')dsAc(m,null);
       else if(i==='sablon')sbCikar(m);
@@ -680,13 +680,6 @@
     if(so==='indirildi'||so==='paylasildi'){bildir('İndirildi · '+ad);return 'tamam';}
     if(so==='iptal')return 'iptal';
     bildir('Kaydedilemedi.',true);return 'hata';
-  }
-  async function dosyaIndir(m,blobHazir){
-    try{
-      var b=blobHazir||await blobOku(m.id);
-      if(!b){bildir('Dosya bulunamadı.',true);return 'hata';}
-      return await dosyaKaydet(b,guvenliAd(m),m.mime||b.type||(m.tur==='pdf'?'application/pdf':'application/octet-stream'));
-    }catch(e){bildir('Kaydedilemedi.',true);return 'hata';}
   }
   async function paylas(m,blobHazir){
     try{
@@ -2464,11 +2457,12 @@ var SEKIL = (function () {
   // ---------- notlu paylaşım: PDF (notlu sayfalar / tümü) ya da bu sayfa resim ----------
   function notSay(m){var n=0,o=m&&m.not;if(o&&typeof o==='object')for(var k in o)if(o[k]&&o[k].length)n++;return n;}
   var DS=null,DS_TUM_SINIR=150;
-  function dsAc(m,g,mod){
-    DS={m:m,g:g,dosya:null,calis:false,iptal:false,mod:mod||'paylas'};
+  var PAY_IK='<path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M6.5 11H5.5a1.5 1.5 0 0 0-1.5 1.5v6.5A1.5 1.5 0 0 0 5.5 20.5h13a1.5 1.5 0 0 0 1.5-1.5v-6.5A1.5 1.5 0 0 0 18.5 11h-1"/>',IND_IK='<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>';
+  function dsAc(m,g,mod,oto){
+    DS={m:m,g:g,dosya:null,calis:false,iptal:false,oto:!!oto,mod:mod||'paylas'};
     var im=DS.mod==='indir';
     $('kt-ds').classList.toggle('kt-ds-indir',im);$('kt-ds-bt').textContent=im?'İndir':'Notlarımla paylaş';
-    $('kt-ds-asil').hidden=!im;$('kt-ds-asil').textContent=m.tur==='pdf'?'Dosyanın kendisi · PDF (notsuz)':'Dosyanın kendisi · resim (notsuz)';
+    $('kt-ds-bi').innerHTML=im?IND_IK:PAY_IK;
     var ns=notSay(m);
     $('kt-ds-ad').textContent=m.ad+(ns?' · '+ns+' sayfada not var':' · henüz not yok');
     $('kt-ds-notlu').disabled=!ns;$('kt-ds-notlu').textContent='Notlu sayfalar · PDF'+(ns?' ('+ns+' sayfa)':'');
@@ -2479,6 +2473,8 @@ var SEKIL = (function () {
     $('kt-ds-sec').hidden=false;$('kt-ds-is').hidden=true;$('kt-ds-hazir').hidden=true;
     $('kt-ds').hidden=false;
     if(window.LEX_GERI)window.LEX_GERI.ekle('kt-ds',function(){dsKapat(true);});
+    // dosya menüsünden İndir: seçenek sormadan notlu çıktıyı üretip kaydet (ilerleme çubuğu görünür)
+    if(oto&&im){var d0=DS;$('kt-ds-sec').hidden=true;dsSec(d0,rs?'resim':'tum');}
   }
   function dsKapat(geriden){
     if($('kt-ds').hidden)return;$('kt-ds').hidden=true;if(DS)DS.iptal=true;DS=null;
@@ -2495,15 +2491,18 @@ var SEKIL = (function () {
   }
   $('kt-ds-ac').addEventListener('click',function(){if(G){var g=G;if(CZ.acik){cizKapat(false);setTimeout(function(){if(G===g)dsAc(g.m,g);},350);}else dsAc(g.m,g);}});
   $('kt-di-ac').addEventListener('click',function(){if(G){var g=G;if(CZ.acik){cizKapat(false);setTimeout(function(){if(G===g)dsAc(g.m,g,'indir');},350);}else dsAc(g.m,g,'indir');}});
-  $('kt-ds-sec').addEventListener('click',async function(e){
-    var b=e.target.closest('[data-s]');if(!b||b.disabled||!DS||DS.calis)return;
-    var d=DS,t=b.getAttribute('data-s');
-    if(t==='asil'){var so=await dosyaIndir(d.m,d.g&&d.g.blob);if(so==='tamam'&&DS===d)dsKapat();return;}
+  async function dsSec(d,t){
+    if(!d||d.calis)return;
     await dsUret(d,t);
     if(d.mod==='indir'&&DS===d){
-      $('kt-ds-paylas').hidden=true;
+      $('kt-ds-paylas').hidden=true;if(d.oto)$('kt-ds-hazir').hidden=true;
       if(d.dosya){var so2=await dosyaKaydet(d.dosya,d.dosya.name,d.dosya.type);if(so2==='tamam'&&DS===d)dsKapat();}
+      else if(d.oto&&DS===d){d.oto=false;$('kt-ds-sec').hidden=false;}
     }
+  }
+  $('kt-ds-sec').addEventListener('click',function(e){
+    var b=e.target.closest('[data-s]');if(!b||b.disabled||!DS||DS.calis)return;
+    dsSec(DS,b.getAttribute('data-s'));
   });
   function dsDurum(t,o){$('kt-ds-durum').textContent=t;if(o!=null)$('kt-ds-dolu').style.width=Math.round(o*100)+'%';}
   function filigran(ctx,W,H){

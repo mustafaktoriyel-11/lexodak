@@ -642,6 +642,7 @@
     setTimeout(function(){
       if(i==='ad')adDegistir(m);
       else if(i==='ders')duzenleSheet(m);
+      else if(i==='indir')dosyaIndir(m);
       else if(i==='paylas')paylas(m);
       else if(i==='notlu')dsAc(m,null);
       else if(i==='sablon')sbCikar(m);
@@ -663,6 +664,29 @@
       await islem(['meta','veri'],'readwrite',function(t){t.objectStore('meta').delete(m.id);t.objectStore('veri').delete(m.id);t.objectStore('veri').delete(m.id+'#odak');});
       bildir('Silindi.');await yenile();
     }catch(e){bildir(hataMesaji(e),true);}
+  }
+  // dosyayı kaydet: Android'de Belgeler/Lex Odak, web'de doğrudan indirme. Söz: 'tamam' | 'iptal' | 'hata'
+  async function dosyaKaydet(blob,ad,mime){
+    if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.LEX_DOSYA_KAYDET){
+      try{var k=await window.LEX_DOSYA_KAYDET(blob,ad);bildir('İndirildi · '+k.yol);return 'tamam';}
+      catch(e){
+        var so2=await window.LEX_DOSYA(blob,ad,mime,null,{baslik:ad});
+        if(so2==='paylasildi'){bildir('Belgeler klasörüne yazılamadı; paylaşım penceresinden kaydedebilirsin.');return 'tamam';}
+        if(so2==='iptal')return 'iptal';
+        bildir('Kaydedilemedi.',true);return 'hata';
+      }
+    }
+    var so=await window.LEX_DOSYA(blob,ad,mime,null,{baslik:ad,indir:true});
+    if(so==='indirildi'||so==='paylasildi'){bildir('İndirildi · '+ad);return 'tamam';}
+    if(so==='iptal')return 'iptal';
+    bildir('Kaydedilemedi.',true);return 'hata';
+  }
+  async function dosyaIndir(m,blobHazir){
+    try{
+      var b=blobHazir||await blobOku(m.id);
+      if(!b){bildir('Dosya bulunamadı.',true);return 'hata';}
+      return await dosyaKaydet(b,guvenliAd(m),m.mime||b.type||(m.tur==='pdf'?'application/pdf':'application/octet-stream'));
+    }catch(e){bildir('Kaydedilemedi.',true);return 'hata';}
   }
   async function paylas(m,blobHazir){
     try{
@@ -741,7 +765,7 @@
     sayfaEl.textContent='';
     ic.innerHTML='';msg.hidden=true;
     $('kt-gor-eksi').disabled=$('kt-gor-arti').disabled=false;
-    $('kt-ciz-ac').hidden=false;$('kt-ds-ac').hidden=false;$('kt-sb-ac').hidden=m.tur!=='pdf';ipucuOzet(m);$('kt-ocr-ac').hidden=true;$('kt-ocr-ac').classList.remove('calis');
+    $('kt-ciz-ac').hidden=false;$('kt-ds-ac').hidden=false;$('kt-di-ac').hidden=false;$('kt-sb-ac').hidden=m.tur!=='pdf';ipucuOzet(m);$('kt-ocr-ac').hidden=true;$('kt-ocr-ac').classList.remove('calis');
     $('kt-yan-ac').hidden=false;
     krBasla(m);
     gor.hidden=false;kilitle(true);
@@ -2440,8 +2464,11 @@ var SEKIL = (function () {
   // ---------- notlu paylaşım: PDF (notlu sayfalar / tümü) ya da bu sayfa resim ----------
   function notSay(m){var n=0,o=m&&m.not;if(o&&typeof o==='object')for(var k in o)if(o[k]&&o[k].length)n++;return n;}
   var DS=null,DS_TUM_SINIR=150;
-  function dsAc(m,g){
-    DS={m:m,g:g,dosya:null,calis:false,iptal:false};
+  function dsAc(m,g,mod){
+    DS={m:m,g:g,dosya:null,calis:false,iptal:false,mod:mod||'paylas'};
+    var im=DS.mod==='indir';
+    $('kt-ds').classList.toggle('kt-ds-indir',im);$('kt-ds-bt').textContent=im?'İndir':'Notlarımla paylaş';
+    $('kt-ds-asil').hidden=!im;$('kt-ds-asil').textContent=m.tur==='pdf'?'Dosyanın kendisi · PDF (notsuz)':'Dosyanın kendisi · resim (notsuz)';
     var ns=notSay(m);
     $('kt-ds-ad').textContent=m.ad+(ns?' · '+ns+' sayfada not var':' · henüz not yok');
     $('kt-ds-notlu').disabled=!ns;$('kt-ds-notlu').textContent='Notlu sayfalar · PDF'+(ns?' ('+ns+' sayfa)':'');
@@ -2467,7 +2494,17 @@ var SEKIL = (function () {
       d.addEventListener('click',function(){d.remove();});gr.appendChild(d);setTimeout(function(){if(d.parentNode)d.remove();},9000);},1500);
   }
   $('kt-ds-ac').addEventListener('click',function(){if(G){var g=G;if(CZ.acik){cizKapat(false);setTimeout(function(){if(G===g)dsAc(g.m,g);},350);}else dsAc(g.m,g);}});
-  $('kt-ds-sec').addEventListener('click',function(e){var b=e.target.closest('[data-s]');if(!b||b.disabled||!DS||DS.calis)return;dsUret(DS,b.getAttribute('data-s'));});
+  $('kt-di-ac').addEventListener('click',function(){if(G){var g=G;if(CZ.acik){cizKapat(false);setTimeout(function(){if(G===g)dsAc(g.m,g,'indir');},350);}else dsAc(g.m,g,'indir');}});
+  $('kt-ds-sec').addEventListener('click',async function(e){
+    var b=e.target.closest('[data-s]');if(!b||b.disabled||!DS||DS.calis)return;
+    var d=DS,t=b.getAttribute('data-s');
+    if(t==='asil'){var so=await dosyaIndir(d.m,d.g&&d.g.blob);if(so==='tamam'&&DS===d)dsKapat();return;}
+    await dsUret(d,t);
+    if(d.mod==='indir'&&DS===d){
+      $('kt-ds-paylas').hidden=true;
+      if(d.dosya){var so2=await dosyaKaydet(d.dosya,d.dosya.name,d.dosya.type);if(so2==='tamam'&&DS===d)dsKapat();}
+    }
+  });
   function dsDurum(t,o){$('kt-ds-durum').textContent=t;if(o!=null)$('kt-ds-dolu').style.width=Math.round(o*100)+'%';}
   function filigran(ctx,W,H){
     var f=Math.max(11,Math.round(W*.016));
@@ -2625,7 +2662,7 @@ var SEKIL = (function () {
   });
   $('kt-ds-indir').addEventListener('click',function(){
     var d=DS;if(!d||!d.dosya)return;
-    window.LEX_DOSYA(d.dosya,d.dosya.name,d.dosya.type,null,{baslik:d.dosya.name,indir:true}).then(function(so){if(so==='indirildi')bildir('İndirilenler klasörüne kaydedildi.');else if(so==='hata')bildir('Kaydedilemedi.',true);});
+    dosyaKaydet(d.dosya,d.dosya.name,d.dosya.type);
   });
 
   // ---------- yedek kancası ----------

@@ -657,9 +657,10 @@ setTimeout(kapat,max);})();</script>
   <div class="kt-perde" data-kapat="1"></div>
   <div class="kt-panel" role="dialog" aria-modal="true" aria-labelledby="kt-ds-b">
     <div class="kt-tut"></div>
-    <h3 id="kt-ds-b" class="kt-sh-baslik"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M6.5 11H5.5a1.5 1.5 0 0 0-1.5 1.5v6.5A1.5 1.5 0 0 0 5.5 20.5h13a1.5 1.5 0 0 0 1.5-1.5v-6.5A1.5 1.5 0 0 0 18.5 11h-1"/></svg>Notlarımla paylaş</h3>
+    <h3 id="kt-ds-b" class="kt-sh-baslik"><svg class="lx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M6.5 11H5.5a1.5 1.5 0 0 0-1.5 1.5v6.5A1.5 1.5 0 0 0 5.5 20.5h13a1.5 1.5 0 0 0 1.5-1.5v-6.5A1.5 1.5 0 0 0 18.5 11h-1"/></svg><span id="kt-ds-bt">Notlarımla paylaş</span></h3>
     <p class="pm-kucuk" id="kt-ds-ad" style="margin:0 0 10px"></p>
     <div id="kt-ds-sec">
+      <button type="button" class="kt-mn-b" data-s="asil" id="kt-ds-asil" hidden>Dosyanın kendisi · notsuz</button>
       <button type="button" class="kt-mn-b" data-s="notlu" id="kt-ds-notlu">Notlu sayfalar · PDF</button>
       <button type="button" class="kt-mn-b" data-s="tum" id="kt-ds-tum">Bütün PDF · notlarla</button>
       <button type="button" class="kt-mn-b" data-s="resim" id="kt-ds-resim">Bu sayfa · resim</button>
@@ -719,6 +720,7 @@ setTimeout(kapat,max);})();</script>
     <button type="button" class="kt-mn-b" data-i="ders" role="menuitem">Dersi / etiketi değiştir</button>
     <button type="button" class="kt-mn-b" data-i="sablonac" role="menuitem" id="kt-mn-sablonac" hidden>Odak Okuma’yı aç</button>
     <button type="button" class="kt-mn-b" data-i="sablon" role="menuitem" id="kt-mn-sablon" hidden>Odak Okuma <i class="sb-beta">Beta</i></button>
+    <button type="button" class="kt-mn-b" data-i="indir" role="menuitem">İndir</button>
     <button type="button" class="kt-mn-b" data-i="paylas" role="menuitem">Paylaş</button>
     <button type="button" class="kt-mn-b" data-i="notlu" role="menuitem" id="kt-mn-notlu" hidden>Notlarımla paylaş</button>
     <button type="button" class="kt-mn-b kt-sil" data-i="sil" role="menuitem">Sil</button>
@@ -752,6 +754,7 @@ setTimeout(kapat,max);})();</script>
     <button type="button" class="kt-gb kt-ocr-ac" id="kt-ocr-ac" aria-label="Taranmış sayfada atıfları bul" hidden><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="currentColor" d="M3 7V5a2 2 0 0 1 2-2h2v2H5v2H3zm14-4h2a2 2 0 0 1 2 2v2h-2V5h-2V3zM5 17v2h2v2H5a2 2 0 0 1-2-2v-2h2zm14 0h2v2a2 2 0 0 1-2 2h-2v-2h2v-2zM7 8h10v2H7V8zm0 3h10v2H7v-2zm0 3h6v2H7v-2z"/></svg><i class="kt-ocr-yuz" id="kt-ocr-yuz"></i></button>
     <button type="button" class="kt-gb kt-sb-ac" id="kt-sb-ac" aria-label="Odak Okuma (Beta)" hidden><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14M5 10h10M5 15h14M5 20h7"/></svg><i class="sb-beta">Beta</i></button>
     <button type="button" class="kt-gb kt-ds-ac" id="kt-ds-ac" aria-label="Notlarımla paylaş" hidden><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="currentColor" d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.2-2.9-2.8-2.9z"/></svg></button>
+    <button type="button" class="kt-gb kt-ds-ac kt-di-ac" id="kt-di-ac" aria-label="İndir" hidden><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg></button>
     <button type="button" class="kt-gb kt-tam-ac" id="kt-tam-ac" aria-label="Tam ekran" hidden><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button type="button" class="kt-gb kt-kalem-ac" id="kt-ciz-ac" aria-label="Not al" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 4.5 19.5 8.5 8.5 19.5H4.5v-4z"/><path d="m13 7 4 4"/></svg></button>
   </div>

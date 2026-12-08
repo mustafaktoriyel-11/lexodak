@@ -22,7 +22,7 @@ a{color:#982135}
 <div class="ust"><button type="button" id="kapat-btn" class="kapat"><span aria-hidden="true">×</span> Kapat</button></div>
 <main>
 <h1>Lex Odak – Gizlilik Politikası</h1>
-<small>Son güncelleme: 19 Kasım 2026 · Web sürümü (lexodak.com) ve Android uygulaması için geçerlidir.</small>
+<small>Son güncelleme: 8 Aralık 2026 · Web sürümü (lexodak.com) ve Android uygulaması için geçerlidir.</small>
 
 <h2>Özet</h2>
 <p>Lex Odak'ta üyelik, giriş ya da reklam yoktur. Çalışma kayıtların, notların ve dosyaların yalnızca kendi cihazında kalır; kimliğini belirleyen hiçbir bilgi toplanmaz ve hiçbir veri satılmaz ya da paylaşılmaz. Yalnızca kullanım sayılarını görmek için anonim bir sayaç çalışır (aşağıda).</p>
@@ -37,19 +37,26 @@ a{color:#982135}
 <li>Haftalık program, sınav takvimi, notların, deneme ve test sonuçların</li>
 <li>Ayarlar (tema, ses, bildirim tercihleri, seçtiğin okul ve dersler)</li>
 <li>Mevzuatta favori maddelerin ve maddelere yazdığın notlar</li>
-<li>Kütüphaneye eklediğin PDF ve fotoğraflar, üzerlerine aldığın kalem notları</li>
+<li>Kütüphaneye eklediğin PDF ve fotoğraflar, üzerlerine aldığın kalem notları ve taranmış sayfalardan okunan metin (tarayıcı/uygulama deposunda IndexedDB, “lex-kutuphane”)</li>
+<li>Okul rozeti için seçtiğin resim (küçültülüp cihazında saklanır)</li>
+<li>Android'de aldığın yedekler ve özet PDF'leri: telefonunun Belgeler/Lex Odak klasörü (aşağıdaki Yedekleme bölümüne bak)</li>
 <li>Notlarından çıkardığın şablonlar ve özetler: bu işlem tamamen cihazında yapılır; notların hiçbir yere gönderilmez, yapay zekâ servisi kullanılmaz</li>
 <li>Taranmış sayfalardan okunan atıflar (metin tanıma cihazında çalışır)</li>
 </ul>
-<p><b>Yedekleme:</b> “Yedek al” bu verilerden tek bir dosya (.zip) oluşturur. Dosya yalnızca senin seçtiğin yere kaydedilir; Lex Odak bu dosyayı göremez. Yedeği kimlerle paylaşacağın senin sorumluluğundadır.</p>
+<p><b>Yedekleme ve dosya kaydetme:</b> “Yedek al” bu verilerden tek bir dosya (.zip) oluşturur; Odak Okuma özeti de PDF olarak kaydedilebilir. Lex Odak bu dosyaları hiçbir sunucuya göndermez ve göremez.</p>
+<ul>
+<li><b>Android uygulaması:</b> yedek ve özet PDF'leri telefonunda sabit olarak Belgeler/Lex Odak klasörüne yazılır (aynı ad doluysa “ad (2)” gibi yeni bir ad verilir). Dosyayı paylaş düğmesiyle ya da başka bir uygulamayla gönderirsen, paylaşım için uygulamanın önbelleğine de geçici bir kopya konur; bu kopya otomatik silinmez, uygulamanın verilerini temizleyince gider.</li>
+<li><b>Web sürümü:</b> dosya tarayıcının indirme klasörüne iner ya da paylaşım penceresinde senin seçtiğin yere kaydedilir.</li>
+</ul>
+<p>Dosyaları kimlerle paylaşacağın senin sorumluluğundadır.</p>
 <p>Bu verileri uygulamadaki silme seçenekleriyle, tarayıcının/uygulamanın verilerini temizleyerek ya da uygulamayı kaldırarak dilediğin an silebilirsin.</p>
 
 <h2>İnternet bağlantıları</h2>
 <p>Uygulama içerik indirmek ve aşağıdaki anonim sayaç için internete bağlanır; içerik bağlantılarında senin verilerin gönderilmez:</p>
 <ul>
-<li><b>lexodak.com</b> (GitHub Pages üzerinde barındırılır): uygulama dosyaları ile mevzuat, test ve sınav içeriğinin güncel sürümleri.</li>
-<li><b>cdn.jsdelivr.net</b>: taranmış sayfa okuma (metin tanıma) motoru ve Türkçe dil dosyası, yalnızca bu özelliği ilk kez açtığında bir kez indirilir.</li>
-<li><b>script.google.com</b>: anonim kullanım sayacı (aşağıda).</li>
+<li><b>lexodak.com</b> (GitHub Pages üzerinde barındırılır): uygulama dosyaları ile mevzuat, test ve sınav içeriğinin güncel sürümleri (Android uygulaması bunları yalnızca indirir, bir şey göndermez) ve Android'de Debussy müzik parçaları (ilk dinlemede inip cihazda saklanır).</li>
+<li><b>cdn.jsdelivr.net</b>: taranmış sayfa okuma (metin tanıma, Tesseract) motoru ve Türkçe dil dosyası. Yalnızca indirilir; belge içeriğin, sayfaların ya da okunan metin bu adrese gönderilmez, okuma cihazında yapılır. Bu indirme, taranmış sayfalarda atıf okumayı açtığında ya da taranmış bir PDF'in özetini çıkarırken gerekirse (Android'de cihaz üstü metin tanıma çalışmazsa da) yapılır; sonra çevrimdışı çalışır. Android uygulamasında cihaz üstü metin tanıma (Google ML Kit, uygulamanın içinde gelir) kullanılır; bu sırada internet gerekmez.</li>
+<li><b>script.google.com</b>: anonim kullanım sayacı (aşağıda). Uygulamanın gönderdiği tek veridir.</li>
 <li><b>mevzuat.gov.tr</b>: yalnızca “resmî metin” bağlantısına dokunduğunda tarayıcında açılır.</li>
 </ul>
 <p>Bu sunucular, her internet bağlantısında olduğu gibi, bağlantı sırasında IP adresini teknik olarak görebilir; Lex Odak bu bilgileri toplamaz ve saklamaz.</p>
@@ -63,22 +70,23 @@ a{color:#982135}
 <li><b>Bildirim:</b> isteğe bağlı hatırlatmalar ve süre bitimi için.</li>
 <li><b>Cihaz yeniden başlatıldığında çalışma:</b> planlanmış hatırlatmaları telefon yeniden açıldığında geri kurmak için.</li>
 <li><b>Ekranı açık tutma ve ekran kilidi durumu:</b> yalnızca Sıkı mod için; ne yaptığın ya da hangi uygulamayı açtığın görülmez, kaydedilmez.</li>
+<li><b>Web sürümünde “boşta durma” izni:</b> Sıkı modu açarsan tarayıcı, ekranın kilitlenip kilitlenmediğini öğrenmek için (IdleDetector, “boşta durma”) izin isteyebilir. Bu bilgi yalnızca çıkış sürenin hesabında kullanılır, kaydedilmez ya da gönderilmez. İzin vermezsen uygulamaya döndüğünde ekranı kapatıp kapatmadığın sorulur.</li>
 </ul>
 
 <h2>Anonim kullanım sayacı</h2>
-<p>Uygulamanın kaç kişi tarafından ve nasıl kullanıldığını görebilmek için anonim bir kullanım sayacı çalışır. İnternete bağlıyken günde en fazla bir kez, yalnızca şu bilgiler Lex Odak'ın kendi Google E-Tablolar dosyasına (Google Apps Script üzerinden) gönderilir:</p>
+<p>Uygulamanın kaç kişi tarafından ve nasıl kullanıldığını görebilmek için anonim bir kullanım sayacı çalışır. İnternete bağlıyken, uygulamayı açtığında ve bu bilgilerden biri değiştiğinde (yeni gün, açılış biçimi, okul ya da sınıf) sayaç çalışır; aynı gün aynı bilgilerle ikinci kez gönderilmez ama bir bilgi değişirse yeniden gönderilir. Yalnızca şu bilgiler Lex Odak'ın kendi Google E-Tablolar dosyasına (Google Apps Script üzerinden) gönderilir:</p>
 <ul>
 <li>uygulamanın ilk açılışta rastgele ürettiği bir cihaz kimliği (ör. L-A1B2C3); telefonunun ya da Google hesabının kimliği değildir,</li>
 <li>platform (Android / iPhone / Bilgisayar),</li>
 <li>uygulamanın nasıl açıldığı (kurulu uygulama, tarayıcı ya da Instagram/TikTok içi tarayıcı),</li>
 <li>seçtiysen okulunun adı (listede yoksa kendi yazdığın okul adı); okulunu seçmeden yalnızca şehrini seçtiysen o şehir,</li>
 <li>“Dersleri düzenle”de sınıfını seçtiysen yalnızca sınıf düzeyin (1–4. sınıf ya da HMGS; seçtiğin dersler gönderilmez),</li>
-<li>gönderim zamanı.</li>
+<li>gönderim zamanı (kaydı alan tablo ekler).</li>
 </ul>
 <p>Adın, telefon numaran, e-postan, cihazının konumu, notların, dosyaların ve çalışma kayıtların hiçbir durumda gönderilmez. Bu bilgiler yalnızca toplam sayılar (günlük kullanıcı, kurulum, okul, sınıf ve platform dağılımı) olarak değerlendirilir, kimseyle paylaşılmaz, satılmaz ve reklam için kullanılmaz. Rastgele kimliği sıfırlamak için uygulamanın verilerini temizlemen yeterlidir. Bu kayıtların silinmesini istersen aşağıdaki “Hakların” bölümüne bak.</p>
 <p><b>Amaç ve hukuki sebep:</b> Bu bilgiler, uygulamanın kaç kişi tarafından, hangi platformlarda ve hangi okullarda kullanıldığını görerek uygulamayı geliştirmek amacıyla, KVKK m. 5/2-f kapsamında veri sorumlusunun meşru menfaati hukuki sebebine dayanarak, uygulamanın açılması sırasında otomatik yolla toplanır. Kimseyle paylaşılmaz.</p>
 <p><b>Nerede tutulur:</b> Sayaç kayıtları veri sorumlusuna ait bir Google E-Tablolar dosyasında, Google'ın sunucularında tutulur; bu sunucular yurt dışında olabilir. Kayıtlara yalnızca veri sorumlusu erişir. Google, bu dosyayı veri sorumlusu adına barındıran hizmet sağlayıcıdır; veriler başka bir amaçla aktarılmaz.</p>
-<p><b>Hakların:</b> 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun 11. maddesindeki haklarını (bilgi isteme, düzeltme, silme vb.) kullanmak için <a href="mailto:odak.lex@gmail.com">odak.lex@gmail.com</a> adresine yazabilirsin. Kayıtlar kimliğini içermediğinden, talebinde cihaz kimliğinin yer alması gerekir. En kolayı: uygulamada Çalışma ekranının en altındaki “Kullanım kayıtlarımın silinmesini iste” bağlantısına dokun; kimliğin hazır yazılmış bir e-posta açılır.</p>
+<p><b>Hakların:</b> 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun 11. maddesindeki haklarını (bilgi isteme, düzeltme, silme vb.) kullanmak için <a href="mailto:odak.lex@gmail.com">odak.lex@gmail.com</a> adresine yazabilirsin. Kayıtlar adını ya da iletişim bilgini içermediğinden, talebinde kaydını ayırt etmeye yarayacak bilgileri (okulun, sınıfın, kullandığın platform ve uygulamayı kullanmaya başladığın yaklaşık tarih) belirtmen yeterlidir.</p>
 
 <h2>Üçüncü taraflar</h2>
 <p>Uygulamada reklam ve üçüncü taraf analiz ya da izleme aracı (Google Analytics, Firebase vb.) yoktur. Anonim sayaç verileri yalnızca Lex Odak'ın kendi tablosunda tutulur; kimseyle paylaşılmaz, satılmaz.</p>
@@ -88,7 +96,7 @@ a{color:#982135}
 
 <h2>Sorular ve talepler</h2>
 <p>Bu politika hakkındaki soruların ve talepler için: <a href="mailto:odak.lex@gmail.com">odak.lex@gmail.com</a></p>
-<p>Özet motoruna geri bildirim gönderirsen e-posta kendi e-posta uygulamandan gider; içinde yalnızca senin yazdıkların ve notun başlığı bulunur, not içeriği otomatik eklenmez.</p>
+<p>Özet motoruna geri bildirim gönderirsen e-posta kendi e-posta uygulamandan gider; senin yazdıklarının yanı sıra notun başlığı, seçtiğin özet uzunluğu ve modu ile cihazın türü (Android uygulaması ya da Web) taslağa otomatik yazılır. Göndermeden önce görüp silebilirsin; not içeriği otomatik eklenmez.</p>
 
 <h2>Uyarı</h2>
 <p>Test soruları, açıklamalar, şablonlar ve özetler eğitim amaçlıdır; hukuki danışmanlık değildir. Lex Odak resmî bir kurum değildir; mevzuat metinlerinin kaynağı mevzuat.gov.tr'dir. Mevzuat değişebilir; esas alınması gereken her zaman yürürlükteki resmî metindir. Kullanım koşulları için: <a href="kosullar.html">kosullar.html</a></p>

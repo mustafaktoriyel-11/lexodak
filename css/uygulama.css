@@ -2917,6 +2917,9 @@ html.mf-gece .tp-kayit{background:#3A262A;color:#F2DDA8}
 .kt-sel-pil .lx-i{width:18px;height:18px;display:block;margin:0}
 html.mf-gece .kt-sel-pil{background:#2A1015}
 /* Ayarlar: sürüm yazısı (11 hızlı dokunuş → gizli Deneme modu anahtarı) */
+#ayar-p .ayar-yasal{text-align:center;font-size:12px;margin:10px 0 0;line-height:1.5}
+#ayar-p .ayar-yasal a{color:#762B37;text-decoration:underline;text-underline-offset:2px;-webkit-tap-highlight-color:transparent}
+html.mf-gece #ayar-p .ayar-yasal a{color:#E7B7BF}
 #ayar-p .ayar-surum{text-align:center;font-size:11.5px;color:#9A8589;margin:10px 0 0;padding:6px 0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:default}
 html.mf-gece #ayar-p .ayar-surum{color:#9C8A8D}
 #ayar-p .ayar-rapor{display:block;margin:2px auto 0;padding:8px 14px;border:1px dashed #C9AEB3;border-radius:10px;background:none;font:600 12.5px/1.2 inherit;color:#762B37;cursor:pointer}

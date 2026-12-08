@@ -10,7 +10,7 @@ Emin olmadığım yerlerde "Play Console'da gördüğün seçenekleri bana yaz" 
 
 ### 1.1 Gizlilik politikası
 - URL: `https://lexodak.com/gizlilik.html`
-- Sayfa 8 Aralık 2026 güncellemesiyle anonim sayacı, Belgeler/Lex Odak klasörünü ve silme yolunu anlatıyor. Göndermeden önce bu URL'nin açıldığını telefonda bir kez kontrol et.
+- Sayfa 8 Aralık 2026 güncellemesiyle anonim sayacı, İndirilenler/Lex Odak klasörünü ve silme yolunu anlatıyor. Göndermeden önce bu URL'nin açıldığını telefonda bir kez kontrol et.
 
 ### 1.2 Reklamlar
 - "Uygulamanız reklam içeriyor mu?" → **Hayır**.
@@ -219,7 +219,7 @@ Eksik; çekilmesi önerilen 4–6 ekran (telefonda, tercihen 1080×1920):
    - Not: aynı grup iki uygulamanın testçisi olur; aynı kişiler iki uygulamayı ayrı ayrı katılım bağlantısıyla kurar. İki ayrı kişi sayısı gerekmez, ama Play'in 12 testçi sayımı muhtemelen uygulama bazındadır (doğrulanmadı; Console'da Lex Odak kanalındaki sayıya bak); bir uygulamaya katılım bağlantısına tıklamayan kişi Lex'te sayılmaz. Kendi testçilerine "Lex Odak bağlantısına da tıkla" de.
 7. 12 testçi, kesintisiz 14 gün (hedef 15–20; birkaç günde bir uygulamayı açsınlar). Test süresince hata düzeltmelerini yeni sürüm olarak yükle (sürümde versionCode artmalı; Actions bunu otomatik yapıyor).
 8. 14 gün dolunca Console'da "Üretime başvur" formunu doldur (testçi geri bildirimi, uygulama hazırlığı soruları). Onaydan sonra üretim > yeni sürüm > Türkiye > yayına al.
-9. Android 10 / 13 / 14+ cihazlarda temiz kurulum, çevrimdışı açılış, bildirim, Belgeler/Lex Odak dosyası, ML Kit okuma son testini kapalı test sürerken yap (devir notu madde 9).
+9. Android 10 / 13 / 14+ cihazlarda temiz kurulum, çevrimdışı açılış, bildirim, İndirilenler/Lex Odak dosyası, ML Kit okuma son testini kapalı test sürerken yap (devir notu madde 9).
 
 ---
 

@@ -1,6 +1,14 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 8 Aralık 2026 (sabah) · Son web/APK sürümü: **v322**
+Tarih: 9 Aralık 2026 (gece) · Son web/APK sürümü: **v329**
+
+## 8–9 Aralık akşamı yapılanlar (v323–v329) — YENİ OTURUM BURADAN
+- **Gizlilik (v323–v324):** gizlilik.html koda uyduruldu (sayaç tetikleri, alanlar, Tesseract/jsDelivr, geri bildirim e-postası, cihazda saklananlar). Sayaç kayıtları "adına bağlı değil, en fazla 12 ay" (Mustafa yılda bir toplu silecek; otomatik Apps Script ileride, bkz. 3). Uygulama içi silme bağlantısı İSTENMEDİ (Mustafa: "kayıt tutuyormuşuz izlenimi"); silme e-postayla, sayfa `/veri-silme/` (Play veri silme URL'si: https://lexodak.com/veri-silme/). Ayarlar'da yalnız "Gizlilik · Kullanım koşulları" bağlantıları.
+- **Play kararları:** MF Odak'ın Play Console hesabı kullanılacak (12 testçi/14 gün Lex için ayrıca). Ad **Lex Odak: Hukuk Çalışma**, kısa açıklama C, uzun açıklama 3703 karakter — hepsi `PLAY-FORM.md` (Veri güvenliği, IARC, hedef kitle 18+ cevaplarıyla). Ekran görüntüleri `magaza/play/01–08` (1080x1920); önerilen sıra 01, 07, 02, 05, 03, 08, 04, 06.
+- **İzinler (v324 APK):** INTERNET, VIBRATE, RECEIVE_BOOT_COMPLETED, WAKE_LOCK, POST_NOTIFICATIONS, ACCESS_NETWORK_STATE; targetSdk 36. Depolama izni yok.
+- **Kütüphane İndir (v325–v329):** dosya menüsünde "İndir" ve görüntüleyicide aşağı ok → tek dokunuşla NOTLU çıktı (PDF bütün sayfalar notlarla / notlu JPG); notsuz seçenek yok (Mustafa: dosyayı zaten kendisi yüklüyor). Kayıt yeni yerel eklenti `android-ayar/LexDosyaPlugin.java` (MediaStore.Downloads, `Download/Lex Odak`, izinsiz; Android 7–9'da eski Filesystem yolu) — Filesystem+Documents Android 11+'da sessizce başarısız olup paylaşıma düşüyordu. Kaydedilemezse "Kaydedilemedi (neden)" tostu + paylaşım. v329: `.kt-sh-alt{display:flex}` hidden'ı eziyordu (İndir/Paylaş düğmeleri hep görünüyordu) → `[hidden]{display:none}`. **A35'te doğrulandı (9 Ara 00:01).** Samsung Dosyalarım'da "Lex Odak Test" grubunda görünüyor (uygulama adına göre gruplama; Play sürümünde "Lex Odak" beklenir, ilk Play kurulumunda bakılacak). J8'de denenmedi.
+- "Dalgalar saydamlaşıyor" bildirimi çözülmedi: dalgalı çizim aracı yok; "TMK m.1" altındaki noktalı çizgi otomatik madde atfı (`.kt-atif`, dışa aktarılmaz). Mustafa'ya ne kastettiği soruldu, cevap yok.
+- **Bekleyen (Mustafa):** yükleme anahtarı + 4 GitHub gizli değeri (aşağıda 1/3) → sonra `[apk]` derlemesinde artifact `lex-odak-aab-play` kontrol; Play Console'da uygulama oluşturma ve PLAY-FORM.md'ye göre doldurma; J8'de İndir denemesi.
 
 ## SONRAKİ OTURUM: Play Store yayın hazırlığı
 Renk + performans taraması **kapandı** (7–8 Aralık, v309–v322; ayrıntı aşağıda sürüm maddelerinde). Üç cihazda da sonuç kabul edilebilir.

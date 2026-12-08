@@ -592,6 +592,7 @@
   function kurulu(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;}catch(e){return false;}}
   function yonAc(){
     try{var so=screen.orientation;if(!so||!so.lock)return;
+      if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())return;   /* Android uygulamasında yönü MainActivity belirler (telefonda dikey) */
       /* girişte dikeydeyse (manifest kilidi) ve telefonsa, çıkışta dikeye geri kilitlenir; tablet manifest yönünü zaten yok sayar */
       yonGeri=kurulu()&&/portrait/.test(String(so.type||''))&&Math.min(screen.width,screen.height)<600;
       var p=so.lock('any');if(p&&p.catch)p.catch(function(){});}catch(e){}

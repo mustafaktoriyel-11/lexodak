@@ -141,6 +141,7 @@ jobs:
           cat > "$F" <<'JAVA'
           package com.lexodak.app;
 
+          import android.content.pm.ActivityInfo;
           import android.graphics.Color;
           import android.os.Bundle;
           import android.view.View;
@@ -159,6 +160,9 @@ jobs:
                   registerPlugin(MetinTanimaPlugin.class);
                   registerPlugin(LexTitresimPlugin.class);
                   super.onCreate(savedInstanceState);
+                  // telefonda (en kısa kenar < 600dp) uygulama hep dikey; tablette yön serbest
+                  if (getResources().getConfiguration().smallestScreenWidthDp < 600)
+                      setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
                   View web = getBridge().getWebView();
                   View kap = (View) web.getParent();
                   kap.setBackgroundColor(Color.parseColor("#281619"));

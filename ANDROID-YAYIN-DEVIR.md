@@ -1,39 +1,56 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 7 Aralık 2026 (akşam) · Son web/APK sürümü: **v322**
+Tarih: 8 Aralık 2026 (sabah) · Son web/APK sürümü: **v322**
 
-## SONRAKİ OTURUM: kapsamlı renk + performans taraması, sonra Play hazırlığı
-Son sürüm **v308** (web ve test APK yayında). 7 Aralık'ta v289–v308 yapıldı (ayrıntı aşağıda, sürüm maddelerinde).
+## SONRAKİ OTURUM: Play Store yayın hazırlığı
+Renk + performans taraması **kapandı** (7–8 Aralık, v309–v322; ayrıntı aşağıda sürüm maddelerinde). Üç cihazda da sonuç kabul edilebilir.
 
-### 0) Önce oku: 7 Aralık'ın dersleri
-- **Cihazlar (7 Ara akşamı netleşti):** Mustafa'nın iki cihazı var: telefon Galaxy A35 (SM-A356E, Android 17, WebView 158, 412x892 @2.625) ve Android 10 tableti. Eski notlardaki "Android 10 telefon, 412x892" bilgisi iki cihazı karıştırıyordu. Rapor alırken cihazı rapordaki Cihaz/Ekran satırından ayır; tablet ayrıca test edilmeli (tablet düzeni `14-tablet.js`).
-- **Telefonda ölç, masaüstüne güvenme.** Cihaz GPU'su masaüstünden çok zayıf. Masaüstü Playwright (CPU 4–6x yavaşlatmayla bile) GPU raster/doku belleği sorunlarını GÖSTERMİYOR. Kütüphane takılması (v289) ve tapınak göz kırpması (v297/v301/v302 üç kez kötüleştirildi) bundan.
-- **Aynı anda ekranda tutulan büyük doku sayısını artıran her "düzeltme" telefonda kötüleştirir.** Çözüm hep yükü azaltmak (hazır resim, küçük görsel, efekti kapatmak) oldu.
-- **Cihaz üstü ölçüm aracı hazır:** Ayarlar › sürüm yazısına 11 dokunuş → Deneme modu → "Performans raporunu kopyala" (`js/28-olcum.js`). Rapor: geçiş başına ilk kare, en uzun kare, uzun görev, ölçülen JS işleri. Uzun kare var + uzun görev yok = çizim/GPU. Şüpheli değişiklikten önce ve sonra Mustafa'dan rapor iste. Gerekirse ekran kaydı iste (ffmpeg ile kare kare incelendi, işe yaradı).
-- **Mustafa'nın sabrı:** Bugün tapınak üç kez kötüleşince çok yıprandı. Riskli görsel/performans değişikliğini tek tek, küçük adımlarla ve "geri alınabilir" yap; kötüleşirse hemen geri al.
+### 0) Önce oku
+- **Cihazlar (kesin):** telefon Galaxy A35 (SM-A356E, Android 17), zayıf telefon Galaxy J8 (SM-J810F, **gerçek Android 10**), tablet Samsung SM-X406B (**Android 16**, 1408x880 @1.5). "Android 10; K" yazan rapor Chrome'un kısaltılmış kullanıcı aracısıdır, cihaz sürümü değildir. Performansın ölçütü J8.
+- **Telefonda ölç, masaüstüne güvenme;** aynı anda ekranda tutulan büyük doku sayısını artıran her "düzeltme" telefonda kötüleştirir. Deneme modu raporu (Ayarlar › sürüm yazısına 11 dokunuş) artık sekme, oda (`oda X→Y`) ve sayaç düğmesi (`sayaç Başlat→Duraklat`) geçişlerini kaydeder, son 48 satırı tutar.
+- **Mustafa test APK'larını her seferinde silip kuruyor.** Üzerine kurmayı (güncelleme testi) denedi; Samsung güvenliği dışarıdan yüklenen güncellemeye izin vermedi. Test APK imzası sabit (`android-ayar/test-imza.keystore`), versionCode artıyor; Play güncellemelerini etkilemez, ek test gerekmiyor (Mustafa kararı). Play sürümü Google imzalı olacağından kendi cihazlarında test sürümünü bir kez silip Play'den kuracak.
+- **Kota:** Mustafa alt ajan istiyor (kalıcı tercih): mekanik tarama Haiku, ölçüm/uygulama Sonnet, kararlar ve push ana oturumda. Sonnet performans işleri 25–60 dk sürüyor (6x yavaşlatılmış ölçüm + kare kare görsel doğrulama); Mustafa bunu kabul etti.
 
-### 1) Kapsamlı tarama (Mustafa'nın isteği)
-**Amaç:** Uygulamanın tamamında renk/görünüm uyumsuzluklarını ve performans sorunlarını bulup düzeltmek, sonra Play'e geçmek.
+### 1) Play yol haritası (8 Ara'da Mustafa'ya sunuldu)
+**Mustafa'nın yapacakları (Claude erişemez):**
+1. **Play Console hesabı** — var mı, ne zaman açıldı? (SORULDU, cevap bekleniyor.) Yoksa: tek seferlik 25 $ + kimlik doğrulama.
+2. **Kapalı test:** 13 Kasım 2023'ten sonra açılan kişisel hesaplarda üretime başvurmadan önce **en az 12 test kullanıcısı, kesintisiz 14 gün** kapalı test şart (Play Yardım 14151465). Test kullanıcıları katılım bağlantısıyla Play'den kurmalı (APK sayılmaz). Takvimin en uzun adımı; test süresince sık güncelleme yükleme.
+3. **Yükleme anahtarı:** AAB şu an geçici anahtarla imzalanıyor (Actions artifact adı `lex-odak-aab-deneme`, yani `LEX_UPLOAD_*` gizli değerleri GitHub'da YOK). Mustafa bilgisayarda `keytool -genkeypair -v -keystore lex-yukleme.jks -alias lexodak -keyalg RSA -keysize 2048 -validity 10000` üretip yedekleyecek, `base64 -w0 lex-yukleme.jks` çıktısını ve şifreleri repo Settings › Secrets and variables › Actions'a dört gizli değer olarak ekleyecek: `LEX_UPLOAD_KEYSTORE_B64`, `LEX_UPLOAD_STORE_PASSWORD`, `LEX_UPLOAD_KEY_ALIAS`, `LEX_UPLOAD_KEY_PASSWORD`. Sonra bir `[apk]` derlemesinde artifact adı `lex-odak-aab-play` olmalı. Mustafa genelde telefonda; adım adım anlat. Play App Signing açılacak.
 
-**Önerilen yürütme (kota dostu):**
-- **Haiku (Explore, salt okunur) taramaları:**
-  1. *Renk envanteri:* `css/uygulama.css` + JS içindeki satır içi renkler. Ana renkler: bordo `#762B37` (gece düğme `#9E3A4B`), altın `#C99A2E`/`#E9C877`/gece `#EEC35A`, krem `#EBDFCB`. Tekil/yakın kopya renkleri, gece modu karşılığı olmayan kuralları, tarayıcı varsayılanına düşen düğmeleri (v293'teki gri Tamam gibi: stilsiz `<button>`), altı çizili ham bağlantı düğmelerini (v308'deki "Kapat" gibi) listele.
-  2. *Kenar payı/hiza:* başlık çubukları, kart başlıkları, hap düğmeler, kenara yapışık yazılar.
-  3. *Performans riski envanteri:* sürekli çalışan rAF/interval'lar, büyük görseller (boyut/çözünürlük: `img/tapinak/*` 3200–3600 px, Ufuk görselleri), `filter`/`backdrop-filter`/bulanık `box-shadow`, `will-change` kalıntıları, belge düzeyi pasif olmayan dinleyiciler (`05-olcu.js` touchmove), gövde MutationObserver'ları.
-- **Sonnet:** Haiku listesinden Opus'un seçtiği maddeleri uygular, Playwright ile gündüz/gece önce-sonra ekran görüntüsü alır. Her iş için net dosya sınırı ver (aynı anda iki ajan aynı dosyada çalışmasın; bugün css/uygulama.css'te paylaşımlı düzenleme sorunsuz geçti ama dikkat).
-- **Opus (ana oturum):** önceliklendirme, kararlar, ekran görüntüsü kontrolü, sürüm artırma ve push. Mustafa'ya görselleri gösterip onay al (renk kararları onun).
-- **Telefon ölçümü gereken işler** (görsel küçültme, efekt kaldırma): önce Deneme modu raporu, değişiklik, sonra yeni rapor. Bir APK'da tek riskli değişiklik.
-- **Aday performans işleri:** tapınak oda görsellerini telefona uygun boyuta indirmek (görsel kalite Mustafa'nın kararı; önce örnek göster), `05-olcu.js`'teki belge düzeyi touchmove dinleyicisini yalnız kart açıkken bağlamak (şu an hep bağlı; `LEX_TP_DURUM` altyapısı var ama çağrılmıyor), Kütüphane geçişinde her seferinde çalışan raf çizimi/başlık sığdırma (~15–40 ms, v289 raporu).
+**Claude'un yapacakları:**
+4. **Hedef API (✓ 36, bkz. 1b):** Yeni uygulama ve güncellemeler **Android 16 (API 36)** hedeflemeli (31 Ağustos 2026'dan beri). Capacitor 8.6.3 kullanılıyor. `android.yml`'e "Play denetimi" adımı eklendi (f3f28d0): test APK derlenince `aapt dump badging` ile `targetSdkVersion` ve `uses-permission` listesi günlüğe `== PLAY DENETIM ==` başlığıyla yazılır. Kontrol: `gh run view <id> --log | sed -n '/== PLAY DENETIM ==/,/== SON ==/p'`. targetSdk < 36 ise `variables.gradle` yükseltilmeli.
+5. **İzin denetimi (✓ temiz, bkz. 1b):** aynı listeden gereksiz izinleri ayıkla (beklenen: INTERNET, bildirim, titreşim, wake lock, ön plan servisi?, kamera yok olmalı — OCR galeriden/dosyadan mı? kontrol).
+6. **Veri güvenliği + gizlilik:** Haiku denetimi yapıldı, sonuçlar aşağıda 1b'de: her fetch/üçüncü taraf alan adı, gönderilen veri (bilinen: `04-mantik.js` ~:758 anonim okul/şehir sayımı), cihaz yetenekleri, `gizlilik.html`/`kosullar.html` ile uyumsuzluklar, ML Kit'in cihaz üstü olup olmadığı. Sonuçla Play Veri güvenliği formu cevaplarını Türkçe hazırla ve gizlilik metnini güncelle.
+7. **Mağaza kaydı:** hazır: `magaza/` ikon 512, tanıtım 1024x500, `s-calisma.png`, `s-mevzuat.png`. Eksik: 2–6 ekran görüntüsü daha (Kütüphane/Odak Okuma, Takip, Ufuk/tapınak, gece modu), kısa açıklama (≤80) ve uzun açıklama (≤4000). Gerçek üniversite logosu görünmemeli.
+8. **İçerik derecelendirme / hedef kitle:** 18+ üniversite öğrencileri, reklam yok, uygulama içi satın alma yok; anket cevaplarını hazırla.
+9. **Son test turu:** temiz kurulum, çevrimdışı açılış, bildirimler, dosya indirme (Belgeler › Lex Odak), ML Kit OCR, J8/A35/tablet.
 
-### 2) Açık kalan küçük işler
+### 1b) 8 Ara denetim sonuçları (yapıldı)
+- **Hedef API ✓:** v322 derlemesi `targetSdkVersion 36`, `compileSdk 36`, `minSdk 24`, paket `com.lexodak.app`, versionCode 32201.
+- **İzinler ✓ (temiz):** INTERNET, VIBRATE, RECEIVE_BOOT_COMPLETED, WAKE_LOCK, POST_NOTIFICATIONS, ACCESS_NETWORK_STATE (+ sistem DYNAMIC_RECEIVER_NOT_EXPORTED). Kamera, konum, depolama/medya izni YOK. SCHEDULE_EXACT_ALARM kaldırılmış.
+- **Veri akışı denetimi (Haiku, 8 Ara) — Play'den ÖNCE düzeltilecekler:**
+  1. Anonim sayaç (`04-mantik.js` ~:754–770, uç `02-sayac-anonim.js:2` → Google Apps Script tablosu `panel-arac/apps-script-tam.gs`) kalıcı rastgele cihaz kimliği `mf-cihaz` + platform + açılış modu + okul adı (ya da "Şehir: X") + sınıf gönderiyor. `04-mantik.js:754` yorumu yanlış (yalnız kimlik/platform/mod diyor). Play Veri güvenliği: "Cihaz veya diğer kimlikler" + "Diğer bilgiler (okul, sınıf)" toplanıyor ve paylaşılmıyor, analiz amaçlı, HTTPS. Kullanıcıya kapatma seçeneği yok.
+  2. `gizlilik.html:81` uygulama içinde "Kullanım kayıtlarımın silinmesini iste" bağlantısı vaat ediyor; kodda YOK. Eklenmeli (ör. Ayarlar'da mailto: odak.lex@gmail.com + cihaz kimliği) ya da metin düzeltilmeli. Play, veri silme yolu ister.
+  3. `gizlilik.html:70` "günde en fazla bir kez" yanlış: tekilleştirme gün+mod+okul+sınıf, okul değişince yeniden gönderir (`06-dersler.js:86`).
+  4. `gizlilik.html:44` "dosya yalnız senin seçtiğin yere kaydedilir; Lex Odak göremez" Android'de yanlış: yedek zip ve özet PDF'leri sabit `Belgeler/Lex Odak/`'a yazılıyor (`01-dosya.js:22–27`).
+  5. Paylaşımlar uygulama önbelleğine (CACHE) kopyalanıyor, hiç silinmiyor (`01-dosya.js:44–49`) — temizlik eklenebilir.
+  6. Taranmış PDF özetinde Tesseract jsDelivr'den OCR anahtarı açılmadan da indirilebiliyor (`12-kutuphane.js:3079–3084`; Android'de ML Kit hata verirse de) — `gizlilik.html:51` güncellenmeli.
+  7. Özet geri bildirim e-postası Uzunluk/Mod/Cihaz'ı otomatik dolduruyor (`12-kutuphane.js:3432–3434`) — `gizlilik.html:91` "yalnız senin yazdıkların" ifadesi düzeltilmeli.
+  8. Gizlilik listesi eksik: IndexedDB `lex-kutuphane` (PDF/foto/kalem notu/OCR metni), rozet resmi, Belgeler klasörü. Web'deki IdleDetector izni (`03-cekirdek.js:656`) anlatılmıyor. Tarihler tutarsız (gizlilik 19 Kasım, koşullar 7 Aralık).
+- Doğrulananlar: reklam, analitik, çökme raporu, hesap, push sunucusu yok; ML Kit paket içi (`text-recognition:16.0.1`, cihaz üstü); yazı tipleri yerel; Debussy müziği ilk dinlemede lexodak.com'dan iner; içerik eşitlemesi (`07-icerik.js`) yalnız GET.
+- **Öneri sırası:** (a) gizlilik.html'i gerçeğe uydur + Ayarlar'a "kayıtlarımı silme isteği" + isteğe bağlı "anonim sayaca katılma" anahtarı (Mustafa'ya sor), (b) Veri güvenliği formu cevapları, (c) mağaza metinleri ve ekran görüntüleri.
+
+### 2) Taramadan kalan isteğe bağlı performans işleri
+- J8'de Takip `hazirla` 58–167 ms, Ufuk `hazirla` ~85 ms, alt düğmeyle sekme değişiminde ilk kare 65–141 ms.
+- A35'te Ufuk'a ilk girişte tek kare 217–917 ms (GPU, ilk çizim; J8'de 201). Ufuk görselini boşta önceden hazırlatmak çözebilir ama bellek artar; Mustafa "sütunlu yolu zayıflatmayalım" dedi — görünüm aynı kalmalı.
+- Kütüphane güncelleme sonrası ilk girişte başlık sığdırma ~315 ms (önbellek `sv` sürüm değişince geçersiz; `fp` yeterli olabilir, `sv`'yi anahtardan çıkarmak düşünülebilir).
+
+### 3) Açık kalan küçük işler (Play'i bekletmez)
 - **Arka planda süre bitince ses/bildirim yok** (yalnız titreşim, v300). MF Odak'taki gibi `d.bitis`'e yeni kanalla (`sure-bitti-2`, `sound:'lex_alarm.ogg'`, dosya APK'da hazır) yerel bildirim eklenebilir. Mustafa'ya sorulmadı.
 - **Bildirimden açılışta tam açılış animasyonu bir an görünebilir** (v296, yalnız JS çözümü). Kesin çözüm MainActivity'de bayrak (android.yml heredoc).
 - **Sayaç çalışırken durum çubuğunda alarm saati simgesi** (v300, `setAlarmClock`). Mustafa'ya söylendi, itiraz etmedi.
 - **Telefonda doğrulanacaklar:** v300 titreşim (sessizde/ekran kapalıyken), v297 alarm döngüsü ve kademeli ses, v290 kartlarda geri tuşu, v297 sayaç sekme zıplaması, v304/v305 tapınak (göz kırpma bitti mi), v293 bildirim simgesi.
 - **Lex Stack mola bağlantısı kapalı** (v291), oyun Play'e çıkınca açılacak; açarken maskot üst üste binme sorunu çözülmeli.
-
-### 3) Sonra: Play Store yayın hazırlığı
-Aşağıdaki "Yayından önce yapılacaklar" listesi, ilk adım yükleme anahtarı (Mustafa üretip GitHub Secrets'a ekleyecek; adım adım anlat). **Yüklemeden önce Mustafa'nın telefonunda Deneme modu kapalı olmalı.**
 
 ### Çalışma notları
 - **Kota:** Mustafa her oturumda alt ajan istiyor (kalıcı tercih). Mekanik tarama Haiku, ölçüm/uygulama Sonnet, kararlar ve push ana oturumda. Ajan raporlarını kör kabul etme: ekran görüntüsüne bak, `node --check`, test betiklerini koştur.

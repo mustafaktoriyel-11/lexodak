@@ -251,6 +251,18 @@ jobs:
           path: lex-odak.aab
           retention-days: 30
 
+      - name: Play paketini sürüme koy (android-play)
+        if: env.IMZA == 'play'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-play
+          name: Play paketi (AAB)
+          prerelease: true
+          body: |
+            Play Console'a yüklenecek paket: lex-odak.aab (yükleme anahtarıyla imzalı).
+            Derleme: ${{ github.sha }}
+          files: lex-odak.aab
+
       - name: Sürüme koy (android-test)
         uses: softprops/action-gh-release@v2
         with:

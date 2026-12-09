@@ -222,7 +222,7 @@
     for(var i=0;i<n;i++){var y=Math.round(out[i]*32767);pcm[i]=y>32767?32767:(y<-32768?-32768:y);}
     return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
   }
-  var tutA=null,zilA=null,zilB=null,zilK=0,zilN=0,tutBiz=false,tutDis=false,wac=null,wosc=null;
+  var tutA=null,zilA=null,zilB=null,zilBuf=null,zilWa=null,zilK=0,zilN=0,tutBiz=false,tutDis=false,wac=null,wosc=null;
   // Yedek uyanik tutucu: Web Audio. Android'e "muzik caliyor" demez, YouTube gibi uygulamalari durdurmaz.
   function waHazir(){try{if(!wac){var C=window.AudioContext||window.webkitAudioContext;if(C)wac=new C();}}catch(e){}}
   function waBaslat(){
@@ -267,6 +267,10 @@
       else a.muted=false;
       return a;}
     zilA=yap();zilB=yap();
+    // Arka planda (başka uygulama açık, ekran kilitli) Audio.play() reddedilir; yedek yol Web Audio ile AYNI alarmı çalsın diye dosya belleğe çözülür
+    try{var C=window.AudioContext||window.webkitAudioContext;if(C&&window.fetch){var dc=new C();
+      fetch('ses/alarm/lex-alarm.m4a').then(function(r){return r.arrayBuffer();}).then(function(b){return new Promise(function(ok,no){var p=dc.decodeAudioData(b,ok,no);if(p&&p.then)p.then(ok,no);});})
+        .then(function(buf){zilBuf=buf;}).catch(function(){}).then(function(){acKapat(dc)});}}catch(e){}
   }
   function bildir(B,M){
     try{if(document.hidden&&'Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker){
@@ -314,7 +318,7 @@
   function alarmDurdur(yeniden){
     clearInterval(alarmT);clearInterval(alarmN);alarmT=alarmN=null;
     if(navigator.vibrate)navigator.vibrate(0);if(window.LEX_TITRET_DUR)window.LEX_TITRET_DUR();
-    [zilA,zilB].forEach(function(a){if(a&&(!a.muted||a._cal)){try{a.pause();}catch(e){}a._cal=0;}});zilN=0;
+    [zilA,zilB].forEach(function(a){if(a&&(!a.muted||a._cal)){try{a.pause();}catch(e){}a._cal=0;}});zilWaDur();zilN=0;
     var a=$('alarm');if(a)a.classList.remove('acik','sakin');
     try{if(navigator.serviceWorker)navigator.serviceWorker.ready.then(function(r){r.getNotifications({tag:'lex-odak'}).then(function(ns){ns.forEach(function(n){n.close();});});});}catch(e){}
     if(yeniden!==true)tutGuncelle();
@@ -323,9 +327,17 @@
   function zil(){
     try{zilHazir();var a=zilK?zilB:zilA;zilK^=1;
       // kademeli ses: .4 → .6 → .8 → 1 (ilk 4 tekrar)
-      a._cal=1;a.muted=false;a.volume=[.4,.6,.8,1][Math.min(zilN,3)];zilN++;a.currentTime=0;var p=a.play();if(p&&p.catch)p.catch(zilEski);}catch(e){zilEski();}
+      var vol=[.4,.6,.8,1][Math.min(zilN,3)];a._cal=1;a.muted=false;a.volume=vol;zilN++;a.currentTime=0;var p=a.play();if(p&&p.catch)p.catch(function(){zilEski(vol);});}catch(e){zilEski(1);}
   }
-  function zilEski(){
+  function acKapat(c){try{if(c&&c.state!=='closed'){var p=c.close();if(p&&p.catch)p.catch(function(){});}}catch(e){}}
+  function zilWaDur(){var w=zilWa;zilWa=null;if(!w)return;try{w.s.stop();}catch(e){}acKapat(w.ac)}
+  function zilEski(vol){
+    if(zilBuf){try{var C0=window.AudioContext||window.webkitAudioContext,ac0=new C0(),src=ac0.createBufferSource(),g0=ac0.createGain();
+      src.buffer=zilBuf;g0.gain.value=vol||1;src.connect(g0);g0.connect(ac0.destination);
+      var ow=zilWa;zilWa={ac:ac0,s:src};src.onended=function(){if(zilWa&&zilWa.s===src)zilWa=null;acKapat(ac0)};src.start();
+      if(ow)setTimeout(function(){acKapat(ow.ac)},700);   // önceki tekrarın kuyruğu kısa süre üst üste binsin (ping-pong gibi)
+      return;}catch(e){}}
+    // son çare: sentezlenmiş üç notalık zil (dosya çözülemediyse)
     try{var C=window.AudioContext||window.webkitAudioContext,ac=new C(),t=ac.currentTime;
       [0,0.35,0.7].forEach(function(dt,i){var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=[880,1047,1319][i];
         g.gain.setValueAtTime(0.0001,t+dt);g.gain.exponentialRampToValueAtTime(0.35,t+dt+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dt+0.9);

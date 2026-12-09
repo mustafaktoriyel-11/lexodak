@@ -1266,6 +1266,7 @@ html.mf-gece .pm-sifir.tut.basili{color:#EEC35A}
 .pm-saat.deneme~.pm-domates{display:none}
 
 .tb-bugun{display:block;margin-top:12px}
+@media (max-width:759px){.tb-yan{display:flow-root}.tb-bugun{margin-top:0;margin-bottom:0}.tb-yan{margin-top:12px;margin-bottom:16px}}   /* katlanırken overflow:hidden kenar boşluklarını içeri alıyordu → açılış sonunda 12/16 px sıçrama; hep BFC */
 .tb-hafta,.tb-ders-ad,.ust-ic .tb-sayfa,.tb-tumu{display:none}
 .tb-ders-ad{margin-top:6px;font-size:14px;font-weight:700;color:#762B37;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:auto;margin-right:auto}html.mf-gece .tb-ders-ad{color:#F2DDA8}
 @media (min-width:760px){.tb-hafta,.ust-ic .tb-sayfa,.tb-tumu{display:block}.tb-bugun .tb-hf{display:none}}

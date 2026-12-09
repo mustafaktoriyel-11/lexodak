@@ -3,7 +3,7 @@
 @font-face{font-family:'Cormorant Garamond';font-weight:600;font-style:normal;font-display:swap;src:url(yazi/cormorant-600-ext.woff2) format('woff2');unicode-range:U+011E,U+011F,U+0130,U+015E,U+015F}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-html{background:#F4EFF0;color-scheme:light;min-height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:#F4EFF0;color-scheme:light;min-height:100%}
 body{font-family:Roboto,-apple-system,"Segoe UI",Arial,sans-serif;background:#F4EFF0;color:#222;-webkit-tap-highlight-color:transparent}
 .ust{background:linear-gradient(135deg,#91283A,#4D1A22);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 64px;position:relative}
 .ust-ic{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}

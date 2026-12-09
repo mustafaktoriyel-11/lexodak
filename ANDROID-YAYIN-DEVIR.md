@@ -1,6 +1,6 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 9 Aralık 2026 (gece) · Son web sürümü: **v335** · Play'deki son APK: **v334**
+Tarih: 9 Aralık 2026 (gece) · Son web sürümü: **v336** · Play'deki son APK: **v334**
 
 ## ⏳ BEKLEYEN GÜNCELLEMELER — main'de var, Play'e HENÜZ GİTMEDİ
 Kapalı testte düzeltmeler biriktirilip az sayıda sürümle gönderiliyor. Her düzeltme web'e (lexodak.com) hemen çıkar, `[apk]` olmadan. Bu listeye eklenir. Play'e göndermek için: listeyi kontrol et → `sw.js` SURUM +1 → commit mesajına `[apk]` → Actions bitince AAB https://github.com/mustafaktoriyel-11/lexodak/releases/download/android-play/lex-odak.aab → Play Console › Kapalı test › Alpha › Yeni sürüm. Derleme sürerken push etme (concurrency iptal eder). Gönderince maddeleri aşağıdaki "Gönderilenler"e taşı.
@@ -8,6 +8,7 @@ Kapalı testte düzeltmeler biriktirilip az sayıda sürümle gönderiliyor. Her
 | # | Sürüm | Düzeltme | Dosya | Doğrulama |
 |---|---|---|---|---|
 | 1 | v335 | **Arka planda eski alarm çalıyordu** (başka uygulama açık / ekran kilitli; uçak modu tesadüf). Arka planda `Audio.play()` reddedilince yedek yol sentezlenmiş eski üç notalı zili çalıyordu. Artık Başlat'ta `lex-alarm.m4a` Web Audio'ya çözülür (`zilBuf`), yedek yol aynı alarmı kademeli sesle çalar (`zilEski(vol)`, `zilWa`, `zilWaDur`, `acKapat`); eski zil yalnız çözme başarısızsa. | js/03-cekirdek.js | Taklitte play reddedilince 4,49 sn'lik alarm tamponu çalıyor, osilatör yok. **Gerçek telefonda arka planda denenmeli** (Play'e gidince: sayaç başlat → YouTube aç → süre dolunca yeni alarm mı?) |
+| 2 | v336 | **Sistem yazı boyutu arayüzü taşırıyordu** (testçi telefonunda: alt başlık ve "Odaklanma zamanı" iki satıra iniyor, ders adı kesiliyor, alt menü etiketleri birbirine giriyor). Android WebView sistem yazı ölçeğini (Ayarlar › Yazı boyutu) sayfaya uyguluyordu. MainActivity'de `web.getSettings().setTextZoom(100)`: arayüz her telefonda tasarlandığı boyutta; okuma metni için uygulamanın kendi Okuma › Yazı boyutu ayarı var. CSS'e `text-size-adjust:100%` (yazı şişirme kapalı). Not: Samsung "Ekran yakınlaştırma" (görüntü boyutu) bundan etkilenmez. | .github/workflows/android.yml, css/uygulama.css | **Yalnız APK'da görülür.** Play'e gidince: telefonda Ayarlar › Yazı boyutu en büyük → uygulama değişmemeli |
 
 **Gönderilenler:** v334 (9 Ara 11:40, Alpha) — Sıkı mod zıplaması (aşağıda).
 

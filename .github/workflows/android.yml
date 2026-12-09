@@ -147,6 +147,7 @@ jobs:
           import android.graphics.Color;
           import android.os.Bundle;
           import android.view.View;
+          import android.webkit.WebView;
           import androidx.core.graphics.Insets;
           import androidx.core.view.ViewCompat;
           import androidx.core.view.WindowInsetsCompat;
@@ -166,7 +167,10 @@ jobs:
                   // telefonda (en kısa kenar < 600dp) uygulama hep dikey; tablette yön serbest
                   if (getResources().getConfiguration().smallestScreenWidthDp < 600)
                       setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-                  View web = getBridge().getWebView();
+                  WebView web = getBridge().getWebView();
+                  // sistem yazı boyutu (Ayarlar › Yazı boyutu) arayüzü büyütüp taşırmasın: web görünümü hep %100;
+                  // okuma metinleri için uygulamanın kendi Okuma › Yazı boyutu ayarı var
+                  web.getSettings().setTextZoom(100);
                   View kap = (View) web.getParent();
                   kap.setBackgroundColor(Color.parseColor("#281619"));
                   ViewCompat.setOnApplyWindowInsetsListener(kap, (v, ins) -> {

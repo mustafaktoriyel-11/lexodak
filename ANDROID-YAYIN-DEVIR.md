@@ -1,6 +1,10 @@
 # Lex Odak: Android yayın hazırlığı (devir notu)
 
-Tarih: 9 Aralık 2026 (gece) · Son web/APK sürümü: **v329**
+Tarih: 9 Aralık 2026 (gece) · Son web/APK sürümü: **v334**
+
+## 9 Aralık öğlen: v334 (kapalı teste güncelleme)
+- **Sıkı mod kartı telefonda 30 sn'de bir 6 px zıplıyordu** (A35; tablette yok). Zincir: `14-tablet.js` `setInterval(ciz,30000)` Bugün/Bu hafta kartlarını yeniden yazıyor → `17-sayac-katla.js` MutationObserver önbelleği düşürüyor → `prime()` maskotu ölçerken `oe-kt` geri eklenince 0→6 px geçişle açılıp kapanıyordu. Düzeltme: `ciz0` içerik aynıysa DOM'a yazmaz (`_lxH`); `prime()` geri yüklerken `transition:none !important`. Mustafa A35'te doğruladı ("kaya gibi"); tapınak salonlarındaki ara ara göz kırpma da kayboldu (muhtemelen aynı 30 sn yazımı, kesin değil).
+- Teşhis yöntemi: Playwright telefon taklidi (412x915, dpr 2.6), rAF ile öğe konumu + MutationObserver günlüğü.
 
 ## 8–9 Aralık akşamı yapılanlar (v323–v329) — YENİ OTURUM BURADAN
 - **Gizlilik (v323–v324):** gizlilik.html koda uyduruldu (sayaç tetikleri, alanlar, Tesseract/jsDelivr, geri bildirim e-postası, cihazda saklananlar). Sayaç kayıtları "adına bağlı değil, en fazla 12 ay" (Mustafa yılda bir toplu silecek; otomatik Apps Script ileride, bkz. 3). Uygulama içi silme bağlantısı İSTENMEDİ (Mustafa: "kayıt tutuyormuşuz izlenimi"); silme e-postayla, sayfa `/veri-silme/` (Play veri silme URL'si: https://lexodak.com/veri-silme/). Ayarlar'da yalnız "Gizlilik · Kullanım koşulları" bağlantıları.

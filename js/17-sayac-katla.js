@@ -135,7 +135,7 @@
     olc();
     if(!yaz.length&&(maskotsuz||gec(mk)))return;
     yaz.forEach(function(e){sakla(e,e.getBoundingClientRect().height);});
-    if(!maskotsuz&&!gec(mk)){maskot();var sc=mk.className,sh=mk.style.height;mk.classList.remove('oe-kt','oe-kapan');mk.style.height='auto';var h=mk.getBoundingClientRect().height;mk.className=sc;mk.style.height=sh;sakla(mk,h);}
+    if(!maskotsuz&&!gec(mk)){maskot();var sc=mk.className,sh=mk.style.height;mk.classList.remove('oe-kt','oe-kapan');mk.style.height='auto';var h=mk.getBoundingClientRect().height;mk.style.setProperty('transition','none','important');mk.className=sc;mk.style.height=sh;void mk.offsetHeight;mk.style.removeProperty('transition');sakla(mk,h);   /* geri yüklerken geçiş yok: yoksa 0→6 px açılıp kapanıyor, alttaki kart zıplıyordu */}
     mo.takeRecords();
   }
   function sayacSayfasi(){return !/(^|\s)s-(program|istat|mantik|mevzuat|kutuphane)(\s|$)/.test(document.body.className);}

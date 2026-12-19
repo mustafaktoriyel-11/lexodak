@@ -240,4 +240,6 @@
   addEventListener('resize',function(){if(m2Ac&&!m2Yer())m2Gizle();else if(acik&&!m2Ac&&!m2T)m2Esle();});
   (function(){var e=window.MF_PR;if(e)window.MF_PR=function(){try{return e.apply(this,arguments);}finally{if(m2Ac)m2Yaz();}};})();
   guncelle(true);m2Esle();planla(1500);
+  // yükleme ekranı (js/29-acilis.js): ölçüler ilk Başlat'tan önce, beklemeden alınsın
+  window.LEX_ODAK_ON=function(){clearTimeout(pT);tSon=0;prime();};
 })();

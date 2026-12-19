@@ -250,7 +250,8 @@
     if(tutDis){waBaslat();return;}
     if(tutA.paused){var p=tutA.play();if(p&&p.catch)p.catch(function(){tutDis=true;waBaslat();});}
   }
-  function zilHazir(){
+  // Ses dosyaları yükleme ekranında hazırlanır (zilKur, js/29-acilis.js); ilk Başlat'ta yalnız kilit açılır (zilHazir: dokunuş ister)
+  function zilKur(){
     if(zilA)return;
     // Yedek: sentezlenmis uc notalik zil (dosya yuklenemezse / cevrimdisi onbellekte yoksa)
     function yedekUrl(){var sr=22050,n=Math.round(sr*2.2),o=new Float32Array(n);
@@ -261,10 +262,6 @@
     // Iki Audio elemani sirayla (ping-pong) calinir: sonraki tekrar baslarken onceki kuyrugu kesilmez.
     function yap(){var a=new Audio('ses/alarm/lex-alarm.m4a');a.preload='auto';
       a.addEventListener('error',function(){if(!a._yedek){a._yedek=1;a.src=yedekUrl();try{a.load();}catch(e){}}});
-      // ilk dokunusta sessizce bir kez calip kilidi ac (sonradan arka planda calabilsin)
-      a.muted=true;var p=a.play();
-      if(p&&p.then)p.then(function(){if(a.muted&&!a._cal){a.pause();a.currentTime=0;a.muted=false;}}).catch(function(){a.muted=false;});
-      else a.muted=false;
       return a;}
     zilA=yap();zilB=yap();
     // Arka planda (başka uygulama açık, ekran kilitli) Audio.play() reddedilir; yedek yol Web Audio ile AYNI alarmı çalsın diye dosya belleğe çözülür
@@ -272,6 +269,17 @@
       fetch('ses/alarm/lex-alarm.m4a').then(function(r){return r.arrayBuffer();}).then(function(b){return new Promise(function(ok,no){var p=dc.decodeAudioData(b,ok,no);if(p&&p.then)p.then(ok,no);});})
         .then(function(buf){zilBuf=buf;}).catch(function(){}).then(function(){acKapat(dc)});}}catch(e){}
   }
+  var zilAcik=false;
+  function zilHazir(){
+    zilKur();if(zilAcik)return;zilAcik=true;
+    // ilk dokunusta sessizce bir kez calip kilidi ac (sonradan arka planda calabilsin)
+    [zilA,zilB].forEach(function(a){
+      a.muted=true;var p=a.play();
+      if(p&&p.then)p.then(function(){if(a.muted&&!a._cal){a.pause();a.currentTime=0;a.muted=false;}}).catch(function(){a.muted=false;});
+      else a.muted=false;});
+  }
+  // yükleme ekranı (js/29-acilis.js): ses nesneleri ilk Başlat'tan önce hazır dursun; hiçbir şey çalmaz
+  window.LEX_SES_ON=function(){waHazir();zilKur();tutKur();};
   function bildir(B,M){
     try{if(document.hidden&&'Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker){
       navigator.serviceWorker.ready.then(function(r){r.showNotification(B,{body:M,icon:'icon-192.png',badge:'icon-192.png',tag:'lex-odak',renotify:true,requireInteraction:true,vibrate:[400,100,400,100,400,100,400]});});

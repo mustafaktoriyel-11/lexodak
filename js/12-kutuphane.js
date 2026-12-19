@@ -4018,7 +4018,7 @@ var SEKIL = (function () {
   window.LEX_KUT=function(){
     if(G)return;
     if(st.yuklu){ciz();return;}   /* liste bellekte güncel: veritabanını baştan okuma */
-    yenile();
+    return yenile();   /* yükleme ekranı (js/29-acilis.js) bitişi bekler */
   };
   if(window.indexedDB)yenile();else ciz();
 })();

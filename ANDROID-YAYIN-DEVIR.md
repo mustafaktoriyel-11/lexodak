@@ -2,6 +2,8 @@
 
 Tarih: 19 Aralık 2026 · Son web sürümü: **v338** · Play'deki son sürüm: **v337**
 
+**19 Ara 23:50: v338 için `[apk]` derlemesi başlatıldı (1.0.338, versionCode 338xx); Play'e yükleme Mustafa'da. Yüklenince v338 satırını "Gönderilenler"e taşı.**
+
 ## ⏳ BEKLEYEN GÜNCELLEMELER — main'de var, Play'e HENÜZ GİTMEDİ
 Kapalı testte düzeltmeler biriktirilip az sayıda sürümle gönderiliyor. Her düzeltme web'e (lexodak.com) hemen çıkar, `[apk]` olmadan. Bu listeye eklenir. Play'e göndermek için: listeyi kontrol et → `sw.js` SURUM +1 → commit mesajına `[apk]` → Actions bitince AAB https://github.com/mustafaktoriyel-11/lexodak/releases/download/android-play/lex-odak.aab → Play Console › Kapalı test › Alpha › Yeni sürüm. Derleme sürerken push etme (concurrency iptal eder). Gönderince maddeleri aşağıdaki "Gönderilenler"e taşı.
 

@@ -106,11 +106,13 @@ jobs:
           sed -i 's#\(<style name="AppTheme.NoActionBarLaunch"[^>]*>\)#\1\n        <item name="windowSplashScreenAnimatedIcon">@drawable/lex_bos</item>#' $S
           grep -n "NoActionBarLaunch" -A6 $S
 
-      - name: Gereksiz izni kaldır (tam zamanlı alarm – bildirimler esnek planlanıyor)
+      - name: İzinler (tam zamanlı alarm, titreşim) ve alarm alıcısı
         run: |
           M=android/app/src/main/AndroidManifest.xml
           grep -q 'xmlns:tools' $M || sed -i 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android"#<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"#' $M
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />\n</manifest>#' $M
+          # v340: tam zamanlı alarm izni GEREKLİ (setAlarmClock Android 12+'da bu izin olmadan reddedilir, ertelenebilir alarma düşer:
+          # titreşim modunda / ekran kapalıyken bitiş titreşimi geç ya da hiç gelmiyordu). Kullanıcı izni uygulamadaki kartla açar.
+          grep -q 'SCHEDULE_EXACT_ALARM' $M || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n</manifest>#' $M
           # sayfa içi titreşim (navigator.vibrate) ve yerel alarm titreşimi bu izin olmadan sessizce çalışmaz
           grep -q 'permission.VIBRATE' $M || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>#' $M
           # alarm titreşimi alıcısı (LexTitresimAlici.java): süre bitişinde sessiz modda / arka planda / ekran kapalıyken de titrer

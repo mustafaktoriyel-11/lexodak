@@ -335,6 +335,25 @@
     if(yeniden!==true)tutGuncelle();
   }
   $('alarm-tamam').addEventListener('click',alarmDurdur);
+  // v340: "Alarmlar ve hatırlatıcılar" izni (Android 12+). İzin yoksa bitiş alarmı ertelenir: titreşim modunda / uygulama dışında uyarı gelmez.
+  // İlk tur tamamlanıp alarm ekranı kapanınca sorulur; en çok 3 kez, aralarında 3 gün; izin varsa hiç çıkmaz. Web'de / iOS'ta yok.
+  var ALM_K='lex-alarm-izin';
+  function almSor(){
+    var p=lxtP();if(!p||typeof p.alarmIzni!=='function'||!$('alm-izn'))return;
+    var k={n:0,t:0};try{k=JSON.parse(localStorage.getItem(ALM_K)||'null')||k;}catch(e){}
+    if(k.n>=3||Date.now()-k.t<3*864e5)return;
+    p.alarmIzni().then(function(r){
+      if(!r||r.var||document.hidden)return;
+      if(document.querySelector('#sik-izn.acik,#sik-sor.acik,#alarm.acik,#pm-curu.acik,#pm-not.acik'))return;
+      k.n++;k.t=Date.now();try{localStorage.setItem(ALM_K,JSON.stringify(k));}catch(e){}
+      $('alm-izn').classList.add('acik');
+    }).catch(function(){});
+  }
+  $('alarm-tamam').addEventListener('click',function(){setTimeout(almSor,700);});
+  $('alm-izn-ac').addEventListener('click',function(){$('alm-izn').classList.remove('acik');lxtCagir('alarmIzniAc');});
+  $('alm-izn-sonra').addEventListener('click',function(){$('alm-izn').classList.remove('acik');});
+  // izin verilip uygulamaya dönülünce kurulu bitiş alarmı tam zamanlı olarak yeniden kurulsun
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&lxtSon){var z=lxtSon;lxtSon=null;lxtKur();}});
   function zil(){
     try{zilHazir();var a=zilK?zilB:zilA;zilK^=1;
       // kademeli ses: .4 → .6 → .8 → 1 (ilk 4 tekrar)

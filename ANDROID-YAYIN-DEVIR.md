@@ -4,6 +4,11 @@ Tarih: 19 Aralık 2026 · Son web sürümü: **v338** · Play'deki son sürüm: 
 
 **19 Ara 23:50: v338 için `[apk]` derlemesi başlatıldı (1.0.338, versionCode 338xx); Play'e yükleme Mustafa'da. Yüklenince v338 satırını "Gönderilenler"e taşı.**
 
+## 🆕 22 Ara 01:45 — v340: "Alarmlar ve hatırlatıcılar" izni (asıl sebep)
+- **v339 işe yaramadı** (Mustafa). Asıl sebep: `setAlarmClock` Android 12+'da tam zamanlı alarm izni İSTER; android.yml bu izni `tools:node="remove"` ile **kaldırıyordu** (eski not "izin gerektirmez" yanlıştı) → istisna → `setAndAllowWhileIdle` (ertelenebilir) → ekran kapalı / titreşim modunda bitiş titreşimi geç ya da hiç gelmiyordu. MF Odak'ta izin var ve Mustafa açmış; Lex'te Ayarlar'da satır bile yoktu (doğrulandı).
+- **v340:** android.yml `SCHEDULE_EXACT_ALARM` ekler; `LexTitresimPlugin.alarmIzni()` / `alarmIzniAc()` (ACTION_REQUEST_SCHEDULE_EXACT_ALARM); `kur()` izin yoksa doğrudan ertelenebilir alarm kurar. JS (`03-cekirdek.js` `almSor`): ilk tur bitip alarm ekranında Tamam'a basılınca `#alm-izn` kartı (aslanlı, "Süre dolunca haber verelim", Ayarı aç / Şimdi değil); en çok 3 kez, 3 gün arayla (`lex-alarm-izin`); izin varsa çıkmaz; dönüşte kurulu alarm yeniden kurulur. v339 (VibrationAttributes, arka planda iptal etmeme) kalıyor.
+- **Mustafa'ya:** kurunca Ayarlar › Uygulamalar › Lex Odak › Alarmlar ve hatırlatıcılar'ı aç, sonra titreşim modunda uygulama dışında dene (normal + sıkı).
+
 ## 🆕 21 Ara 19:05 — v339: arka planda / titreşim modunda alarm titreşimi
 - **Sorun (Mustafa):** titreşim modunda (ses kısık) uygulama dışındayken süre dolunca titreşim yok; normal modda da, sıkı modda da. Ses açıkken uyarı geliyor. (Lex'te sıkı mod uyarıyı bekletmiyor; MF Odak'taki v366 sorunu burada yok.)
 - **Sebep (MF Odak ile karşılaştırma):** `LexTitresimPlugin.titret` Android 13+'ta da eski `vibrate(effect, AudioAttributes)` yolunu kullanıyordu; MF Odak `MfKilitPlugin.titret` v258'den beri `VibrationAttributes.createForUsage(USAGE_ALARM)` kullanıyor ve aynı telefonda titriyor. Ayrıca `alarmBaslat` arka plandayken de yerel bitiş alarmını iptal ediyordu; `lxtKur` da zamanı gelmiş alarmı iptal edebiliyordu.

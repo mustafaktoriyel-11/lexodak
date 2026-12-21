@@ -88,8 +88,8 @@
   function uygula(){var k=n>0||oto>0;H.classList.toggle('lex-kilit',k);tmBagla(k&&!window.LEX_TP_ACIK);}
   var KILIT=window.LEX_KILIT=function(a){n=Math.max(0,n+(a?1:-1));uygula();return n;};
   KILIT.say=function(){return n+oto;};
-  var ACIK='.pm-sheet.acik,#alarm.acik,#sik-sor.acik,#sik-izn.acik,#pm-curu.acik,#koc-onay.acik,#pm-not.acik,#pm-dnm.acik,#sil-p.acik,.kt-ort:not([hidden]),.sb-pnl:not([hidden]),.uf-rk,.tp-ort:not([hidden])';
-  var HEP='.pm-sheet,#alarm,#sik-sor,#sik-izn,#pm-curu,#koc-onay,#pm-not,#pm-dnm,#sil-p,.kt-ort,.sb-pnl,.uf-rk,.tp-ort';
+  var ACIK='.pm-sheet.acik,#alarm.acik,#sik-sor.acik,#sik-izn.acik,#alm-izn.acik,#pm-curu.acik,#koc-onay.acik,#pm-not.acik,#pm-dnm.acik,#sil-p.acik,.kt-ort:not([hidden]),.sb-pnl:not([hidden]),.uf-rk,.tp-ort:not([hidden])';
+  var HEP='.pm-sheet,#alarm,#sik-sor,#sik-izn,#alm-izn,#pm-curu,#koc-onay,#pm-not,#pm-dnm,#sil-p,.kt-ort,.sb-pnl,.uf-rk,.tp-ort';
   function ilgili(e){return e.nodeType===1&&(e.matches(HEP)||!!e.querySelector(HEP));}
   function tara(){var o=document.querySelector(ACIK)?1:0;if(o!==oto){oto=o;uygula();}}
   if(window.MutationObserver)new MutationObserver(function(ms){
@@ -173,6 +173,7 @@
   P('sil-p',{kaydir:false});
   P('pm-curu',{kaydir:false,kapat:dg('pm-curu-tamam')});
   P('sik-izn',{kaydir:false,kapat:dg('sik-izn-sonra')});
+  P('alm-izn',{kaydir:false,kapat:dg('alm-izn-sonra')});
   P('sik-sor',{kaydir:false,kapat:dg('sik-sor-kilit')});
   P('pm-dnm',{kaydir:false,kapat:dg('dnm-gec')});
 })();

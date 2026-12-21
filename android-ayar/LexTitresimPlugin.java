@@ -6,6 +6,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.media.AudioAttributes;
 import android.os.Build;
+import android.net.Uri;
+import android.provider.Settings;
+import com.getcapacitor.JSObject;
 import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
@@ -19,8 +22,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 /**
  * Alarm titreşimi: telefon sessiz / titreşim modunda da, uygulama arka plandayken ya da ekran kapalıyken de titrer.
  * Titreşim USAGE_ALARM olarak işaretlenir (sessiz modda yalnız medya/bildirim titreşimi kapanır, alarm kapanmaz).
- *  - kur({zaman}): bitiş anı (ms, epoch) için AlarmManager.setAlarmClock kurar (tam zamanlı alarm izni GEREKTİRMEZ,
- *    Doze'da da zamanında çalışır); öncekinin yerine geçer. iptal(): kurulanı siler.
+ *  - kur({zaman}): bitiş anı (ms, epoch) için AlarmManager.setAlarmClock kurar. Android 12+'da "Alarmlar ve hatırlatıcılar" izni
+ *    GEREKİR (v340 düzeltmesi; önceki not yanlıştı): izin yoksa ertelenebilir alarm kurulur, geç çalar. alarmIzni()/alarmIzniAc(): izin sorgu/ayar.
  *  - titret(): uygulama açıkken alarm ekranının titreşimi (4,2 sn'de bir çağrılır, öncekinin yerine geçer).
  *  - dur(): çalan titreşimi keser.
  */
@@ -100,9 +103,41 @@ public class LexTitresimPlugin extends Plugin {
             Intent ac = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
             PendingIntent goster = ac == null ? pi
                 : PendingIntent.getActivity(c, ISTEK + 1, ac, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-            am.setAlarmClock(new AlarmManager.AlarmClockInfo(zaman, goster), pi);
+            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, zaman, pi);   // v340: izin yok
+            else am.setAlarmClock(new AlarmManager.AlarmClockInfo(zaman, goster), pi);
         } catch (Exception e) {
             try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, zaman, pi); } catch (Exception x) { }
+        }
+        call.resolve();
+    }
+
+    /** v340: tam zamanlı alarm izni var mı ({var: true|false}); Android 12 öncesinde izin gerekmez */
+    @PluginMethod
+    public void alarmIzni(PluginCall call) {
+        boolean var = true;
+        try {
+            if (Build.VERSION.SDK_INT >= 31) {
+                AlarmManager am = getContext().getSystemService(AlarmManager.class);
+                var = am != null && am.canScheduleExactAlarms();
+            }
+        } catch (Exception e) { var = false; }
+        JSObject r = new JSObject(); r.put("var", var); call.resolve(r);
+    }
+
+    /** v340: "Alarmlar ve hatırlatıcılar" ayar sayfasını açar (açılamazsa uygulama bilgisi sayfası) */
+    @PluginMethod
+    public void alarmIzniAc(PluginCall call) {
+        Context c = getContext();
+        try {
+            Intent i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + c.getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+        } catch (Exception e) {
+            try {
+                Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + c.getPackageName()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(i);
+            } catch (Exception x) { }
         }
         call.resolve();
     }

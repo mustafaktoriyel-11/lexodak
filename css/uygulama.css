@@ -2854,3 +2854,12 @@ html.mf-gece .lex-roz-b button{background:rgba(233,176,186,.12);color:#E9B0BA}
 
 .kt-mn-b[hidden]{display:none}
 .kt-mn-b[data-i="indir"]::before{content:"";display:inline-block;width:19px;height:19px;margin:0 12px 0 2px;vertical-align:-4px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%204v11M7.5%2010.5%2012%2015l4.5-4.5M5%2019.5h14%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%204v11M7.5%2010.5%2012%2015l4.5-4.5M5%2019.5h14%22/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* v340: alarm izni kartı (#sik-izn ile aynı görünüm) */
+#alm-izn{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(39,19,22,.6);padding:20px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#alm-izn.acik{display:flex}
+#alm-izn>div{background:#FDFCFC;border-radius:22px;padding:22px 20px;text-align:center;max-width:340px;width:100%;animation:iznGir .35s ease-out}
+#alm-izn b{display:block;font-size:21px;color:#351E22;margin-bottom:6px}
+#alm-izn p{margin:0 0 10px;color:#555;font-size:14.5px;line-height:1.5}
+#alm-izn-ac{background:#762B37;color:#fff}#alm-izn-sonra{background:transparent;color:#6E5C5F;font-weight:700!important}html.mf-gece #alm-izn-sonra{color:#CBB6BA}html.mf-gece #alm-izn-ac{background:#9E3A4B}
+html.mf-gece #alm-izn>div{background:#392327}html.mf-gece #alm-izn b{color:#fff}html.mf-gece #alm-izn p{color:#E6DBDD}

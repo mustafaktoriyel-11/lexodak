@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.media.AudioAttributes;
 import android.os.Build;
+import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
@@ -67,7 +68,11 @@ public class LexTitresimPlugin extends Plugin {
         try {
             Vibrator v = motor(c);
             if (v == null || !v.hasVibrator()) return;
-            if (Build.VERSION.SDK_INT >= 26) {
+            // v339: Android 13+ alarm titreşimi VibrationAttributes ile (MF Odak MfKilitPlugin.titret ile aynı). Eski AudioAttributes yolu
+            // Mustafa'nın telefonunda titreşim modunda / arka planda titretmiyordu; MF Odak'ta (v258'den beri bu yol) titriyor.
+            if (Build.VERSION.SDK_INT >= 33) {
+                v.vibrate(VibrationEffect.createWaveform(desen, -1), VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM));
+            } else if (Build.VERSION.SDK_INT >= 26) {
                 AudioAttributes a = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
                 v.vibrate(VibrationEffect.createWaveform(desen, -1), a);

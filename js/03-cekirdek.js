@@ -296,8 +296,11 @@
   // sayac calisirken bitis aninda yerel alarm kur (uygulama kapali/arka planda olsa da titrer); durunca iptal
   function lxtKur(){
     var z=(d&&d.calisiyor&&!d.serbest&&d.bitis>Date.now()+3000)?d.bitis:0;
-    if(z===lxtSon)return;lxtSon=z;
-    if(z)lxtCagir('kur',{zaman:z});else lxtCagir('iptal');
+    if(z===lxtSon)return;var prev=lxtSon;lxtSon=z;
+    // v339: zamanı gelmiş (ya da 1 sn içinde gelecek) yerel alarm iptal edilmez: JS bitişi arka planda alarmdan birkaç ms önce
+    // çalışınca telefonun titreşimini siliyordu. Zamanı gelmemiş alarm (duraklat, sıfırla, yeni süre) yine iptal edilir.
+    var vadeli=prev&&prev<=Date.now()+1000;
+    if(z)lxtCagir('kur',{zaman:z});else if(!vadeli)lxtCagir('iptal');
   }
   var alarmT=null,alarmN=null,alarmBit=0;
   function alarmBaslat(odakti,uzun,ozelB,ozelM){
@@ -311,7 +314,7 @@
       zil();
       if(!(window.LEX_TITRET&&window.LEX_TITRET())&&navigator.vibrate)navigator.vibrate([300,150,300,150,300,150,300,150,300,150,300,150,300]);   // 3 sn titre, 4,2 sn adimda (zil ile ayni)
     }
-    lxtCagir('iptal');lxtSon=null;   // uygulama acik: yerel bitis alarmi gereksiz (bir sonraki kaydet yeniden kurar)
+    if(!document.hidden){lxtCagir('iptal');lxtSon=null;}   // uygulama açık: yerel bitiş alarmı gereksiz (bir sonraki kaydet yeniden kurar); v339: arka plandayken telefonun titreşimi kalır (MF Odak gibi)
     tur();alarmT=setInterval(tur,4200);tutGuncelle();
     bildir(B,M);alarmN=setInterval(function(){if(document.hidden)bildir(B,M);},2000);
   }

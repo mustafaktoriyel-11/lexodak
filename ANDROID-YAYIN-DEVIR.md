@@ -4,6 +4,12 @@ Tarih: 19 Aralık 2026 · Son web sürümü: **v338** · Play'deki son sürüm: 
 
 **19 Ara 23:50: v338 için `[apk]` derlemesi başlatıldı (1.0.338, versionCode 338xx); Play'e yükleme Mustafa'da. Yüklenince v338 satırını "Gönderilenler"e taşı.**
 
+## 🆕 21 Ara 19:05 — v339: arka planda / titreşim modunda alarm titreşimi
+- **Sorun (Mustafa):** titreşim modunda (ses kısık) uygulama dışındayken süre dolunca titreşim yok; normal modda da, sıkı modda da. Ses açıkken uyarı geliyor. (Lex'te sıkı mod uyarıyı bekletmiyor; MF Odak'taki v366 sorunu burada yok.)
+- **Sebep (MF Odak ile karşılaştırma):** `LexTitresimPlugin.titret` Android 13+'ta da eski `vibrate(effect, AudioAttributes)` yolunu kullanıyordu; MF Odak `MfKilitPlugin.titret` v258'den beri `VibrationAttributes.createForUsage(USAGE_ALARM)` kullanıyor ve aynı telefonda titriyor. Ayrıca `alarmBaslat` arka plandayken de yerel bitiş alarmını iptal ediyordu; `lxtKur` da zamanı gelmiş alarmı iptal edebiliyordu.
+- **Düzeltme:** Android 13+ `VibrationAttributes` (MF ile aynı); `alarmBaslat` yalnız ekrandayken iptal eder; `lxtKur` zamanı gelmiş (≤1 sn) alarmı iptal etmez. Başka hiçbir şeye dokunulmadı (sıkı mod, aslan, zil, sayaç).
+- **Telefonda denenecek:** titreşim modunda uygulama dışında süre dolunca titreşim (normal ve sıkı mod); ses açıkken zil hâlâ çalıyor; uygulama açıkken alarm ekranı titreşimi.
+
 ## ⏳ BEKLEYEN GÜNCELLEMELER — main'de var, Play'e HENÜZ GİTMEDİ
 Kapalı testte düzeltmeler biriktirilip az sayıda sürümle gönderiliyor. Her düzeltme web'e (lexodak.com) hemen çıkar, `[apk]` olmadan. Bu listeye eklenir. Play'e göndermek için: listeyi kontrol et → `sw.js` SURUM +1 → commit mesajına `[apk]` → Actions bitince AAB https://github.com/mustafaktoriyel-11/lexodak/releases/download/android-play/lex-odak.aab → Play Console › Kapalı test › Alpha › Yeni sürüm. Derleme sürerken push etme (concurrency iptal eder). Gönderince maddeleri aşağıdaki "Gönderilenler"e taşı.
 

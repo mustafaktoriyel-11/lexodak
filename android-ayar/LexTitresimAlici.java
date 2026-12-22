@@ -13,7 +13,9 @@ import android.content.Intent;
 public class LexTitresimAlici extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
-        if (System.currentTimeMillis() - LexTitresimPlugin.sonUygulamaTitresim < 5000) return;
+        boolean atla = System.currentTimeMillis() - LexTitresimPlugin.sonUygulamaTitresim < 5000;
+        try { LexTitresimPlugin.tani(c).edit().putLong("caldi", System.currentTimeMillis()).putBoolean("atlandi", atla).apply(); } catch (Exception e) { }   // v341 tanı
+        if (atla) return;
         LexTitresimPlugin.titret(c, LexTitresimPlugin.arkaDesen());
     }
 }

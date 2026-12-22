@@ -2863,3 +2863,6 @@ html.mf-gece .lex-roz-b button{background:rgba(233,176,186,.12);color:#E9B0BA}
 #alm-izn p{margin:0 0 10px;color:#555;font-size:14.5px;line-height:1.5}
 #alm-izn-ac{background:#762B37;color:#fff}#alm-izn-sonra{background:transparent;color:#6E5C5F;font-weight:700!important}html.mf-gece #alm-izn-sonra{color:#CBB6BA}html.mf-gece #alm-izn-ac{background:#9E3A4B}
 html.mf-gece #alm-izn>div{background:#392327}html.mf-gece #alm-izn b{color:#fff}html.mf-gece #alm-izn p{color:#E6DBDD}
+
+/* v341: alarm tanı satırı (geçici) */
+#ayar-p .ayar-tani{text-align:center;font-size:10.5px;line-height:1.45;color:#A8979A;margin:0;padding:0 10px 8px;-webkit-user-select:text;user-select:text}

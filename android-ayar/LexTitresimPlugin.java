@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.media.AudioAttributes;
 import android.os.Build;
 import android.net.Uri;
+import android.content.SharedPreferences;
 import android.provider.Settings;
 import com.getcapacitor.JSObject;
 import android.os.VibrationAttributes;
@@ -98,17 +99,34 @@ public class LexTitresimPlugin extends Plugin {
         if (z == null || am == null) { call.resolve(); return; }
         long zaman = z.longValue();
         PendingIntent pi = alarmPi(c);
+        // v341: MF Odak'taki yöntem (setExactAndAllowWhileIdle; Mustafa'nın telefonunda çalışıyor). setAlarmClock izin açıkken de kurulmuyordu (durum çubuğunda simge yok).
+        String yol;
         try {
-            // setAlarmClock: izin gerektirmez, Doze'u aşar; "göster" niyeti uygulamayı açar
-            Intent ac = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
-            PendingIntent goster = ac == null ? pi
-                : PendingIntent.getActivity(c, ISTEK + 1, ac, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, zaman, pi);   // v340: izin yok
-            else am.setAlarmClock(new AlarmManager.AlarmClockInfo(zaman, goster), pi);
+            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, zaman, pi); yol = "esnek (izin yok)"; }
+            else { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, zaman, pi); yol = "tam"; }
         } catch (Exception e) {
-            try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, zaman, pi); } catch (Exception x) { }
+            yol = "hata: " + e.getClass().getSimpleName();
+            try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, zaman, pi); yol += " → esnek"; } catch (Exception x) { yol += " → kurulamadı"; }
         }
+        tani(c).edit().putLong("kurulan", zaman).putString("yol", yol).apply();
         call.resolve();
+    }
+
+    // ---------- v341: tanı (Ayarlar'ın altındaki soluk satır; sorun çözülünce kaldırılacak) ----------
+    static SharedPreferences tani(Context c) { return c.getSharedPreferences("lex_alarm_tani", Context.MODE_PRIVATE); }
+
+    @PluginMethod
+    public void taniOku(PluginCall call) {
+        Context c = getContext(); SharedPreferences t = tani(c);
+        boolean izin = true;
+        try { if (Build.VERSION.SDK_INT >= 31) { AlarmManager am = c.getSystemService(AlarmManager.class); izin = am != null && am.canScheduleExactAlarms(); } } catch (Exception e) { izin = false; }
+        JSObject r = new JSObject();
+        r.put("izin", izin);
+        r.put("kurulan", t.getLong("kurulan", 0));
+        r.put("yol", t.getString("yol", ""));
+        r.put("caldi", t.getLong("caldi", 0));
+        r.put("atlandi", t.getBoolean("atlandi", false));
+        call.resolve(r);
     }
 
     /** v340: tam zamanlı alarm izni var mı ({var: true|false}); Android 12 öncesinde izin gerekmez */
@@ -148,6 +166,7 @@ public class LexTitresimPlugin extends Plugin {
             AlarmManager am = getContext().getSystemService(AlarmManager.class);
             if (am != null) am.cancel(alarmPi(getContext()));
         } catch (Exception e) { }
+        try { if (call.getBoolean("kayit", true)) tani(getContext()).edit().putLong("kurulan", 0).apply(); } catch (Exception e) { }
         call.resolve();
     }
 

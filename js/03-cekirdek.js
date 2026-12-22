@@ -352,6 +352,18 @@
   $('alarm-tamam').addEventListener('click',function(){setTimeout(almSor,700);});
   $('alm-izn-ac').addEventListener('click',function(){$('alm-izn').classList.remove('acik');lxtCagir('alarmIzniAc');});
   $('alm-izn-sonra').addEventListener('click',function(){$('alm-izn').classList.remove('acik');});
+  // v341: GEÇİCİ alarm tanısı (Ayarlar'ın en altı, sürüm yazısının altında): izin · kurulan alarm · yöntem · son çalma. Sorun çözülünce kaldırılacak.
+  (function(){
+    var e=$('ayar-tani'),ap=$('ayar-p');if(!e||!ap)return;
+    function sa(t){if(!t)return '—';var x=new Date(t),g=x.toDateString()===new Date().toDateString();function i(n){return (n<10?'0':'')+n;}
+      return (g?'':x.getDate()+'.'+(x.getMonth()+1)+' ')+i(x.getHours())+':'+i(x.getMinutes())+':'+i(x.getSeconds());}
+    function yaz(){var p=lxtP();if(!p||typeof p.taniOku!=='function')return;
+      p.taniOku().then(function(r){if(!r)return;
+        e.textContent='Alarm izni: '+(r.izin?'açık':'KAPALI')+' · Kurulan alarm: '+sa(r.kurulan)+(r.yol?' ('+r.yol+')':'')+' · Son alarm çaldı: '+sa(r.caldi)+(r.caldi&&r.atlandi?' (uygulama zaten titretiyordu)':'');
+        e.hidden=false;}).catch(function(){});}
+    try{new MutationObserver(function(){if(ap.classList.contains('acik'))yaz();}).observe(ap,{attributes:true,attributeFilter:['class']});}catch(x){}
+    document.addEventListener('visibilitychange',function(){if(!document.hidden&&ap.classList.contains('acik'))yaz();});
+  })();
   // izin verilip uygulamaya dönülünce kurulu bitiş alarmı tam zamanlı olarak yeniden kurulsun
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&lxtSon){var z=lxtSon;lxtSon=null;lxtKur();}});
   function zil(){

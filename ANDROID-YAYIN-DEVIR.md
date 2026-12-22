@@ -4,6 +4,11 @@ Tarih: 19 Aralık 2026 · Son web sürümü: **v338** · Play'deki son sürüm: 
 
 **19 Ara 23:50: v338 için `[apk]` derlemesi başlatıldı (1.0.338, versionCode 338xx); Play'e yükleme Mustafa'da. Yüklenince v338 satırını "Gönderilenler"e taşı.**
 
+## 🆕 22 Ara 10:50 — v341: MF'in alarm yöntemi + GEÇİCİ tanı satırı
+- **v340 de çözmedi.** Mustafa'nın testi: 1.0.340 kurulu, "Alarmlar ve hatırlatıcılar" açık; sayaç çalışırken **durum çubuğunda alarm simgesi YOK** (setAlarmClock kurulmuyor); uygulama açıkken titreşim modunda titriyor; ses açıkken uygulama dışında zil + titreşim geliyor. Yorum: ses açıkken JS arka planda yaşıyor; titreşim modunda süreç uyutuluyor, tek yol yerel alarm, o da kurulmuyordu.
+- **v341:** `kur()` MF Odak'taki gibi `setExactAndAllowWhileIdle` (izin yoksa `setAndAllowWhileIdle`). **Tanı:** `LexTitresimPlugin.taniOku()` (SharedPreferences `lex_alarm_tani`: kurulan, yol, caldi, atlandi; alıcı çalınca yazar) → Ayarlar'ın en altında `#ayar-tani` soluk satır: "Alarm izni · Kurulan alarm (yol) · Son alarm çaldı". **Sorun çözülünce kaldırılacak** (index.html, css sonu, 03-cekirdek.js v341 bloğu, Java taniOku/tani).
+- Mustafa'dan istenecek: titreşim modunda uygulama dışında dene; sonra Ayarlar'ın en altındaki satırın ekran görüntüsü.
+
 ## 🆕 22 Ara 01:45 — v340: "Alarmlar ve hatırlatıcılar" izni (asıl sebep)
 - **v339 işe yaramadı** (Mustafa). Asıl sebep: `setAlarmClock` Android 12+'da tam zamanlı alarm izni İSTER; android.yml bu izni `tools:node="remove"` ile **kaldırıyordu** (eski not "izin gerektirmez" yanlıştı) → istisna → `setAndAllowWhileIdle` (ertelenebilir) → ekran kapalı / titreşim modunda bitiş titreşimi geç ya da hiç gelmiyordu. MF Odak'ta izin var ve Mustafa açmış; Lex'te Ayarlar'da satır bile yoktu (doğrulandı).
 - **v340:** android.yml `SCHEDULE_EXACT_ALARM` ekler; `LexTitresimPlugin.alarmIzni()` / `alarmIzniAc()` (ACTION_REQUEST_SCHEDULE_EXACT_ALARM); `kur()` izin yoksa doğrudan ertelenebilir alarm kurar. JS (`03-cekirdek.js` `almSor`): ilk tur bitip alarm ekranında Tamam'a basılınca `#alm-izn` kartı (aslanlı, "Süre dolunca haber verelim", Ayarı aç / Şimdi değil); en çok 3 kez, 3 gün arayla (`lex-alarm-izin`); izin varsa çıkmaz; dönüşte kurulu alarm yeniden kurulur. v339 (VibrationAttributes, arka planda iptal etmeme) kalıyor.

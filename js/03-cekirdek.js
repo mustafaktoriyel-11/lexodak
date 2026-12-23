@@ -288,7 +288,10 @@
   // --- alarm titresimi (Android): yerel LexTitresim eklentisi, sessiz modda / arka planda / ekran kapaliyken de titrer. Web'de navigator.vibrate ---
   var lxt,lxtSon=null;
   function lxtP(){if(lxt!==undefined)return lxt;lxt=null;
-    try{var C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.registerPlugin)lxt=C.registerPlugin('LexTitresim');}catch(e){lxt=null;}
+    try{var C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()){
+      // v342: uygulamada @capacitor/core yok, C.registerPlugin tanımsız; eklenti C.Plugins'te. Önceden hep null kalıyor, yerel alarm hiç çağrılmıyordu.
+      if(C.registerPlugin)try{lxt=C.registerPlugin('LexTitresim');}catch(e1){}
+      if(!lxt&&C.Plugins)lxt=C.Plugins.LexTitresim||null;}}catch(e){lxt=null;}
     return lxt;}
   function lxtCagir(m,a){try{var p=lxtP();if(!p||typeof p[m]!=='function')return false;var r=p[m](a||{});if(r&&r.catch)r.catch(function(){});return true;}catch(e){return false;}}
   window.LEX_TITRET=function(){return lxtCagir('titret');};

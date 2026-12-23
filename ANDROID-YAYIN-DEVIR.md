@@ -4,6 +4,12 @@ Tarih: 19 Aralık 2026 · Son web sürümü: **v338** · Play'deki son sürüm: 
 
 **19 Ara 23:50: v338 için `[apk]` derlemesi başlatıldı (1.0.338, versionCode 338xx); Play'e yükleme Mustafa'da. Yüklenince v338 satırını "Gönderilenler"e taşı.**
 
+## 🆕 24 Ara 00:25 — v342: titreşim eklentisine hiç bağlanılamıyordu (asıl sebep) + üretim başvurusu gönderildi
+- **ÜRETİM BAŞVURUSU GÖNDERİLDİ (24 Ara ~00:13)**, sonuç e-postayla (genelde ≤7 gün). Testçi listesine/Google Grubu'na dokunma. Onay gelince: tanı satırını kaldır, temiz sürüm çıkar.
+- **v341 de çözmedi.** Kanıt: Mustafa'nın v341 ekran görüntüsünde `#ayar-tani` satırı hiç yok. **Hata 1:** `lxtP()` yalnız `Capacitor.registerPlugin` kullanıyordu; uygulamada @capacitor/core paketi yok, bu fonksiyon tanımsız → eklenti hep null, `kur/titret/alarmIzni/taniOku` hiç çağrılmadı (v339–v341 bu yüzden etkisiz). Düzeltme: `C.Plugins.LexTitresim` yedeği (EkranDurum/MetinTanima'daki gibi).
+- **Hata 2:** `call.getDouble("zaman")` epoch ms'yi (JSON'da Long) tanımayıp null döndürür → `kur()` sessizce çıkardı. Düzeltme: `getData().opt("zaman")` + `Number`. MF Odak `MfKilitPlugin` (`goster`, `titresimKur`) aynı kalıbı kullanıyor; Lex doğrulanınca oraya bakılacak.
+- **Telefonda denenecek (henüz denenmedi):** tanı satırı görünüyor mu; titreşim modunda uygulama dışında / ekran kilitliyken bitiş titreşimi; ses açıkken zil; uygulama açıkken titreşim.
+
 ## 🆕 22 Ara 10:50 — v341: MF'in alarm yöntemi + GEÇİCİ tanı satırı
 - **v340 de çözmedi.** Mustafa'nın testi: 1.0.340 kurulu, "Alarmlar ve hatırlatıcılar" açık; sayaç çalışırken **durum çubuğunda alarm simgesi YOK** (setAlarmClock kurulmuyor); uygulama açıkken titreşim modunda titriyor; ses açıkken uygulama dışında zil + titreşim geliyor. Yorum: ses açıkken JS arka planda yaşıyor; titreşim modunda süreç uyutuluyor, tek yol yerel alarm, o da kurulmuyordu.
 - **v341:** `kur()` MF Odak'taki gibi `setExactAndAllowWhileIdle` (izin yoksa `setAndAllowWhileIdle`). **Tanı:** `LexTitresimPlugin.taniOku()` (SharedPreferences `lex_alarm_tani`: kurulan, yol, caldi, atlandi; alıcı çalınca yazar) → Ayarlar'ın en altında `#ayar-tani` soluk satır: "Alarm izni · Kurulan alarm (yol) · Son alarm çaldı". **Sorun çözülünce kaldırılacak** (index.html, css sonu, 03-cekirdek.js v341 bloğu, Java taniOku/tani).

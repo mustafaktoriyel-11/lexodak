@@ -93,7 +93,9 @@ public class LexTitresimPlugin extends Plugin {
 
     @PluginMethod
     public void kur(PluginCall call) {
-        Double z = call.getDouble("zaman");
+        // Epoch ms int'e sığmaz: JSON'dan Long gelir. Capacitor getDouble() Long'u tanımayıp null döndürür (alarm hiç kurulmuyordu).
+        Object ham = call.getData().opt("zaman");
+        Number z = ham instanceof Number ? (Number) ham : null;
         Context c = getContext();
         AlarmManager am = c.getSystemService(AlarmManager.class);
         if (z == null || am == null) { call.resolve(); return; }

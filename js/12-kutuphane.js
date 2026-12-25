@@ -3009,6 +3009,7 @@ var SEKIL = (function () {
     try{var ol=await pg.getOperatorList(),O=lib.OPS||{};for(var i=0;i<ol.fnArray.length;i++){var fn=ol.fnArray[i];if(fn===O.paintImageXObject||fn===O.paintJpegXObject||fn===O.paintInlineImageXObject){var ar=ol.argsArray[i]||[],iw=+ar[1]||0,ih=+ar[2]||0,iv=ar[0]&&typeof ar[0]==='object'?ar[0]:null;if(iv){iw=iv.width||iw;ih=iv.height||ih;}if(iw*ih>=900000)return true;}}}catch(e){}
     return false;
   }
+  var SB_ML_HATA='';
   async function sbOcrSayfa(pdf,no,oz){
     var ml=sbMlKit();
     if(ml){
@@ -3025,8 +3026,8 @@ var SEKIL = (function () {
         var sm=sbOcrSatirlar(mls,ol,HM,'ml'),sy=0;sm.w=u1.width;sm.h=u1.height;
         sm.forEach(function(l){sy+=sbPuan(l.t);});
         var cz=[];try{cz=sbCizgiSatir(czs,sbKelimeSatir(mls));}catch(e){}
-        return {s:sm,say:sy,k:sy>=40?sbKalite(sm):0,ml:true,cz:cz};
-      }catch(e){/* eklenti hata verirse Tesseract'a düş */}
+        return {s:sm,say:sy,k:sy>=40?sbKalite(sm):0,ml:true,cz:cz,ham:mls.length,guven:sm.guven};
+      }catch(e){SB_ML_HATA=String((e&&e.message)||e||'bilinmiyor').slice(0,120);/* eklenti hata verirse Tesseract'a düş */}
     }
     var w=await ocrIsci();
     var page=await pdf.getPage(no),v1=page.getViewport({scale:1});
@@ -3084,7 +3085,7 @@ var SEKIL = (function () {
       pdf=await gorev.promise;
     }catch(e){if(SB===S)sbMesaj('<b>PDF okunamadı</b>Dosya şifreli ya da bozuk olabilir.');return;}
     var gorsel=[],fosfor=[],semaSay=0,cizgi=[],CZ={bak:0,bul:0};
-    var n=pdf.numPages, sayfalar=[], metinli=0, tarama=0, ocrSay=0, okunamayan=0, kuyruk=[], eski={};
+    var n=pdf.numPages, sayfalar=[], metinli=0, tarama=0, ocrSay=0, okunamayan=0, kuyruk=[], eski={}, motorOk=false, ocrHam=0, ocrGuven=null;
     try{
       for(i=1;i<=n;i++){
         if(SB!==S){try{pdf.destroy();}catch(e){}return;}
@@ -3128,12 +3129,13 @@ var SEKIL = (function () {
         await sbBekle();
       }
       if(kuyruk.length){
-        var ilkOcr=!window.Tesseract&&!sbMlKit();
+        var ilkOcr=!window.Tesseract&&!sbMlKit();SB_ML_HATA='';
         for(var q=0;q<kuyruk.length;q++){
           if(SB!==S){try{pdf.destroy();}catch(e){}return;}
           var no=kuyruk[q],E=eski[no],oc=null;
           ilerle((ilkOcr&&!q&&!sbMlKit()?'Okuma motoru indiriliyor… ':'')+'Fotoğraf sayfası okunuyor '+(q+1)+'/'+kuyruk.length+' (s.'+no+')',.45+.3*q/kuyruk.length);
           try{oc=await sbOcrSayfa(pdf,no,oz);}catch(e){oc=null;if(!q&&!window.Tesseract&&!sbMlKit())break;}   // motor inmediyse (çevrimdışı) kalan sayfaları deneme
+          if(oc){motorOk=true;ocrHam+=oc.ham||0;if(oc.guven!=null)ocrGuven=ocrGuven==null?oc.guven:Math.max(ocrGuven,oc.guven);}
           var ok_=oc&&oc.say>=40?oc.k:0;
           if(oc&&oc.cz&&oc.cz.length)oc.cz.forEach(function(t){cizgi.push({s:no,t:t});});
           if(oc&&oc.say>=40&&ok_>=Math.max(.6,E.k)){sayfalar[no-1]=oc.s;ocrSay++;metinli++;}
@@ -3160,7 +3162,11 @@ var SEKIL = (function () {
     try{pdf.destroy();}catch(e){}
     if(SB!==S)return;
     if(!metinli&&!semaSay){
-      sbMesaj(kuyruk.length&&!window.Tesseract?'<b>Okuma motoru indirilemedi</b>Bu notun sayfaları fotoğraf. Fotoğrafları okumak için gereken motor ilk kullanımda internetten bir kez iner (~5 MB). İnternete bağlanıp tekrar dene.':'<b>Sayfalar okunamadı</b>Fotoğraflar çok bulanık ya da el yazısı olabilir. Sayfaları düz, tam karşıdan ve iyi ışıkta yeniden çekip dene.');
+      // motor çalıştıysa (ML Kit dahil) sorun indirme değil sayfanın kendisidir; ayrıntı satırı sebebi ayırt ettirir
+      var ayr=[];if(kuyruk.length&&motorOk&&sbMlKit())ayr.push(ocrHam+' satır bulundu'+(ocrGuven!=null?', okuma güveni en çok %'+Math.round(ocrGuven):''));
+      if(SB_ML_HATA)ayr.push('cihaz içi okuma hatası: '+esc(SB_ML_HATA));
+      ayr=ayr.length?'<br><small>Ayrıntı: '+ayr.join(' · ')+'</small>':'';
+      sbMesaj((kuyruk.length&&!motorOk&&!window.Tesseract?'<b>Okuma motoru indirilemedi</b>Bu notun sayfaları fotoğraf. Fotoğrafları okumak için gereken motor ilk kullanımda internetten bir kez iner (~5 MB). İnternete bağlanıp tekrar dene.':'<b>Sayfalar okunamadı</b>Fotoğraflar çok bulanık ya da el yazısı olabilir. Sayfaları düz, tam karşıdan ve iyi ışıkta yeniden çekip dene.')+ayr);
       return;
     }
     var r,rk,ru;

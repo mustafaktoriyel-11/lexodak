@@ -4,11 +4,17 @@ Tarih: 19 Aralık 2026 · Son web sürümü: **v338** · Play'deki son sürüm: 
 
 **19 Ara 23:50: v338 için `[apk]` derlemesi başlatıldı (1.0.338, versionCode 338xx); Play'e yükleme Mustafa'da. Yüklenince v338 satırını "Gönderilenler"e taşı.**
 
+## 🆕 25 Ara 14:05 — v342 doğrulandı; Odak Okuma mesaj düzeltmesi SONRAKİ güncellemeyi bekliyor
+- **v342 telefonda denendi, sorun yok** (Mustafa, 25 Ara).
+- **Hata:** APK'da ML Kit çalışıp sayfayı okuyamayınca (el yazısı, bulanık) "Okuma motoru indirilemedi" yazıyordu; koşul yalnız `window.Tesseract`'a bakıyordu, APK'da o hiç yüklenmez. **Düzeltme hazır:** `duzeltme/odak-okuma-mesaji` dalı (edf53a4, yalnız `js/12-kutuphane.js`): "Sayfalar okunamadı" + sebep satırı (satır sayısı, okuma güveni, eklenti hatası). Tarayıcıda taklit ML Kit ile 4 durum denendi; gerçek cihazda denenmedi.
+- **Mustafa'nın kararı:** bu kadar küçük bir şey için güncelleme çıkarılmayacak. Düzeltme main'de ve web'de YOK; bir sonraki güncellemede bu dal main'e alınacak.
+- **El yazısı notlar okunmaz, bu hata değil:** v222'den beri okuma güveni düşük sayfalar bilerek reddediliyor. Denenen 7 sayfalık el yazısı taramada Tesseract güveni 28–39 (sınır 60); v221 aynı sayfaları anlamsız metinle kabul ediyordu. Eşik gevşetilmesin.
+
 ## 🆕 24 Ara 00:25 — v342: titreşim eklentisine hiç bağlanılamıyordu (asıl sebep) + üretim başvurusu gönderildi
 - **ÜRETİM BAŞVURUSU GÖNDERİLDİ (24 Ara ~00:13)**, sonuç e-postayla (genelde ≤7 gün). Testçi listesine/Google Grubu'na dokunma. Onay gelince: tanı satırını kaldır, temiz sürüm çıkar.
 - **v341 de çözmedi.** Kanıt: Mustafa'nın v341 ekran görüntüsünde `#ayar-tani` satırı hiç yok. **Hata 1:** `lxtP()` yalnız `Capacitor.registerPlugin` kullanıyordu; uygulamada @capacitor/core paketi yok, bu fonksiyon tanımsız → eklenti hep null, `kur/titret/alarmIzni/taniOku` hiç çağrılmadı (v339–v341 bu yüzden etkisiz). Düzeltme: `C.Plugins.LexTitresim` yedeği (EkranDurum/MetinTanima'daki gibi).
 - **Hata 2:** `call.getDouble("zaman")` epoch ms'yi (JSON'da Long) tanımayıp null döndürür → `kur()` sessizce çıkardı. Düzeltme: `getData().opt("zaman")` + `Number`. MF Odak `MfKilitPlugin` (`goster`, `titresimKur`) aynı kalıbı kullanıyor; Lex doğrulanınca oraya bakılacak.
-- **Telefonda denenecek (henüz denenmedi):** tanı satırı görünüyor mu; titreşim modunda uygulama dışında / ekran kilitliyken bitiş titreşimi; ses açıkken zil; uygulama açıkken titreşim.
+- **Telefonda denendi, sorun yok (25 Ara, Mustafa).** Denenmesi istenenler: tanı satırı görünüyor mu; titreşim modunda uygulama dışında / ekran kilitliyken bitiş titreşimi; ses açıkken zil; uygulama açıkken titreşim.
 
 ## 🆕 22 Ara 10:50 — v341: MF'in alarm yöntemi + GEÇİCİ tanı satırı
 - **v340 de çözmedi.** Mustafa'nın testi: 1.0.340 kurulu, "Alarmlar ve hatırlatıcılar" açık; sayaç çalışırken **durum çubuğunda alarm simgesi YOK** (setAlarmClock kurulmuyor); uygulama açıkken titreşim modunda titriyor; ses açıkken uygulama dışında zil + titreşim geliyor. Yorum: ses açıkken JS arka planda yaşıyor; titreşim modunda süreç uyutuluyor, tek yol yerel alarm, o da kurulmuyordu.
